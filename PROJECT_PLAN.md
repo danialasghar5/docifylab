@@ -135,40 +135,55 @@ Trust         /about  /privacy  /how-privacy-works  /terms  /contact  /changelog
 Account (P3)  /account  /pricing
 ```
 
-### 2.3 Homepage layout
+### 2.3 Homepage layout (built)
 
-Hero is the product: a working dropzone, not a marketing banner.
+Structure follows iLovePDF's scannable utility grid (benchmark), rendered in the Bench design system. Hero stays a working dropzone.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ DocifyLab        PDF tools   Research Lab   Recipes        [⌘K]   │
+│ DocifyLab  Merge  Split  Compress  Convert⌄  Research Lab⌄  All tools⌄  ◐ │
 ├──────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  Get your document                    ╭───────────────────────╮  │
-│  accepted the first time.             │  SPECIMEN TRAY        │  │
-│                                       │  ┊ drop a PDF, image  │  │
-│  Merge, compress, convert, check      │  ┊ or DOCX            │  │
-│  references and format papers —       │  ┊                    │  │
-│  on your device. Nothing is uploaded. │  ┊ ▢ choose files     │  │
-│  [ How we prove that ]                │  ┊ 0 B sent ● sealed  │  │
-│                                       ╰───────────────────────╯  │
+│              Get your document accepted the first time.          │
+│        PDF and research tools that run in your browser…          │
+│              ● 0 bytes uploaded · 100% browser-based  How?       │
+│        ╭──────────────── Specimen Tray (compact strip) ───────╮  │
+│        │ ┊ scale   Drop PDFs, images or Word files here       │  │
+│        ╰──────────────────────────────────────────────────────╯  │
+│        [ specimen report + suggested actions, after a drop ]     │
 ├──────────────────────────────────────────────────────────────────┤
-│  Find a tool  [ type: "compress", "apa", "bibtex"…            ]  │
-│                                                                  │
-│  ▌Organize        ▌Optimize        ▌Convert        ▌Security     │
-│   Merge PDF        Compress PDF      PDF to JPG      Protect PDF  │
-│   Split PDF        Inspect PDF       JPG to PDF      Unlock PDF   │
-│   Rotate PDF                         PDF to text                 │
-│                                                                  │
-│  ▌Research Lab (wider band, its own colour field)                │
-│   Check references · PDF to BibTeX · Manuscript checker · …      │
+│ (All)(Organize PDF)(Optimize PDF)(Convert PDF)(Edit PDF)          │
+│ (PDF Security)(Research Lab)(AI Intelligence)      [Search tools] │  ← sticky
+│ ┌────┐┌────┐┌────┐┌────┐┌────┐                                    │
+│ │icon││    ││    ││    ││    │  5 / 4 / 3 / 2 / 1 columns         │
+│ │Name││    ││    ││    ││    │  category icon badge, 2-line text  │
+│ │two-line summary          │  "Coming soon" or "New" pill        │
+│ └────┘└────┘└────┘└────┘└────┘                                    │
+│ ┌──────────── Build a workflow (2 cols, phenol tint) ───────────┐ │
+│ │ Merge → Compress to 1 MB → Protect          Coming soon        │ │
+│ └────────────────────────────────────────────────────────────────┘ │
 ├──────────────────────────────────────────────────────────────────┤
-│  Recipes people share   (3 recipe rows, P2)                      │
-│  How privacy works      (diagram: shell ↔ sealed workspace)      │
+│  How your files stay on your device (prose + diagram)            │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-After a drop, the right column becomes the **specimen report** and suggested actions; the left column collapses.
+Rules:
+- Cards come from one catalog (`src/lib/catalog.ts`): tool content entries (linked) plus roadmap tools in `src/lib/upcoming.ts` (unlinked "Coming soon" cards). No card ever links to a page that doesn't exist.
+- Badges: one per card. "Coming soon" until processing is wired (`status: planned`); "New" only on live Research Lab, methods and AI tools.
+- Pills and search filter together, client-side; `/?q=…` prefills the search (used by the 404 page); `/#research-lab` preselects the Research Lab pill.
+- Suggested actions after a drop only link to tools that have a page.
+
+### 2.3a Site navigation (built)
+
+- Desktop: direct links (Merge PDF, Split PDF, Compress PDF) and three dropdowns: **Convert PDF** (Convert to PDF | Convert from PDF), **Research Lab** (References and manuscripts | Research calculators), **All tools** (full-width, every category).
+- Each menu item: category icon badge, name, "Soon" pill while not live; tools without a page are plain text.
+- Interaction: hover intent (open 90 ms, close 220 ms, instant switch between open menus, invisible bridge over the gap), click/Enter/Space toggle, ArrowDown moves into the panel, Escape closes and returns focus, focus leaving closes.
+- Mobile (< 1024 px): burger opens a drawer with direct links and `<details>` accordion groups.
+- Labels are sentence case per the type system, not iLovePDF's all caps.
+
+### 2.3b Error handling (built)
+
+- `/404` "Specimen not found" and `/500` "Processing interruption": tool search (submits to `/?q=`), popular tools (Merge, Compress, Check references), link to all tools. Note: with static output on Cloudflare Pages, `404.html` is served automatically; `500.html` only applies once a Worker/SSR route exists.
+- In tools: `SpecimenTray.fail(message)` shows a plain-language banner with **Try another file** (resets the tray); unexpected runtime errors and rejected promises are caught globally and shown the same way. Details go to the console, never on screen.
 
 ### 2.4 Tool page layout standard
 
@@ -388,7 +403,7 @@ Self-host via Fontsource, subset Latin (+ Latin-Ext; add Arabic-script fallbacks
 
 **Seal badge**: small round mark + text "Sealed: network blocked". Links to `/how-privacy-works`. Changes to an outlined cerulean "Uses network: Crossref" / "Uses AI service" variant on tools that need it — honesty is part of the brand.
 
-**Tool index (not cards)**: dense, scannable rows grouped by category, each with a 4px indicator edge, verb-first name and one-line description. Instant filter as you type; `⌘K`/`Ctrl K` opens the same search globally. The Research Lab group sits in a wider band on a faint violet-tinted `glass` field — the only coloured surface on the homepage.
+**Tool cards** (revised from the original row index to match the benchmark's scannability): `slide` surface, 1px line ring, 12px radius; category icon badge (icon in the category colour on a 13% tint); name + 2-line summary; one status pill. Hover/focus on linked cards: 2px lift, ring in the category colour, and a category tick drawn along the top edge (the graduated-scale motif). Unlinked cards are flattened and muted. The workflow card is the only accent-tinted card. `⌘K` global search remains a later addition.
 
 **Specimen report**: two-column definition list (term / mono value) with indicator dots for findings ("Fonts embedded: 9 of 11 — 2 missing"), each finding linking to the tool that fixes it.
 
@@ -453,17 +468,21 @@ Durations assume one developer working part-time with Claude Code; adjust as vel
 
 ### Phase 0 — Bespoke design system & foundation (weeks 1–2)
 
-- [ ] Astro 5 + Tailwind v4 + TS strict + pnpm + Biome scaffold; Cloudflare Pages deploy from `main`, preview deploys per branch.
-- [ ] Bench tokens in `@theme` (colours light/dark, type scale, spacing, radii); automated contrast test over token pairs.
-- [ ] Fonts self-hosted and subset; fallback metrics tuned.
-- [ ] Components: Specimen Tray (all states, keyboard reorder), Slide, Graduated Scale, Seal badge, Options panel controls (segmented, range, toggle, number with unit), Result panel, Tool index rows, Breadcrumbs, FAQ accordion (`<details>`-based), Related tools, `⌘K` search.
-- [ ] Sealed workspace iframe + worker RPC + CSP via `_headers`; a Playwright test that asserts zero network requests from the workspace during a merge.
-- [ ] Tool content collection schema + page template + JSON-LD generators + sitemap + robots.
-- [ ] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Built by Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
-- [ ] Logo/wordmark and favicon set; OG image template.
+Status 2026-12-03: foundation built on branch `phase-0-foundation`; items left open are noted.
+
+- [x] Astro 7 + Tailwind v4 + TS strict (TypeScript 6 pinned: `astro check` doesn't support TS 7) + pnpm (via corepack) + Biome scaffold. [ ] Cloudflare Pages deploy from `main`, preview deploys per branch.
+- [x] Bench tokens in `@theme` (colours light/dark, type scale, radii); contrast test over token pairs (`tests/unit/contrast.test.ts`).
+- [x] Fonts self-hosted via Fontsource (unicode-range subsets). [ ] Fallback metrics tuned.
+- [x] Specimen Tray (idle/over/invalid/loaded states, keyboard + pointer reorder, error banner with reset), Graduated Scale, tool cards, header mega-menu, breadcrumbs, FAQ accordion, related tools, 404/500. [ ] Seal badge, options panel controls, result panel, `⌘K` search.
+- [ ] Sealed workspace iframe + worker RPC (CSP for `/workspace/*` is in `public/_headers`; `connect-src 'self'` so workers can load same-origin WASM and OCR data); Playwright test asserting zero cross-origin requests during a merge.
+- [x] Tool content collection schema + page template + JSON-LD (WebApplication, BreadcrumbList, FAQPage, creator) + sitemap + robots.
+- [x] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Built by Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
+- [x] Logo mark and SVG favicon. [ ] OG image template, PNG/apple-touch icons.
 - **Exit**: a dummy tool page scores 100/100/100/100 in Lighthouse (mobile) and passes axe with zero violations.
 
 ### Phase 1 — Core 8 client-side tools + SEO/legal (weeks 3–7)
+
+Status 2026-12-03: PDF engine library done (`src/lib/pdf/`, 114 tests incl. real qpdf WASM) and content pages written for all Phase 1 tools (`status: planned`). Next: worker RPC + sealed workspace, then wire each tool's UI to the engine and flip `status` to `live`.
 
 - [ ] `/merge-pdf`, `/split-pdf`, `/rotate-pdf`
 - [ ] `/compress-pdf` (lossless qpdf pass + image recompression + size targeting)
@@ -479,11 +498,13 @@ Durations assume one developer working part-time with Claude Code; adjust as vel
 
 ### Phase 2 — Research Lab v1, long-tail, OCR & data tools (weeks 8–16)
 
+Status 2026-12-03: reference pipeline library done (`src/lib/research/`; APA 7, IEEE, MLA 9, Harvard, Chicago author-date, Vancouver all bundled — IEEE/MLA/Chicago are official CSL files under CC BY-SA 3.0, credited in the footer; citation-js's `sync-fetch-undici` aliased to a throwing stub). Methods calculators library done (`src/lib/methods/`, 121 tests against published tables). Pages for both written (`status: planned`). Sample-size results return `n` (rounded up, the recommendation) plus the published-table value where they differ (e.g. N = 1,200 → 292 recommended, table lists 291).
+
 Priority order:
-1. [ ] Reference pipeline (§4.1) + `/check-references` — launch with a guide and outreach (academic subreddits, university writing centres, LinkedIn academics)
+1. [ ] Reference pipeline (§4.1) [library ✓] + `/check-references` UI — launch with a guide and outreach (academic subreddits, university writing centres, LinkedIn academics)
 2. [ ] `/pdf-to-bibtex` + `/extract-references-from-pdf` + `/reference-converter`
 3. [ ] `/compress-pdf-to-<size>` pages (validated sizes only)
-3b. [ ] Research Methods calculators (sample size first — highest search volume), each with shown working + tests against published tables
+3b. [ ] Research Methods calculators UI [library ✓] (sample size first — highest search volume), each with shown working + tests against published tables
 3c. [ ] `/compare-pdf`, `/pdf-to-markdown`, `/add-page-numbers`, `/watermark-pdf`, `/sign-pdf`, `/crop-pdf`
 4. [ ] `/manuscript-checker` with APA 7, IEEE, generic thesis presets
 5. [ ] `/academic-formatter` beta (DOCX in → DOCX/PDF(Typst)/LaTeX out) using the same presets
