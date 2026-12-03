@@ -1,0 +1,41 @@
+name: PDF to BibTeX
+title: PDF to BibTeX — references from a paper
+description: Turn the reference list in a paper PDF into BibTeX. Reading the PDF happens on your device; only reference text is sent to Crossref and OpenAlex.
+lede: Get a BibTeX file from the reference list of any paper PDF.
+summary: Turn a paper's reference list into a BibTeX file
+category: research
+phase: 2
+status: planned
+network: public-apis
+services: [Crossref, OpenAlex]
+accept: application/pdf,.pdf
+steps:
+  - Drop a paper PDF. It is read on your device and the reference section is found automatically.
+  - Check the entries we found. Fix any that were split or joined wrongly.
+  - Choose whether to look up each reference in Crossref and OpenAlex for complete details, or use only what is in the PDF.
+  - Download the .bib file, or copy the entries.
+sections:
+  - heading: Why look references up
+    body: |
+      A reference list in a PDF is formatted text, not data. Reading it directly gives you the fields we can recognise, but journal names may be abbreviated and author first names reduced to initials.
+
+      Looking each entry up in Crossref and OpenAlex fills in full author names, the full journal title, volume, issue, pages and DOI. Entries that can't be found keep the details read from the PDF, and are marked so you can check them.
+  - heading: What leaves your device
+    body: |
+      The PDF never leaves your device. If you choose to look references up, each reference's DOI, or a short search made from its authors, title and year, is sent to the public Crossref and OpenAlex APIs. Nothing else from the paper is sent. If you skip the lookup, nothing is sent at all.
+  - heading: Limits
+    body: |
+      Scanned PDFs without a text layer have no text to read; run OCR first. Two-column layouts and unusual reference styles can split or join entries wrongly, so check the list before downloading.
+faq:
+  - q: How do I get BibTeX for all the references in a paper?
+    a: Drop the paper's PDF here. We find the reference section, split it into entries, look each one up, and give you one .bib file with every entry.
+  - q: Is the PDF uploaded?
+    a: No. The PDF is read in your browser. If you turn on lookups, only each reference's own details are sent to Crossref and OpenAlex.
+  - q: Why are some entries missing a DOI?
+    a: Not every work has a DOI, and books, theses and some regional journals are often not indexed. Those entries keep the details read from the PDF.
+  - q: Can I import the file into Zotero, Mendeley or Overleaf?
+    a: Yes. All three accept .bib files. If your reference manager prefers RIS, download RIS instead.
+  - q: Does it work with scanned PDFs?
+    a: Only if the PDF has a text layer. Run OCR on a scanned PDF first, then use this tool.
+related: [extract-references-from-pdf, check-references, reference-converter]
+aliases: [bibtex from pdf, bib file, references to bibtex, latex citations]

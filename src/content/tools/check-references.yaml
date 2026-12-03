@@ -1,0 +1,58 @@
+name: Check references
+title: Check references against Crossref and OpenAlex
+description: Check that each reference exists and its details are right, and flag retractions. Only reference text is sent to Crossref and OpenAlex, never your PDF.
+lede: Find out which references exist, which have wrong details, and which have been retracted.
+summary: Check each reference against Crossref and OpenAlex, with retraction flags
+category: research
+phase: 2
+status: planned
+network: public-apis
+services: [Crossref, OpenAlex]
+accept: application/pdf,.pdf,text/plain,.txt
+steps:
+  - Paste your reference list, or drop a paper PDF. The PDF is read on your device to find the reference section.
+  - Check the list of entries we found. Fix any that were split or joined wrongly.
+  - Select Check references. Each entry's details are sent to Crossref and OpenAlex, one entry at a time.
+  - Review each result. Matched entries show the DOI. Entries with wrong details show what differs. Entries that were not found come with suggestions.
+  - Copy the corrected references in your style, or download them as BibTeX or RIS.
+sections:
+  - heading: What each result means
+    body: |
+      Matched means Crossref or OpenAlex has a record whose title, first author and year agree with your reference. We show the DOI and a confidence score. A year that is off by one is still a match; we note it, because online-first and print years often differ.
+
+      Details differ means we found the work, but something in your reference doesn't agree with the record: the year, the first author, the journal, or the DOI. We show your version next to the record so you can see what to fix.
+
+      Not found means no matching record was found in Crossref or OpenAlex. That does not prove the reference is invented. It is a prompt to look it up yourself.
+
+      Not checked means a service didn't answer in time. Run the check again later.
+  - heading: Retractions, corrections and expressions of concern
+    body: |
+      For every match with a Crossref record, we read the update notices Crossref publishes. These include notices deposited by publishers and Retraction Watch data that Crossref now distributes. If a work has been retracted, corrected or given an expression of concern, we show the notice and its date.
+
+      A correction is not a reason to drop a source. Read the notice and decide whether it changes what you cite.
+  - heading: What leaves your device
+    body: |
+      Your PDF is read in your browser and never uploaded. For each reference we send its DOI, or a short search made from its authors, title, journal and year, to the public Crossref and OpenAlex APIs. Nothing else from your document is sent, and we don't keep a copy of your list.
+faq:
+  - q: How do I know if a reference is real?
+    a: Look it up in a citation index. This tool searches Crossref and OpenAlex, which together cover most journal articles and many books and conference papers. A match with the same title, authors and year is strong evidence the work exists. If nothing matches, search for the exact title in Google Scholar, a library catalogue or the journal's website before you decide.
+  - q: Why does my reference show "not found"?
+    a: Usually because the work isn't indexed. Books, theses, reports, some conference papers and many regional journals are missing from Crossref and OpenAlex. A typo in the title, or a reference that was split wrongly from the PDF, can also cause it. Check the entry text, then search for the title yourself.
+  - q: Can this detect citations made up by ChatGPT or other AI tools?
+    a: It finds the most common signs. AI-generated references often have a plausible title that matches no record, real authors attached to the wrong paper, or a DOI that belongs to a different work. Each of these shows up as not found or as details that differ. A missing record is not proof, so check those entries by hand.
+  - q: How do I check if a paper has been retracted?
+    a: Run your references through this check. For each match, we read Crossref's update notices, which include Retraction Watch data, and flag retractions, corrections and expressions of concern with the notice date and DOI.
+  - q: Is my paper uploaded anywhere?
+    a: No. The PDF is read on your device. Only each reference's DOI or a short search made from its own details is sent to Crossref and OpenAlex.
+  - q: Why is the year marked as different when the rest matches?
+    a: Many journals publish online months before the print issue, so the same article can carry two years. A one-year difference is still counted as a match. Use the year your style guide asks for; APA uses the year of the version you read.
+related: [extract-references-from-pdf, pdf-to-bibtex, reference-converter, manuscript-checker]
+aliases:
+  [
+    verify citations,
+    reference checker,
+    citation checker,
+    fake references,
+    doi lookup,
+    retraction check,
+  ]
