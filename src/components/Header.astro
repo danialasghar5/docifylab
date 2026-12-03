@@ -1,17 +1,269 @@
 ---
 import Logo from './Logo.astro';
+import MenuLink from './MenuLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import { getCatalog, type CatalogTool } from '../lib/catalog';
+import { categoryMeta, type Category } from '../lib/categories';
+
+const catalog = await getCatalog();
+const bySlug = new Map(catalog.map((t) => [t.slug, t]));
+const pick = (slugs: string[]) => slugs.map((s) => bySlug.get(s)).filter((t): t is CatalogTool => !!t);
+
+const direct = pick(['merge-pdf', 'split-pdf', 'compress-pdf']);
+const convertTo = pick(['jpg-to-pdf', 'scan-to-pdf', 'ocr-pdf']);
+const convertFrom = pick(['pdf-to-jpg', 'pdf-to-png', 'pdf-to-text', 'pdf-to-markdown', 'pdf-table-to-csv', 'pdf-to-pdfa']);
+const references = pick(['check-references', 'pdf-to-bibtex', 'extract-references-from-pdf', 'reference-converter', 'manuscript-checker', 'academic-formatter']);
+const calculators = catalog.filter((t) => t.category === 'methods');
+const labels: Record<string, string> = { 'extract-references-from-pdf': 'Extract references' };
+
+const groups: { title: string; cats: Category[] }[] = [
+  { title: 'Organize', cats: ['organize'] },
+  { title: 'Optimize', cats: ['optimize'] },
+  { title: 'Convert', cats: ['convert'] },
+  { title: 'Edit', cats: ['edit'] },
+  { title: 'Security', cats: ['security'] },
+  { title: 'Research Lab', cats: ['research'] },
+  { title: categoryMeta.methods.label, cats: ['methods'] },
+  { title: 'AI Lab', cats: ['ai'] },
+];
+const all = groups.map((g) => ({ ...g, tools: catalog.filter((t) => g.cats.includes(t.category)) })).filter((g) => g.tools.length);
+
+const menus = [
+  { id: 'convert', label: 'Convert PDF', columns: [{ title: 'Convert to PDF', tools: convertTo }, { title: 'Convert from PDF', tools: convertFrom }], wide: false },
+  { id: 'research', label: 'Research Lab', columns: [{ title: 'References and manuscripts', tools: references }, { title: 'Research calculators', tools: calculators }], wide: false },
+  { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true },
+];
 ---
-<header class="border-b border-line">
-  <div class="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 md:px-8">
-    <a href="/" class="flex items-center gap-2.5 text-ink no-underline" aria-label="DocifyLab home">
+<header class="site-header relative z-30 border-b border-line bg-bg">
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-5 md:px-8">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 text-ink no-underline" aria-label="DocifyLab home">
       <Logo />
       <span class="text-lg font-bold tracking-[-0.015em]">DocifyLab</span>
     </a>
-    <nav aria-label="Main" class="ml-auto flex items-center gap-1 text-sm font-medium">
-      <a href="/#pdf-tools" class="hidden rounded-[var(--radius-button)] px-3 py-2 text-ink-2 no-underline hover:bg-surface hover:text-ink sm:block">PDF tools</a>
-      <a href="/#research-lab" class="hidden rounded-[var(--radius-button)] px-3 py-2 text-ink-2 no-underline hover:bg-surface hover:text-ink sm:block">Research Lab</a>
-      <ThemeToggle />
+
+    <!-- Desktop -->
+    <nav aria-label="Main" class="ml-4 hidden flex-1 items-center lg:flex">
+      <ul class="flex items-center gap-0.5 text-sm font-medium">
+        {direct.map((t) => (
+          <li><a href={`/${t.slug}`} class="nav-top" aria-current={Astro.url.pathname === `/${t.slug}` ? 'page' : undefined}>{t.name}</a></li>
+        ))}
+        {menus.map((m) => (
+          <li class:list={['nav-item', { 'is-wide': m.wide }]} data-menu>
+            <button type="button" class="nav-top" aria-expanded="false" aria-controls={`menu-${m.id}`}>
+              {m.label}
+              <svg aria-hidden="true" class="nav-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3" /></svg>
+            </button>
+            <div id={`menu-${m.id}`} class="nav-panel" hidden>
+              <div class="nav-panel-grid" style={`--cols: ${m.wide ? 4 : m.columns.length}`}>
+                {m.columns.map((c) => (
+                  <div>
+                    <p class="nav-col-title">{c.title}</p>
+                    <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} />)}</ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="ml-auto"><ThemeToggle /></div>
     </nav>
+
+    <!-- Mobile -->
+    <div class="ml-auto flex items-center gap-1 lg:hidden">
+      <ThemeToggle />
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" data-burger>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path class="burger-open" d="M4 7h16M4 12h16M4 17h16" /><path class="burger-close" d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
   </div>
+
+  <nav id="mobile-nav" aria-label="Main" class="mobile-nav lg:hidden" hidden>
+    <ul class="flex flex-col gap-0.5 px-5 pt-2">
+      {direct.map((t) => <MenuLink tool={t} />)}
+    </ul>
+    <div class="mt-2 border-t border-line px-5 pb-6">
+      {[menus[0], menus[1], ...all.map((g) => ({ id: g.title, label: g.title, columns: [{ title: g.title, tools: g.tools }] }))].map((m) => (
+        <details class="mobile-group">
+          <summary>{m.label}</summary>
+          {m.columns.map((c) => (
+            <div class="pb-3">
+              {m.columns.length > 1 && <p class="nav-col-title mt-1">{c.title}</p>}
+              <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} />)}</ul>
+            </div>
+          ))}
+        </details>
+      ))}
+    </div>
+  </nav>
 </header>
+
+<style is:global>
+  .nav-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-button);
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-top:hover, .nav-top[aria-expanded='true'], .nav-top[aria-current='page'] { color: var(--ink); background: var(--surface); }
+  .nav-caret { transition: transform 160ms ease; }
+  .nav-top[aria-expanded='true'] .nav-caret { transform: rotate(180deg); }
+
+  .nav-item { position: relative; }
+  .nav-item.is-wide { position: static; }
+  .nav-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    padding: 1.25rem;
+    border-radius: var(--radius-panel);
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px color-mix(in oklab, var(--ink) 45%, transparent);
+    animation: nav-in 140ms ease-out;
+  }
+  /* Invisible bridge so the pointer can cross the gap without closing the menu. */
+  .nav-panel::before { content: ''; position: absolute; inset: -0.75rem 0 auto; height: 0.75rem; }
+  .nav-item.is-wide .nav-panel {
+    top: 100%;
+    left: 50%;
+    width: min(1136px, calc(100vw - 2.5rem));
+    min-width: 0;
+  }
+  .nav-panel-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(14.5rem, auto)); gap: 1.25rem 1.5rem; }
+  .nav-item.is-wide .nav-panel-grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  .nav-item.is-wide .menu-name { white-space: normal; }
+  .menu-name { white-space: nowrap; }
+  .nav-col-title { margin: 0 0 0.4rem 0.5rem; font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
+  @keyframes nav-in { from { opacity: 0; translate: 0 -4px; } }
+
+  .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius-button);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  a.menu-link:hover, a.menu-link:focus-visible { background: color-mix(in oklab, var(--cat) 9%, var(--raised)); }
+  .menu-link.is-off { color: var(--ink-2); cursor: default; }
+  .menu-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 7px;
+    color: var(--cat);
+    background: color-mix(in oklab, var(--cat) 13%, var(--raised));
+  }
+  .menu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .menu-soon {
+    flex: none;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .nav-burger { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-button); color: var(--ink); }
+  .nav-burger:hover { background: var(--surface); }
+  .nav-burger .burger-close, .nav-burger[aria-expanded='true'] .burger-open { display: none; }
+  .nav-burger[aria-expanded='true'] .burger-close { display: inline; }
+  .mobile-nav { max-height: calc(100dvh - 4rem); overflow-y: auto; border-top: 1px solid var(--line); background: var(--bg); }
+  .mobile-group { border-bottom: 1px solid var(--line); }
+  .mobile-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mobile-group > summary::-webkit-details-marker { display: none; }
+  .mobile-group > summary::after { content: '+'; color: var(--ink-2); transition: transform 160ms ease; }
+  .mobile-group[open] > summary::after { transform: rotate(45deg); }
+</style>
+
+<script>
+  // Desktop menus: hover intent (open after 90ms, close after 220ms so a
+  // diagonal move to the panel doesn't close it), click/Enter/Space toggles,
+  // Escape closes and returns focus, focus leaving the item closes it.
+  const items = [...document.querySelectorAll<HTMLElement>('[data-menu]')];
+  const OPEN_DELAY = 90;
+  const CLOSE_DELAY = 220;
+
+  function setOpen(item: HTMLElement, open: boolean) {
+    const btn = item.querySelector('button')!;
+    const panel = item.querySelector<HTMLElement>('.nav-panel')!;
+    if (open) for (const other of items) if (other !== item) setOpen(other, false);
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+  const isOpen = (item: HTMLElement) => item.querySelector('button')!.getAttribute('aria-expanded') === 'true';
+
+  for (const item of items) {
+    let timer: number | undefined;
+    const btn = item.querySelector('button')!;
+    item.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      // Switching between menus is instant once one is open.
+      const delay = items.some(isOpen) ? 0 : OPEN_DELAY;
+      timer = window.setTimeout(() => setOpen(item, true), delay);
+    });
+    item.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setOpen(item, false), CLOSE_DELAY);
+    });
+    btn.addEventListener('click', () => {
+      clearTimeout(timer);
+      setOpen(item, !isOpen(item));
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen(item)) {
+        setOpen(item, false);
+        btn.focus();
+      }
+      if (e.key === 'ArrowDown' && e.target === btn) {
+        e.preventDefault();
+        setOpen(item, true);
+        item.querySelector<HTMLElement>('.nav-panel a')?.focus();
+      }
+    });
+    item.addEventListener('focusout', (e) => {
+      if (!item.contains(e.relatedTarget as Node)) setOpen(item, false);
+    });
+  }
+  document.addEventListener('pointerdown', (e) => {
+    for (const item of items) if (!item.contains(e.target as Node)) setOpen(item, false);
+  });
+
+  // Mobile drawer.
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const drawer = document.querySelector<HTMLElement>('#mobile-nav')!;
+  const setDrawer = (open: boolean) => {
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    drawer.hidden = !open;
+  };
+  burger.addEventListener('click', () => setDrawer(burger.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+      setDrawer(false);
+      burger.focus();
+    }
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+import type { CatalogTool } from '../lib/catalog';
+import { iconPath } from '../lib/icons';
+
+interface Props {
+  tool: CatalogTool;
+  /** Override the visible name (e.g. "Extract references"). */
+  label?: string;
+}
+const { tool, label } = Astro.props;
+const Tag = tool.linked ? 'a' : 'span';
+---
+<li style={`--cat: var(--cat-${tool.category})`}>
+  <Tag href={tool.linked ? `/${tool.slug}` : undefined} class:list={['menu-link', { 'is-off': !tool.linked }]} aria-disabled={tool.linked ? undefined : 'true'}>
+    <span class="menu-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(tool.slug, tool.category)} /></svg>
+    </span>
+    <span class="menu-name">{label ?? tool.name}</span>
+    {!tool.live && <span class="menu-soon">Soon</span>}
+  </Tag>
+</li>

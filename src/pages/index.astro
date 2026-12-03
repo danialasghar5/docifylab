@@ -1,33 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import ToolCard from '../components/ToolCard.astro';
-import { categories } from '../content.config';
+import { getCatalog } from '../lib/catalog';
 import { creator } from '../lib/site';
-import { upcoming } from '../lib/upcoming';
 
-const entries = await getCollection('tools');
-const known = new Set(entries.map((e) => e.id));
-const cards = [
-  ...entries.map((e) => ({
-    slug: e.id,
-    name: e.data.name,
-    summary: e.data.summary,
-    category: e.data.category,
-    linked: true,
-    live: e.data.status !== 'planned',
-    aliases: e.data.aliases,
-    phase: e.data.phase,
-  })),
-  ...upcoming.filter((u) => !known.has(u.slug)).map((u) => ({ ...u, linked: false, live: false, aliases: [], phase: 9 })),
-].sort(
-  (a, b) =>
-    categories.indexOf(a.category) - categories.indexOf(b.category) ||
-    Number(b.linked) - Number(a.linked) ||
-    a.phase - b.phase ||
-    a.name.localeCompare(b.name),
-);
+const cards = await getCatalog();
 
 const filters = [
   ['all', 'All'],
