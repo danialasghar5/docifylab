@@ -18,7 +18,7 @@ sections:
     body: |-
       Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
 
-      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot make network requests, so it cannot send your document anywhere.
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
   - heading: How the size comes down
     body: |-
       First, a lossless pass rewrites the file's structure: it packs objects together, recompresses data streams and drops parts nothing refers to. Nothing you can see changes.
@@ -41,7 +41,7 @@ faq:
   - q: Will the text still be searchable after compression?
     a: Yes, in the normal modes. Only the optional "rasterise every page" mode for scans turns pages into images, and it is labelled clearly before you use it.
   - q: Is it safe to compress a confidential PDF here?
-    a: The file never leaves your device. Compression runs in your browser in a frame that is blocked from making network requests.
+    a: The file never leaves your device. Compression runs in your browser in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Can I compress a password-protected PDF?
     a: Remove the password first with Unlock PDF, using the password you already know. Compress the unlocked copy, then add a password again with Protect PDF if you need one.
 related: [merge-pdf, split-pdf, pdf-inspector, pdf-to-jpg]

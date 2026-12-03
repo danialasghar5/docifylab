@@ -37,7 +37,7 @@ faq:
   - q: Can I extract only some pages from a PDF?
     a: Yes. Choose "extract pages" and list the pages you want, such as 2, 5-7. They are saved together as one new PDF, in the order you list them.
   - q: Is it safe to split a confidential PDF here?
-    a: The file stays on your device. Splitting runs in your browser, in a frame that is blocked from making network requests, so the document is not uploaded.
+    a: The file stays on your device. Splitting runs in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site, so the document is not uploaded.
   - q: Does splitting reduce the quality of the pages?
     a: No. Pages are copied as they are, without re-rendering, so text stays selectable and images are unchanged.
   - q: Why does the split file look larger than expected?

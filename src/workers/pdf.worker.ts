@@ -7,15 +7,18 @@
 import { createPdfEngine, type PdfEngine } from '../lib/pdf';
 import { serializeError } from '../lib/pdf/errors';
 
+// Absolute URLs: pdf.js fetches these from its own nested worker.
+const vendor = (path: string) => new URL(`/vendor/${path}`, self.location.origin).href;
+
 const engine = createPdfEngine({
   pdfjs: {
-    workerSrc: '/vendor/pdfjs/pdf.worker.min.mjs',
-    standardFontDataUrl: '/vendor/pdfjs/standard_fonts/',
-    cMapUrl: '/vendor/pdfjs/cmaps/',
-    wasmUrl: '/vendor/pdfjs/wasm/',
-    iccUrl: '/vendor/pdfjs/iccs/',
+    workerSrc: vendor('pdfjs/pdf.worker.min.mjs'),
+    standardFontDataUrl: vendor('pdfjs/standard_fonts/'),
+    cMapUrl: vendor('pdfjs/cmaps/'),
+    wasmUrl: vendor('pdfjs/wasm/'),
+    iccUrl: vendor('pdfjs/iccs/'),
   },
-  qpdf: { wasmUrl: '/vendor/qpdf/qpdf.wasm' },
+  qpdf: { wasmUrl: vendor('qpdf/qpdf.wasm') },
 });
 
 /** Index of the optional progress callback in each method's parameter list. */
