@@ -1,0 +1,48 @@
+name: Split PDF
+title: Split a PDF into separate files on your device | DocifyLab
+description: Split a PDF by page ranges, every few pages, or pull selected pages into one file. Runs in your browser; the PDF is never uploaded.
+lede: Cut a PDF into separate files by page range, or pull out just the pages you need.
+summary: Split by page ranges, every N pages, or extract pages
+category: organize
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Choose how to split it — by ranges such as 1-3, 5, 8-, into files of a fixed number of pages, or by picking pages to extract into one file.
+  - Check the preview of which pages go into each file.
+  - Select Split PDF. Download a single file, or a ZIP when the split makes several.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is split by code running in this browser tab. It is not uploaded to DocifyLab or anyone else.
+
+      The splitting runs inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot open a network connection, so it cannot send your document anywhere. You can check this in your browser's developer tools, on the Network tab.
+  - heading: How to write page ranges
+    body: |-
+      Separate items with commas. 1-3 means pages 1 to 3. 8- means page 8 to the end, and -4 means the first four pages. "last" stands for the final page. Each item becomes its own file, in the order you write them.
+
+      To cut the document into equal parts, enter "every 2" (or any number). The last file holds whatever pages are left over.
+
+      If a range is wrong, the tool says which part and why, for example "Page 12 is out of range. This PDF has 10 pages."
+  - heading: Limits
+    body: |-
+      Splitting copies pages; it does not re-render them, so text, images and links on each page keep their quality. Bookmarks and form fields that point across the split are not carried into the new files.
+
+      Password-protected PDFs need to be unlocked with their password first. Very large files are limited by your device's memory; most phones handle files of a few hundred pages.
+faq:
+  - q: How do I split a PDF into separate pages?
+    a: Choose "every N pages" and enter 1. Each page becomes its own PDF, and you download them together as a ZIP file.
+  - q: Can I extract only some pages from a PDF?
+    a: Yes. Choose "extract pages" and list the pages you want, such as 2, 5-7. They are saved together as one new PDF, in the order you list them.
+  - q: Is it safe to split a confidential PDF here?
+    a: The file stays on your device. Splitting runs in your browser, in a frame that is blocked from making network requests, so the document is not uploaded.
+  - q: Does splitting reduce the quality of the pages?
+    a: No. Pages are copied as they are, without re-rendering, so text stays selectable and images are unchanged.
+  - q: Why does the split file look larger than expected?
+    a: Pages often share fonts and images. Each new file needs its own copy of the fonts and images its pages use, so the parts can add up to more than the original.
+  - q: Can I split a password-protected PDF?
+    a: Only if you know its password. Remove the password with Unlock PDF first, then split the unlocked copy.
+related: [merge-pdf, rotate-pdf, compress-pdf, pdf-inspector]
+aliases: [separate, extract pages, cut, divide, page range, burst]

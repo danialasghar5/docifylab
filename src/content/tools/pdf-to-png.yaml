@@ -1,0 +1,42 @@
+name: PDF to PNG
+title: Convert PDF pages to PNG images on your device | DocifyLab
+description: Turn each page of a PDF into a sharp PNG image at 72, 150 or 300 DPI and download them as a ZIP. Runs in your browser; nothing is uploaded.
+lede: Save PDF pages as sharp PNG images, ideal for text, diagrams and slides.
+summary: Turn PDF pages into sharp PNG images at the DPI you choose
+category: convert
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Choose the pages to convert and the resolution — 72, 150 or 300 DPI.
+  - Select Convert to PNG.
+  - Download one image, or a ZIP file when there are several pages.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Pages are drawn into images by code running in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot make network requests, so it cannot send your document anywhere.
+  - heading: PNG or JPG
+    body: |-
+      PNG keeps every pixel exactly, so text, charts and diagrams stay crisp. The files are larger than JPG, especially for pages with photos.
+
+      Choose PNG for slides, figures and screenshots for documentation. Choose PDF to JPG for photo-heavy pages or when file size matters more.
+  - heading: Limits
+    body: |-
+      Each page becomes a picture, so its text can no longer be selected or searched. Pages are saved on a white background. A 300 DPI PNG of a full page can be several megabytes, and long documents at high resolution need plenty of memory.
+faq:
+  - q: How do I convert a PDF page to PNG?
+    a: Drop the PDF in, select the page or pages, choose a resolution and select Convert to PNG. Several pages download together as a ZIP file.
+  - q: Is PNG better than JPG for PDF pages?
+    a: For text and diagrams, yes — PNG keeps edges sharp. For photos, JPG gives much smaller files with little visible difference.
+  - q: Why are my PNG files so large?
+    a: PNG is lossless, so it stores every pixel. Lower the DPI, or use PDF to JPG if the pages contain photos.
+  - q: Can I get a transparent background?
+    a: Not at the moment. Pages are drawn on white, the way they look when printed or viewed.
+  - q: Is my PDF uploaded to convert it?
+    a: No. The pages are drawn in your browser, in a frame that is blocked from making network requests.
+related: [pdf-to-jpg, jpg-to-pdf, split-pdf]
+aliases: [pdf to image, export png, pdf page to picture, slides to png, figure export]

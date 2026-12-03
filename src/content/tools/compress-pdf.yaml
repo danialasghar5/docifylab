@@ -1,0 +1,48 @@
+name: Compress PDF
+title: Compress a PDF to a target size on your device | DocifyLab
+description: Shrink a PDF in your browser, or aim for an upload limit such as 1 MB. See the size before you download. The file is never uploaded.
+lede: Make a PDF smaller, or aim for an exact upload limit, without sending it anywhere.
+summary: Shrink a PDF, or aim for a size limit such as 1 MB
+category: optimize
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Pick a compression level, or enter the size you need, such as 500 KB or 2 MB.
+  - Select Compress PDF and wait while the tool tries settings and measures the result.
+  - Compare the new size with the original, then download the file.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot make network requests, so it cannot send your document anywhere.
+  - heading: How the size comes down
+    body: |-
+      First, a lossless pass rewrites the file's structure: it packs objects together, recompresses data streams and drops parts nothing refers to. Nothing you can see changes.
+
+      Next, photos and scans inside the PDF are resized to a sensible resolution and saved again as JPEG. Text, fonts and drawings are left alone, so text stays sharp and selectable.
+
+      When you enter a target size, the tool tries settings, from gentlest to strongest, and keeps the gentlest one that fits. It tells you the size it reached and whether it met your target.
+  - heading: Limits
+    body: |-
+      How much a PDF shrinks depends on what is inside it. Files made mostly of images and scans usually shrink a lot. Files that are mostly text are often already small and may only shrink by a few percent.
+
+      Some targets cannot be reached without making pages hard to read. If that happens the tool says so and offers the smallest file it made. For scanned documents you can allow it to turn every page into an image; this can reach smaller sizes, but the text is no longer selectable.
+faq:
+  - q: How do I compress a PDF to under 1 MB?
+    a: Enter 1 MB as the target size. The tool tries different image settings and keeps the gentlest one that brings the file under 1 MB, then shows you the final size before you download.
+  - q: Does compressing a PDF reduce quality?
+    a: The first pass is lossless. If more is needed, images are resized and re-saved as JPEG, which lowers their detail. Text and line drawings are not affected.
+  - q: Why did my PDF barely get smaller?
+    a: It is probably mostly text, which PDFs already store efficiently. Large savings come from reducing images, so a text-only file has little to remove.
+  - q: Will the text still be searchable after compression?
+    a: Yes, in the normal modes. Only the optional "rasterise every page" mode for scans turns pages into images, and it is labelled clearly before you use it.
+  - q: Is it safe to compress a confidential PDF here?
+    a: The file never leaves your device. Compression runs in your browser in a frame that is blocked from making network requests.
+  - q: Can I compress a password-protected PDF?
+    a: Remove the password first with Unlock PDF, using the password you already know. Compress the unlocked copy, then add a password again with Protect PDF if you need one.
+related: [merge-pdf, split-pdf, pdf-inspector, pdf-to-jpg]
+aliases: [shrink, reduce size, make smaller, optimize, 1mb, 500kb, file size, upload limit]
