@@ -28,7 +28,7 @@
     "pdfjs-dist": "^6.5.438",
     "tailwindcss": "^4.3.5",
     "tesseract.js": "^7.0.0",
-    "typescript": "^7.0.2"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

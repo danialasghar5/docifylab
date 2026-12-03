@@ -1,0 +1,419 @@
+---
+/**
+ * Specimen Tray — the dropzone. A recessed well with a graduated scale that
+ * fills with the payload size. Files appear as slides that can be reordered
+ * by pointer or keyboard. Emits `tray-change` with { files: File[] }.
+ */
+interface Props {
+  accept?: string;
+  multiple?: boolean;
+  /** Scale capacity in MB. */
+  capacityMb?: number;
+  /** Plain-language name of what's accepted, used in prompts and errors. */
+  kind?: string;
+  id?: string;
+}
+const { accept = '', multiple = true, capacityMb = 50, kind = 'files', id = 'tray' } = Astro.props;
+const inputId = `${id}-input`;
+const marks = [capacityMb, capacityMb / 2, 0];
+---
+<specimen-tray data-accept={accept} data-capacity={capacityMb} data-kind={kind} data-state="idle" id={id}>
+  <div class="tray-well">
+    <div class="tray-scale" aria-hidden="true">
+      <div class="tray-scale-fill"></div>
+      <div class="tray-scale-target" hidden></div>
+      {marks.map((m) => <span class="tray-scale-mark">{m} MB</span>)}
+    </div>
+    <div class="tray-body">
+      <label for={inputId} class="tray-drop">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5" />
+        </svg>
+        <span class="tray-prompt" data-idle={`Drop ${kind} here`}>Drop {kind} here</span>
+        <span class="tray-choose">or <u>choose {multiple ? 'files' : 'a file'}</u></span>
+        <input id={inputId} type="file" class="sr-only" accept={accept || undefined} multiple={multiple} />
+      </label>
+      <ol class="tray-slides" aria-label="Files in the tray"></ol>
+      <p class="tray-status" role="status" aria-live="polite"></p>
+      <p class="tray-total" aria-live="off"></p>
+    </div>
+  </div>
+</specimen-tray>
+
+<style is:global>
+  specimen-tray { display: block; }
+  .tray-well {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    min-height: 19rem;
+    border-radius: var(--radius-tray);
+    background: var(--surface);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--ink) 14%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent);
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+  }
+  specimen-tray[data-state='over'] .tray-well {
+    background: color-mix(in oklab, var(--surface) 70%, var(--action) 8%);
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+  specimen-tray[data-state='invalid'] .tray-well { box-shadow: inset 0 0 0 2px var(--danger); }
+
+  /* Graduated scale: minor tick every 6px, major every 30px. */
+  .tray-scale {
+    position: relative;
+    margin: 1.25rem 0 1.25rem 1rem;
+    border-right: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(to top, var(--ink-2) 0 1px, transparent 1px 30px) right / 14px 100% no-repeat,
+      repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 6px) right / 7px 100% no-repeat;
+  }
+  .tray-scale-fill {
+    position: absolute;
+    right: -1px;
+    bottom: 0;
+    width: 5px;
+    height: var(--fill, 0%);
+    border-radius: 3px 3px 0 0;
+    background: var(--cat, var(--action));
+    transition: height 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tray-scale-target {
+    position: absolute;
+    right: -1px;
+    bottom: var(--target, 0%);
+    width: 22px;
+    border-top: 2px dashed var(--ink);
+  }
+  .tray-scale-mark {
+    position: absolute;
+    left: 0;
+    font: 500 0.625rem/1 var(--font-mono);
+    color: var(--ink-2);
+    transform: translateY(-50%);
+  }
+  .tray-scale-mark:nth-of-type(1) { top: 0; }
+  .tray-scale-mark:nth-of-type(2) { top: 50%; }
+  .tray-scale-mark:nth-of-type(3) { top: 100%; }
+
+  .tray-body { display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1rem; min-width: 0; }
+  .tray-drop {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 10rem;
+    border-radius: var(--radius-panel);
+    text-align: center;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .tray-drop:has(input:focus-visible) { outline: 3px solid var(--action); outline-offset: 2px; }
+  .tray-prompt { font-size: var(--text-lg); font-weight: 600; color: var(--ink); }
+  .tray-choose u { color: var(--action); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  specimen-tray[data-has-files] .tray-drop { flex: 0; min-height: 0; flex-direction: row; justify-content: flex-start; padding: 0.25rem 0 0.75rem; }
+  specimen-tray[data-has-files] .tray-drop svg { display: none; }
+  specimen-tray[data-has-files] .tray-prompt { font-size: var(--text-base); }
+
+  .tray-slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.75rem; }
+  .tray-slide {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-slide);
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .tray-slide[data-lifted] { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--action), 0 10px 24px -12px color-mix(in oklab, var(--ink) 45%, transparent); }
+  .tray-slide[data-dragging] { opacity: 0.5; }
+  .tray-thumb {
+    aspect-ratio: 3 / 4;
+    display: grid;
+    place-items: center;
+    margin: 0.5rem 0.5rem 0;
+    border-radius: 3px;
+    background: var(--bg);
+    overflow: hidden;
+    font: 600 0.75rem/1 var(--font-mono);
+    color: var(--ink-2);
+  }
+  .tray-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .tray-handle {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-slide);
+    cursor: grab;
+  }
+  .tray-handle:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .tray-meta { padding: 0.45rem 0.6rem 0.55rem; min-width: 0; }
+  .tray-name { display: block; font-size: var(--text-xs); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tray-size { font: 500 0.6875rem/1.4 var(--font-mono); color: var(--ink-2); }
+  .tray-remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 1;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--ink-2);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .tray-remove:hover { color: var(--danger); }
+  .tray-status { min-height: 1.4em; margin-top: 0.75rem; font-size: var(--text-sm); color: var(--ink-2); }
+  specimen-tray[data-state='invalid'] .tray-status { color: var(--danger); }
+  .tray-total { font: 500 0.75rem/1.4 var(--font-mono); color: var(--ink-2); }
+  .tray-total:empty, .tray-status:empty { display: none; }
+
+  @media (max-width: 480px) {
+    .tray-well { grid-template-columns: 3.25rem 1fr; }
+  }
+</style>
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+
+  function matches(file: File, accept: string[]): boolean {
+    if (!accept.length) return true;
+    const name = file.name.toLowerCase();
+    return accept.some((a) =>
+      a.startsWith('.') ? name.endsWith(a)
+      : a.endsWith('/*') ? file.type.startsWith(a.slice(0, -1))
+      : file.type === a,
+    );
+  }
+
+  class SpecimenTray extends HTMLElement {
+    files: File[] = [];
+    private urls = new Map<File, string>();
+    private lifted = -1;
+    private liftedFrom = -1;
+    private dragIndex = -1;
+    private depth = 0;
+    private rendering = false;
+
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      input.addEventListener('change', () => {
+        this.add([...(input.files ?? [])]);
+        input.value = '';
+      });
+      this.addEventListener('dragenter', (e) => {
+        if (this.dragIndex >= 0) return;
+        e.preventDefault();
+        if (this.depth++ === 0) {
+          const n = e.dataTransfer?.items.length ?? 0;
+          this.dataset.state = 'over';
+          this.prompt(n ? `Release to add ${n} ${n === 1 ? 'file' : 'files'}` : 'Release to add');
+        }
+      });
+      this.addEventListener('dragover', (e) => e.preventDefault());
+      this.addEventListener('dragleave', () => {
+        if (this.dragIndex >= 0) return;
+        if (--this.depth === 0) this.reset();
+      });
+      this.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (this.dragIndex >= 0) return;
+        this.depth = 0;
+        this.reset();
+        this.add([...(e.dataTransfer?.files ?? [])]);
+      });
+    }
+
+    private get accept() {
+      return (this.dataset.accept ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    }
+
+    private prompt(text?: string) {
+      const el = this.querySelector<HTMLElement>('.tray-prompt')!;
+      el.textContent = text ?? el.dataset.idle ?? '';
+    }
+
+    private reset() {
+      this.dataset.state = this.files.length ? 'loaded' : 'idle';
+      this.prompt(this.files.length ? `Add more ${this.dataset.kind}` : undefined);
+    }
+
+    private status(text: string) {
+      this.querySelector('.tray-status')!.textContent = text;
+    }
+
+    add(incoming: File[]) {
+      const ok = incoming.filter((f) => matches(f, this.accept));
+      const bad = incoming.filter((f) => !matches(f, this.accept));
+      const multiple = this.querySelector('input')!.multiple;
+      this.files = multiple ? [...this.files, ...ok] : ok.slice(0, 1);
+      this.render();
+      if (bad.length) {
+        this.dataset.state = 'invalid';
+        const names = bad.map((f) => f.name).join(', ');
+        this.status(`${names} ${bad.length === 1 ? "isn't" : "aren't"} supported here. This tool accepts ${this.dataset.kind}.`);
+      } else if (ok.length) {
+        this.status(`Added ${ok.length} ${ok.length === 1 ? 'file' : 'files'}.`);
+      }
+    }
+
+    removeFile(i: number) {
+      const [f] = this.files.splice(i, 1);
+      const url = this.urls.get(f);
+      if (url) URL.revokeObjectURL(url);
+      this.urls.delete(f);
+      this.render();
+      this.status(`Removed ${f.name}.`);
+    }
+
+    move(from: number, to: number) {
+      if (to < 0 || to >= this.files.length || from === to) return;
+      const [f] = this.files.splice(from, 1);
+      this.files.splice(to, 0, f);
+    }
+
+    /** Show a target line on the scale, e.g. 1 MB for "compress to 1 MB". */
+    setTarget(bytes: number | null) {
+      const line = this.querySelector<HTMLElement>('.tray-scale-target')!;
+      line.hidden = bytes == null;
+      if (bytes != null) line.style.setProperty('--target', `${this.pct(bytes)}%`);
+    }
+
+    private pct(bytes: number) {
+      const cap = Number(this.dataset.capacity) * 1024 * 1024;
+      return Math.min(100, (bytes / cap) * 100);
+    }
+
+    private render(focusIndex?: number) {
+      const list = this.querySelector('.tray-slides')!;
+      this.rendering = true;
+      list.replaceChildren(...this.files.map((f, i) => this.slide(f, i)));
+      this.rendering = false;
+      const total = this.files.reduce((s, f) => s + f.size, 0);
+      this.querySelector<HTMLElement>('.tray-scale-fill')!.style.setProperty('--fill', `${this.pct(total)}%`);
+      this.querySelector('.tray-total')!.textContent = this.files.length
+        ? `${this.files.length} ${this.files.length === 1 ? 'file' : 'files'} · ${formatBytes(total)}`
+        : '';
+      this.toggleAttribute('data-has-files', this.files.length > 0);
+      this.reset();
+      if (focusIndex != null) list.querySelectorAll<HTMLElement>('.tray-handle')[focusIndex]?.focus();
+      this.dispatchEvent(new CustomEvent('tray-change', { detail: { files: [...this.files] }, bubbles: true }));
+    }
+
+    private slide(f: File, i: number): HTMLLIElement {
+      const li = document.createElement('li');
+      li.className = 'tray-slide';
+      li.draggable = true;
+      if (i === this.lifted) li.dataset.lifted = '';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'tray-thumb';
+      if (f.type.startsWith('image/')) {
+        let url = this.urls.get(f);
+        if (!url) this.urls.set(f, (url = URL.createObjectURL(f)));
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        thumb.append(img);
+      } else {
+        thumb.textContent = (f.name.split('.').pop() ?? '').toUpperCase().slice(0, 4);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'tray-meta';
+      const name = document.createElement('span');
+      name.className = 'tray-name';
+      name.textContent = f.name;
+      name.title = f.name;
+      const size = document.createElement('span');
+      size.className = 'tray-size';
+      size.textContent = formatBytes(f.size);
+      meta.append(name, size);
+
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'tray-handle';
+      handle.setAttribute('aria-roledescription', 'sortable file');
+      handle.setAttribute('aria-label', `${f.name}, position ${i + 1} of ${this.files.length}. Press Space to move.`);
+      handle.addEventListener('keydown', (e) => this.onKey(e, i));
+      handle.addEventListener('blur', () => {
+        if (!this.rendering && this.lifted === i) this.drop(false);
+      });
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'tray-remove';
+      remove.setAttribute('aria-label', `Remove ${f.name}`);
+      remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+      remove.addEventListener('click', () => this.removeFile(i));
+
+      li.addEventListener('dragstart', (e) => {
+        this.dragIndex = i;
+        li.dataset.dragging = '';
+        e.dataTransfer?.setData('text/plain', String(i));
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+      });
+      li.addEventListener('dragover', (e) => {
+        if (this.dragIndex < 0 || this.dragIndex === i) return;
+        e.preventDefault();
+        this.move(this.dragIndex, i);
+        this.dragIndex = i;
+        this.render();
+        this.querySelectorAll<HTMLElement>('.tray-slide')[i].dataset.dragging = '';
+      });
+      li.addEventListener('dragend', () => {
+        this.dragIndex = -1;
+        this.render();
+      });
+
+      li.append(thumb, meta, handle, remove);
+      return li;
+    }
+
+    private onKey(e: KeyboardEvent, i: number) {
+      const f = this.files[i];
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (this.lifted === i) {
+          this.drop(true);
+        } else {
+          this.lifted = this.liftedFrom = i;
+          this.render(i);
+          this.status(`${f.name} lifted. Use the arrow keys to move it, Space to drop, Escape to cancel.`);
+        }
+        return;
+      }
+      if (this.lifted !== i) {
+        if (e.key === 'Delete' || e.key === 'Backspace') this.removeFile(i);
+        return;
+      }
+      const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+      if (delta) {
+        e.preventDefault();
+        const to = i + delta;
+        if (to < 0 || to >= this.files.length) return;
+        this.move(i, to);
+        this.lifted = to;
+        this.render(to);
+        this.status(`${f.name} moved to position ${to + 1} of ${this.files.length}.`);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this.move(i, this.liftedFrom);
+        this.drop(false, this.liftedFrom);
+        this.status(`Move cancelled. ${f.name} is back at position ${this.liftedFrom + 1}.`);
+      }
+    }
+
+    private drop(announce: boolean, focus = this.lifted) {
+      const f = this.files[this.lifted];
+      this.lifted = -1;
+      this.render(focus);
+      if (announce && f) this.status(`${f.name} dropped at position ${focus + 1} of ${this.files.length}.`);
+    }
+  }
+
+  customElements.define('specimen-tray', SpecimenTray);
+</script>

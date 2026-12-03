@@ -1,0 +1,18 @@
+---
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 border-t border-line">
+  <div class="mx-auto grid max-w-[1200px] gap-8 px-5 py-12 text-sm text-ink-2 md:grid-cols-[1fr_auto] md:px-8">
+    <div class="max-w-[46ch]">
+      <div class="mb-3 flex items-center gap-2 text-ink"><Logo /><span class="font-bold">DocifyLab</span></div>
+      <p>Document tools that run on your device. Files are read and written in your browser and are never uploaded to our servers.</p>
+    </div>
+    <nav aria-label="Footer" class="flex flex-col gap-2 md:items-end">
+      <a href="/#pdf-tools" class="text-ink-2 hover:text-ink">PDF tools</a>
+      <a href="/#research-lab" class="text-ink-2 hover:text-ink">Research Lab</a>
+      <a href="/#privacy" class="text-ink-2 hover:text-ink">How privacy works</a>
+      <span class="mt-2">© {year} DocifyLab</span>
+    </nav>
+  </div>
+</footer>

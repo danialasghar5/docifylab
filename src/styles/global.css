@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/martian-mono";
+
+/* ── Bench tokens ───────────────────────────────────────────────
+   Light ("agar") is the default; dark ("fume hood") applies when
+   html[data-theme="dark"], set by the inline script in Base.astro.
+   tests/unit/contrast.test.ts parses these blocks — keep hex values. */
+:root {
+  --bg: #eef0ea;          /* agar */
+  --surface: #e1e6de;     /* glass */
+  --raised: #fafbf8;      /* slide */
+  --ink: #1d2321;         /* graphite */
+  --ink-2: #4a534f;       /* graphite-2 */
+  --line: #c5cdc6;
+  --action: #b8236b;      /* phenol */
+  --action-ink: #ffffff;
+  --action-hover: #9c1c5a;
+  --cat-organize: #8a5c06;
+  --cat-optimize: #4e6a10;
+  --cat-convert: #0c6b69;
+  --cat-edit: #8a4a1c;
+  --cat-security: #3a3f9e;
+  --cat-research: #6c3d9c;
+  --cat-methods: #2c6a46;
+  --cat-ai: #1f66a8;
+  --success: #2e7d4f;
+  --warning: #8a5700;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #141a18;          /* hood */
+  --surface: #1e2623;     /* hood-2 */
+  --raised: #2a3430;      /* hood-3 */
+  --ink: #e4e9e3;         /* mist */
+  --ink-2: #a9b3ae;
+  --line: #3a4540;
+  --action: #f06ba6;      /* phenol-lit */
+  --action-ink: #141a18;
+  --action-hover: #f58cbb;
+  --cat-organize: #e8b04a;
+  --cat-optimize: #a6c95a;
+  --cat-convert: #4fc2bc;
+  --cat-edit: #e39a64;
+  --cat-security: #9da2f0;
+  --cat-research: #be9bea;
+  --cat-methods: #7fcf9f;
+  --cat-ai: #7db6ea;
+  --success: #6fcf97;
+  --warning: #e8b04a;
+  --danger: #f28b82;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-hover: var(--action-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", ui-serif, Georgia, serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, Menlo, monospace;
+
+  /* 1.25 scale on 16px */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+  --text-5xl: 3.815rem;
+
+  --radius-tray: 20px;
+  --radius-panel: 12px;
+  --radius-slide: 6px;
+  --radius-button: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { line-height: 1.55; }
+  ::selection { background: color-mix(in oklab, var(--action) 25%, transparent); }
+  :focus-visible {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+}
+
+@layer components {
+  .display {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .prose-lab {
+    font-family: var(--font-serif);
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+  .prose-lab p + p { margin-top: 0.9em; }
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-button);
+    background: var(--action);
+    color: var(--action-ink);
+    font-weight: 600;
+    padding: 0.7rem 1.15rem;
+    transition: background-color 140ms ease;
+  }
+  .btn-action:hover { background: var(--action-hover); }
+  .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cat-edge { box-shadow: inset 4px 0 0 var(--cat, var(--line)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
