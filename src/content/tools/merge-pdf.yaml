@@ -1,0 +1,16 @@
+name: Merge PDF
+title: Merge PDF files on your device | DocifyLab
+description: Combine PDFs into one file in your browser. Reorder files and pages, then download. Nothing is uploaded.
+lede: Combine PDFs into one file, in the order you choose. Nothing is uploaded.
+summary: Combine several PDFs into one, in any order
+category: organize
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDFs into the tray, or choose them from your device.
+  - Drag the files into the order you want. Use the keyboard if you prefer — focus a file, press Space, move with the arrow keys, press Space again.
+  - Select Merge PDFs and download the combined file.
+related: [split-pdf, compress-pdf, rotate-pdf]
+aliases: [combine, join, append]
