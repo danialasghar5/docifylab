@@ -1,0 +1,37 @@
+name: APA statistics formatter
+title: APA 7 statistics formatter for t, F, χ², r, p | DocifyLab
+description: Format t, F, chi-square, r, p values, means, SDs, confidence intervals and effect sizes in APA 7 style, with italics ready to paste.
+lede: Enter your results and copy them in APA 7 style, with the right italics, decimals and leading zeros.
+summary: Format test statistics, p values, CIs and effect sizes in APA 7 style
+category: methods
+phase: 2
+status: planned
+network: no-files
+steps:
+  - Choose the statistic — t, F, chi-square, correlation, means and SDs, a confidence interval or an effect size.
+  - Enter the values from your statistics output, including degrees of freedom and the exact p value.
+  - Copy the formatted result with italics, or as plain text.
+sections:
+  - heading: The APA 7 rules applied
+    body: |-
+      Statistical symbols written with Latin letters are italic: t, F, p, r, M, SD, N, d. Greek letters such as χ², η² and α are not. Values that cannot be larger than 1, such as p, r, η² and α, have no zero before the decimal point; others, such as d and t, keep it.
+
+      p values are given exactly to three decimals, and anything below .001 is written p < .001, never p = .000. Degrees of freedom are whole numbers unless a correction such as Welch's makes them fractional, in which case two decimals are shown. Negative values use a true minus sign. Confidence intervals are written 95% CI [0.20, 1.00].
+  - heading: Limits
+    body: |-
+      The formatter only formats the numbers you give it; it does not check that they came from the right test. Copy values from your statistics output rather than retyping rounded ones, so the rounding happens once. Some journals and departments have their own variations, such as two-decimal p values; follow them where they differ.
+faq:
+  - q: How do I report a t-test in APA 7?
+    a: Give the group means and SDs, then the test, for example t(98) = 2.99, p = .004, d = 0.60. t, p and d are italic, the degrees of freedom are in brackets, and p has no leading zero.
+  - q: How do I write p values in APA style?
+    a: Report the exact value to two or three decimals, such as p = .032, without a leading zero. For values below .001, write p < .001. Do not write p = .000.
+  - q: When do I drop the leading zero?
+    a: Drop it for statistics that cannot exceed 1, such as p, r, η², R² and Cronbach's α. Keep it for statistics that can, such as d, t, F and means.
+  - q: How do I report a chi-square test in APA?
+    a: Write χ²(df, N = sample size) = value, p = value, for example χ²(1, N = 90) = 0.89, p = .345. The χ² is not italic; N and p are.
+  - q: Which parts should be italic?
+    a: Latin-letter symbols such as t, F, p, r, M, SD, N, n and d. Greek letters, abbreviations like CI, and the numbers themselves are not italic.
+  - q: How do I report a confidence interval?
+    a: Put the level, then the lower and upper limits in square brackets, for example 95% CI [0.20, 1.00]. Use the same number of decimals as the statistic it belongs to.
+related: [effect-size-calculator, statistical-test-selector, cronbach-alpha-calculator, sample-size-calculator]
+aliases: [apa format statistics, apa 7 results, report t test, p value format, apa italics]

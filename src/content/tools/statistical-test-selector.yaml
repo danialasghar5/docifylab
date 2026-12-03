@@ -1,0 +1,40 @@
+name: Statistical test selector
+title: Which statistical test should I use? | DocifyLab
+description: Answer a few questions about your aim, data and design to get a suitable test, a nonparametric alternative, assumptions to check and an APA template.
+lede: Answer a few questions about your study and get a suitable test, its alternative and what to check before you run it.
+summary: Pick the right statistical test, with assumptions and an APA template
+category: methods
+phase: 2
+status: planned
+network: no-files
+steps:
+  - Say whether you want to compare groups, test a relationship or predict an outcome.
+  - Describe your outcome — continuous, ordinal or categorical — and how many groups you have.
+  - Say whether the same people were measured more than once and whether the usual assumptions look reasonable.
+  - Read the recommended test, its alternative, the assumptions to check and the APA reporting template.
+sections:
+  - heading: How the recommendation is made
+    body: |-
+      The selector follows the decision charts used in standard statistics textbooks. It asks about your aim, the type of outcome, the number of groups, whether observations are paired and whether the data look roughly normal. Each answer leads to one test, so you can see the path that produced the recommendation.
+
+      Every result lists a nonparametric or robust alternative and says when to prefer it, the assumptions to check, the effect size to report and an APA 7 template with placeholders for your numbers.
+  - heading: What it cannot decide for you
+    body: |-
+      A short questionnaire cannot see your data or your research question. Designs with several factors, covariates, nested data (pupils within schools) or missing time points usually need a model such as factorial ANOVA, ANCOVA or a mixed-effects model. Ask your supervisor or a statistician when your design does not fit the questions.
+
+      Normality tests such as Shapiro–Wilk are oversensitive in large samples and miss problems in small ones. Look at plots as well.
+faq:
+  - q: Which statistical test should I use to compare two groups?
+    a: For a continuous outcome in two independent groups, use an independent-samples t-test, or Welch's t-test if variances differ. If the data are ordinal or clearly non-normal in small groups, use the Mann–Whitney U test. If the same people are measured twice, use a paired t-test or the Wilcoxon signed-rank test.
+  - q: When should I use a nonparametric test?
+    a: When the outcome is ordinal, such as a single Likert item, or when the data are clearly non-normal and the groups are small. With about 30 or more per group, t-tests and ANOVA are fairly robust to non-normality.
+  - q: Should I use a t-test or ANOVA?
+    a: Use a t-test for two groups and ANOVA for three or more. Running several t-tests instead of one ANOVA raises the chance of a false positive.
+  - q: Can I use Pearson's correlation with Likert data?
+    a: For a single Likert item, use Spearman's correlation. Total scores from several items are often treated as continuous, so Pearson is common there if the relationship looks linear.
+  - q: What is the difference between correlation and regression?
+    a: Correlation measures how strongly two variables move together. Regression predicts one variable from one or more others and gives the size of each predictor's effect. Choose regression when you have a clear outcome and several predictors.
+  - q: Which test should I use for yes/no data?
+    a: To compare proportions between independent groups, use a chi-square test, or Fisher's exact test with small expected counts. For before-and-after yes/no answers from the same people, use McNemar's test. To predict a yes/no outcome, use logistic regression.
+related: [effect-size-calculator, apa-statistics-formatter, sample-size-calculator, cronbach-alpha-calculator]
+aliases: [stats wizard, which test, choose statistical test, t-test or anova, parametric or nonparametric]
