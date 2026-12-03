@@ -5,7 +5,7 @@ lede: Turn means, test statistics or counts into effect sizes with confidence in
 summary: Cohen's d, Hedges' g, r, η², ω², Cramér's V and odds ratios with CIs
 category: methods
 phase: 2
-status: planned
+status: live
 network: no-files
 steps:
   - Choose what you have — group means and SDs, a t or F statistic, a chi-square or a 2 × 2 table.

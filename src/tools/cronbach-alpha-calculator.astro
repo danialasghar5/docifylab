@@ -1,0 +1,243 @@
+---
+import CalcField from '../components/CalcField.astro';
+import CalcReport from '../components/CalcReport.astro';
+import CalcShell from '../components/CalcShell.astro';
+---
+<CalcShell formLabel="Item scores and options" submitLabel="Calculate alpha" layout="stack" emptyText="Paste item scores or choose a CSV file to see alpha.">
+  <div class="calc-field">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <label class="field" for="f-data">Item scores</label>
+      <button type="button" class="btn-quiet" data-example>Use example data</button>
+    </div>
+    <textarea
+      id="f-data"
+      name="data"
+      rows="9"
+      spellcheck="false"
+      autocomplete="off"
+      class="mt-2"
+      aria-describedby="f-data-help f-data-info f-data-error"
+      placeholder={'Q1\tQ2\tQ3\tQ4\n4\t5\t2\t4\n3\t4\t3\t3'}
+    ></textarea>
+    <p class="help" id="f-data-help">One row per respondent and one column per item. Copy straight from a spreadsheet: tabs, commas, semicolons and spaces all work, and a first row of item names is found automatically. Blank cells and NA count as missing.</p>
+    <p class="mt-1 text-xs font-medium" id="f-data-info" data-parse-info aria-live="polite"></p>
+    <p class="field-error" id="f-data-error" hidden></p>
+  </div>
+
+  <div class="calc-field">
+    <label class="field" for="f-file">
+      Or choose a CSV file
+      <input id="f-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" class="text-sm" aria-describedby="f-file-help f-file-error" data-file />
+    </label>
+    <p class="help" id="f-file-help">The file is read on your device and is not uploaded.</p>
+    <p class="field-error" id="f-file-error" hidden></p>
+  </div>
+
+  <fieldset data-reverse-box hidden>
+    <legend>Reverse-coded items</legend>
+    <p class="help -mt-1 mb-1">Tick negatively worded items. They are rescored as (minimum + maximum) − answer.</p>
+    <div class="flex flex-wrap gap-x-5 gap-y-2" data-reverse></div>
+  </fieldset>
+
+  <div class="grid-2">
+    <CalcField name="scaleMin" label="Scale minimum" optional placeholder="e.g. 1" step={1} help="Lowest possible answer." />
+    <CalcField name="scaleMax" label="Scale maximum" optional placeholder="e.g. 5" step={1} help="Highest possible answer. Without limits, reversal uses the observed range." />
+  </div>
+
+  <Fragment slot="results">
+    <section class="calc-panel" aria-live="polite" aria-atomic="true">
+      <h2 class="calc-kicker">Cronbach's alpha</h2>
+      <p class="calc-big mt-1" data-alpha></p>
+      <ul class="calc-details" data-details></ul>
+      <div class="calc-note">
+        <p><strong data-band></strong></p>
+        <p class="mt-1 text-xs text-ink-2" data-caution></p>
+      </div>
+    </section>
+
+    <section class="calc-panel" aria-labelledby="items-h">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="items-h">Item analysis</h3>
+        <button type="button" class="btn-quiet" data-copy-table>Copy table</button>
+      </div>
+      <p class="mt-1 text-xs text-ink-2" data-flag-summary></p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="calc-table">
+          <caption class="sr-only">Statistics for each item</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col" class="num">Mean</th>
+              <th scope="col" class="num">SD</th>
+              <th scope="col" class="num">Corrected item–total r</th>
+              <th scope="col" class="num">Alpha if deleted</th>
+              <th scope="col">Check</th>
+            </tr>
+          </thead>
+          <tbody data-items></tbody>
+        </table>
+      </div>
+    </section>
+    <CalcReport />
+  </Fragment>
+</CalcShell>
+
+<script>
+  import { formatAlpha, formatNumber } from '../lib/methods';
+  import {
+    bindCalc,
+    bindCopy,
+    bindMethodsCopy,
+    h,
+    readForm,
+    renderList,
+    renderReport,
+    setResultsVisible,
+    showErrors,
+  } from '../lib/workspace/calc-ui';
+  import {
+    type CronbachRun,
+    describeMatrix,
+    itemFlags,
+    itemLabels,
+    itemRow,
+    itemTableHtml,
+    itemTableTsv,
+    runCronbach,
+  } from '../lib/workspace/cronbach-form';
+  import { parseMatrix } from '../lib/workspace/matrix';
+
+  const EXAMPLE = [
+    'Q1\tQ2\tQ3\tQ4\tQ5',
+    ...[
+      [4, 5, 2, 4, 4], [3, 4, 3, 3, 4], [5, 5, 1, 5, 4], [2, 2, 4, 3, 2], [4, 4, 2, 4, 5],
+      [3, 3, 3, 2, 3], [5, 4, 1, 5, 5], [2, 3, 5, 2, 2], [4, 4, 2, 3, 4], [3, 4, 2, 4, 3],
+      [1, 2, 5, 2, 1], [4, 5, 1, 4, 4], [3, 3, 3, 3, 3], [5, 5, 2, 4, 5], [2, 1, 4, 2, 2],
+    ].map((r) => r.join('\t')),
+  ].join('\n');
+
+  const root = document.querySelector<HTMLElement>('[data-calc]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const data = $<HTMLTextAreaElement>('#f-data');
+  const reverseBox = $('[data-reverse-box]');
+  const reverseList = $('[data-reverse]');
+  let last: CronbachRun | null = null;
+
+  /** Rebuild the reverse-item checkboxes when the items change, keeping ticks by position. */
+  let labelKey = '';
+  function syncReverse(text: string) {
+    const m = parseMatrix(text);
+    const labels = m.columns >= 2 ? itemLabels(m) : [];
+    const key = labels.join('\u0000');
+    if (key === labelKey) return;
+    const ticked = new Set(reverseIndices());
+    labelKey = key;
+    reverseList.replaceChildren(
+      ...labels.map((label, j) =>
+        h(
+          'label',
+          { class: 'choice' },
+          h('input', { type: 'checkbox', name: 'reverse', value: String(j), checked: ticked.has(j) }),
+          label,
+        ),
+      ),
+    );
+    reverseBox.hidden = labels.length === 0;
+  }
+
+  function reverseIndices(): number[] {
+    return Array.from(reverseList.querySelectorAll<HTMLInputElement>('input:checked')).map((i) => Number(i.value));
+  }
+
+  function renderItems(run: CronbachRun) {
+    const { alpha, items } = run.output.result;
+    let flagged = 0;
+    $('[data-items]').replaceChildren(
+      ...items.map((it) => {
+        const flags = itemFlags(it, alpha);
+        if (flags.length) flagged++;
+        const [label, ...nums] = itemRow(it);
+        return h(
+          'tr',
+          { class: flags.length ? 'flag' : undefined },
+          h('th', { scope: 'row', class: 'font-medium' }, label),
+          ...nums.map((n) => h('td', { class: 'num' }, n)),
+          h('td', {}, flags.length ? h('span', { class: 'calc-flag' }, flags.join('. ')) : h('span', { class: 'text-ink-2 text-xs' }, 'No issues')),
+        );
+      }),
+    );
+    $('[data-flag-summary]').textContent = flagged
+      ? `${flagged} item${flagged === 1 ? ' is' : 's are'} flagged in the Check column. Remove items only for content reasons, not just to raise alpha.`
+      : 'No item is flagged.';
+  }
+
+  bindMethodsCopy(root);
+  bindCopy($<HTMLButtonElement>('[data-copy-table]'), () =>
+    last ? { text: itemTableTsv(last.output.result.items), html: itemTableHtml(last.output.result.items) } : null,
+  );
+
+  $('[data-example]').addEventListener('click', () => {
+    data.value = EXAMPLE;
+    data.dispatchEvent(new Event('input', { bubbles: true }));
+    for (const box of reverseList.querySelectorAll<HTMLInputElement>('input')) box.checked = false;
+    const min = form.elements.namedItem('scaleMin') as HTMLInputElement;
+    const max = form.elements.namedItem('scaleMax') as HTMLInputElement;
+    min.value = '1';
+    max.value = '5';
+    syncReverse(data.value);
+    const q3 = reverseList.querySelector<HTMLInputElement>('input[value="2"]');
+    if (q3) q3.checked = true;
+    form.requestSubmit();
+  });
+
+  const fileInput = $<HTMLInputElement>('[data-file]');
+  const fileError = $('#f-file-error');
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    fileError.hidden = true;
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      fileError.textContent = 'This file is larger than 5 MB. Choose a smaller CSV file.';
+      fileError.hidden = false;
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      data.value = String(reader.result ?? '');
+      data.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    reader.onerror = () => {
+      fileError.textContent = 'This file could not be read. Check that it is a text CSV file and try again.';
+      fileError.hidden = false;
+    };
+    reader.readAsText(file);
+  });
+
+  bindCalc(form, (submitted) => {
+    syncReverse(data.value);
+    const m = parseMatrix(data.value);
+    $('[data-parse-info]').textContent = m.rows.length > 0 ? describeMatrix(m) : '';
+    const res = runCronbach(data.value, readForm(form), reverseIndices());
+    if (!res.ok) {
+      last = null;
+      showErrors(form, res.errors, { submitted, missing: res.missing });
+      setResultsVisible(root, false);
+      return;
+    }
+    showErrors(form, {}, { submitted });
+    last = res.value;
+    const r = res.value.output.result;
+    $('[data-alpha]').textContent = formatAlpha(r.alpha, 2).text;
+    renderList($('[data-details]'), [
+      `Unrounded: ${formatNumber(r.alpha, { decimals: 4, leadingZero: false })}`,
+      `Standardized alpha: ${formatNumber(r.standardizedAlpha, { decimals: 3, leadingZero: false })}`,
+      `${r.k} items; ${r.n} respondents used${r.nExcluded ? `, ${r.nExcluded} excluded for missing answers (listwise)` : ', none excluded'}`,
+    ]);
+    $('[data-band]').textContent = `Conventionally described as ${r.interpretation} (George & Mallery, 2003).`;
+    $('[data-caution]').textContent = res.value.caution;
+    renderItems(res.value);
+    renderReport(root, { ...res.value.output, warnings: res.value.warnings });
+    setResultsVisible(root, true);
+  });
+</script>

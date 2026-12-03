@@ -1,0 +1,196 @@
+---
+import CalcField from '../components/CalcField.astro';
+import CalcShell from '../components/CalcShell.astro';
+import { APA_EXAMPLES, EFFECT_TYPES, formatExample } from '../lib/workspace/apa-form';
+
+const kinds = [
+  { id: 't', label: 't' },
+  { id: 'f', label: 'F' },
+  { id: 'chi', label: 'χ²' },
+  { id: 'r', label: 'r' },
+  { id: 'msd', label: 'M and SD' },
+  { id: 'ci', label: 'CI' },
+  { id: 'p', label: 'p' },
+  { id: 'es', label: 'Effect size' },
+  { id: 'alpha', label: 'Alpha' },
+];
+const examples = APA_EXAMPLES.map((ex, i) => ({ ...ex, i, out: formatExample(ex) }));
+---
+<CalcShell formLabel="Statistic to format" submitLabel="Format" emptyText="Complete the highlighted fields to see the formatted result.">
+  <fieldset>
+    <legend>Statistic</legend>
+    <div class="calc-seg">
+      {kinds.map((k, i) => (
+        <label><input type="radio" name="kind" value={k.id} checked={i === 0} /><span>{k.label}</span></label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div data-for="t" class="grid-2">
+    <CalcField name="t" label="t" value="2.45" />
+    <CalcField name="df" id="f-df-t" label="Degrees of freedom" value="28" min={0} help="Welch df can have decimals." />
+  </div>
+  <div data-for="f" class="grid gap-4">
+    <CalcField name="f" label="F" value="5.12" min={0} />
+    <div class="grid-2">
+      <CalcField name="df1" label="Effect df" value="2" min={0} />
+      <CalcField name="df2" label="Error df" value="57" min={0} />
+    </div>
+  </div>
+  <div data-for="chi" class="grid gap-4">
+    <CalcField name="chi" label="Chi-square (χ²)" value="7.84" min={0} />
+    <div class="grid-2">
+      <CalcField name="df" id="f-df-chi" label="Degrees of freedom" value="1" min={1} step={1} />
+      <CalcField name="n" label="Sample size (N)" optional value="120" min={1} step={1} />
+    </div>
+  </div>
+  <div data-for="r" class="grid-2">
+    <CalcField name="r" label="Correlation r" value="0.34" min={-1} max={1} step={0.01} />
+    <CalcField name="df" id="f-df-r" label="Degrees of freedom" optional value="98" min={0} step={1} help="N − 2 for Pearson's r." />
+  </div>
+  <div data-for="t f chi r" class="grid gap-4">
+    <CalcField name="p" label="Exact p value" optional value="0.021" min={0} max={1} help="As printed by your software, e.g. 0.021 or 0.0004. Values below .001 print as p < .001." />
+  </div>
+  <div data-for="p" class="grid gap-4">
+    <CalcField name="p" id="f-p-only" label="Exact p value" value="0.021" min={0} max={1} />
+  </div>
+  <div data-for="msd" class="grid-2">
+    <CalcField name="m" label="Mean (M)" value="3.456" />
+    <CalcField name="sd" label="Standard deviation (SD)" value="0.8" min={0} />
+  </div>
+  <div data-for="ci" class="grid gap-4">
+    <div class="grid-2">
+      <CalcField name="lower" id="f-lower-ci" label="Lower limit" value="0.12" />
+      <CalcField name="upper" id="f-upper-ci" label="Upper limit" value="0.78" />
+    </div>
+    <CalcField name="level" id="f-level-ci" label="Confidence level (%)" value="95" min={50} max={99.99} />
+    <label class="field">
+      Leading zero
+      <select name="leadingZero">
+        <option value="yes">Keep it (0.12), for values that can exceed 1</option>
+        <option value="no">Drop it (.12), for r, p and other values bounded by 1</option>
+      </select>
+    </label>
+  </div>
+  <div data-for="es" class="grid gap-4">
+    <label class="field">
+      Effect size
+      <select name="esType">
+        {EFFECT_TYPES.map((e) => <option value={e.id}>{e.label}</option>)}
+      </select>
+    </label>
+    <CalcField name="value" label="Value" value="0.45" />
+    <div class="grid-2">
+      <CalcField name="lower" id="f-lower-es" label="CI lower limit" optional value="0.12" />
+      <CalcField name="upper" id="f-upper-es" label="CI upper limit" optional value="0.78" />
+    </div>
+    <CalcField name="level" id="f-level-es" label="Confidence level (%)" value="95" min={50} max={99.99} />
+  </div>
+  <div data-for="alpha" class="grid gap-4">
+    <CalcField name="alpha" label="Cronbach's alpha" value="0.867" min={-1} max={1} step={0.001} />
+  </div>
+
+  <label class="field">
+    Decimal places
+    <select name="decimals">
+      <option value="2">2 (the usual choice)</option>
+      <option value="3">3</option>
+    </select>
+  </label>
+
+  <Fragment slot="results">
+    <section class="calc-panel">
+      <h2 class="calc-kicker" id="preview-h">APA 7 result</h2>
+      <p class="calc-apa mt-2 text-2xl" data-preview aria-live="polite" aria-labelledby="preview-h"></p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="button" class="btn-action" data-copy-rich>Copy with italics</button>
+        <button type="button" class="btn-quiet" data-copy-plain>Copy as plain text</button>
+      </div>
+      <p class="mt-3 text-xs text-ink-2">Copy with italics pastes formatted text into Word or Google Docs. Plain text drops the italics, so italicise the statistical symbols yourself.</p>
+    </section>
+  </Fragment>
+
+  <section slot="after" class="calc-panel" aria-labelledby="examples-h">
+    <h2 id="examples-h">Examples</h2>
+    <p class="mt-1 text-xs text-ink-2">Choose Use to load an example into the form.</p>
+    <ul class="mt-3 grid gap-3">
+      {examples.map((ex) => (
+        <li class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-ink-2">{ex.label}</p>
+            <p class="calc-apa text-base">
+              {ex.out?.segments.map((s) =>
+                s.italic ? <i>{s.sub ? <sub>{s.text}</sub> : s.text}</i> : s.sub ? <sub>{s.text}</sub> : s.text,
+              )}
+            </p>
+          </div>
+          <button type="button" class="btn-quiet" data-example={String(ex.i)} aria-label={`Use example: ${ex.label}`}>Use</button>
+        </li>
+      ))}
+    </ul>
+  </section>
+</CalcShell>
+
+<script>
+  import { type Formatted } from '../lib/methods';
+  import { APA_EXAMPLES, type ApaKind, isApaKind, runApaFormat } from '../lib/workspace/apa-form';
+  import {
+    bindCalc,
+    bindCopy,
+    formattedPayload,
+    readForm,
+    renderFormatted,
+    setResultsVisible,
+    showErrors,
+    showGroups,
+  } from '../lib/workspace/calc-ui';
+
+  const root = document.querySelector<HTMLElement>('[data-calc]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  let last: Formatted | null = null;
+
+  const kind = (): ApaKind => {
+    const v = (form.elements.namedItem('kind') as RadioNodeList).value;
+    return isApaKind(v) ? v : 't';
+  };
+
+  bindCopy($<HTMLButtonElement>('[data-copy-rich]'), () => (last ? formattedPayload(last) : null));
+  bindCopy($<HTMLButtonElement>('[data-copy-plain]'), () => (last ? last.text : null));
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'kind') showGroups(form, kind());
+  });
+
+  // Load an example: pick its statistic, then fill the visible fields by name.
+  for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-example]')) {
+    btn.addEventListener('click', () => {
+      const ex = APA_EXAMPLES[Number(btn.dataset.example)];
+      const radio = form.querySelector<HTMLInputElement>(`input[name="kind"][value="${ex.kind}"]`);
+      if (radio) radio.checked = true;
+      showGroups(form, ex.kind);
+      for (const el of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:enabled, select:enabled')) {
+        if (el.name === 'kind' || el.name === 'decimals') continue;
+        if (el.name in ex.values) el.value = ex.values[el.name] ?? '';
+        else if (el instanceof HTMLInputElement && el.type === 'number') el.value = '';
+      }
+      form.requestSubmit();
+      $('[data-preview]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  bindCalc(form, (submitted) => {
+    const k = kind();
+    showGroups(form, k);
+    const res = runApaFormat(k, readForm(form));
+    if (!res.ok) {
+      last = null;
+      showErrors(form, res.errors, { submitted, missing: res.missing });
+      setResultsVisible(root, false);
+      return;
+    }
+    showErrors(form, {}, { submitted });
+    last = res.value;
+    $('[data-preview]').replaceChildren(renderFormatted(res.value));
+    setResultsVisible(root, true);
+  });
+</script>

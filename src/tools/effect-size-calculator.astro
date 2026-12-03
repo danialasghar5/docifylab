@@ -1,0 +1,219 @@
+---
+import CalcField from '../components/CalcField.astro';
+import CalcReport from '../components/CalcReport.astro';
+import CalcShell from '../components/CalcShell.astro';
+
+const kinds = [
+  { id: 'means', label: 'Means and SDs' },
+  { id: 'tN', label: 't and group sizes' },
+  { id: 'tDf', label: 't and df' },
+  { id: 'f', label: 'F and dfs' },
+  { id: 'table', label: '2 × 2 table' },
+  { id: 'chi', label: 'Chi-square' },
+  { id: 'glass', label: "Glass's Δ" },
+  { id: 'dToR', label: 'Convert d to r' },
+  { id: 'rToD', label: 'Convert r to d' },
+];
+---
+<CalcShell formLabel="Effect size inputs" submitLabel="Calculate effect size" emptyText="Complete the highlighted fields to see the effect size.">
+  <fieldset>
+    <legend>What do you have?</legend>
+    <div class="calc-seg">
+      {kinds.map((k, i) => (
+        <label><input type="radio" name="kind" value={k.id} checked={i === 0} /><span>{k.label}</span></label>
+      ))}
+    </div>
+    <p class="help mt-1" data-kind-help></p>
+  </fieldset>
+
+  <div data-for="means" class="grid-2">
+    <div class="grid gap-3">
+      <p class="text-sm font-semibold">Group 1</p>
+      <CalcField name="m1" label="Mean" value="24.5" />
+      <CalcField name="sd1" label="SD" value="5.2" min={0} />
+    </div>
+    <div class="grid gap-3">
+      <p class="text-sm font-semibold">Group 2</p>
+      <CalcField name="m2" label="Mean" value="21.3" />
+      <CalcField name="sd2" label="SD" value="4.8" min={0} />
+    </div>
+  </div>
+  <div data-for="tN tDf" class="grid gap-4">
+    <CalcField name="t" label="t statistic" value="2.45" help="From an independent-samples t-test. The sign gives the direction." />
+  </div>
+  <div data-for="means tN" class="grid-2">
+    <CalcField name="n1" label="Group 1 size (n1)" value="30" min={2} step={1} />
+    <CalcField name="n2" label="Group 2 size (n2)" value="30" min={2} step={1} />
+  </div>
+  <div data-for="tDf" class="grid gap-4">
+    <CalcField name="df" label="Degrees of freedom (df)" value="58" min={0} help="For an independent-samples t-test, df = n1 + n2 − 2." />
+  </div>
+
+  <div data-for="f" class="grid gap-4">
+    <CalcField name="f" label="F statistic" value="5.12" min={0} />
+    <div class="grid-2">
+      <CalcField name="df1" label="Effect df (df1)" value="2" min={1} step={1} />
+      <CalcField name="df2" label="Error df (df2)" value="57" min={1} step={1} />
+    </div>
+    <CalcField id="f-total-f" name="total" label="Total sample size (N)" optional value="60" min={3} step={1} help="Needed for ω² (one-way between-subjects ANOVA)." />
+  </div>
+
+  <div data-for="table" class="grid gap-3">
+    <p class="help">a and b are the exposed (or treatment) group; c and d the unexposed (or control) group.</p>
+    <div class="grid-2">
+      <CalcField name="a" label="a: exposed, with outcome" value="20" min={0} step={1} />
+      <CalcField name="b" label="b: exposed, without outcome" value="30" min={0} step={1} />
+      <CalcField name="c" label="c: not exposed, with outcome" value="10" min={0} step={1} />
+      <CalcField name="d" id="f-d-table" label="d: not exposed, without outcome" value="40" min={0} step={1} />
+    </div>
+  </div>
+
+  <div data-for="chi" class="grid gap-4">
+    <CalcField name="chi" label="Chi-square (χ²)" value="7.84" min={0} />
+    <CalcField id="f-total-chi" name="total" label="Total sample size (N)" value="120" min={1} step={1} />
+    <div class="grid-2">
+      <CalcField name="rows" label="Rows in the table" value="2" min={2} step={1} />
+      <CalcField name="cols" label="Columns in the table" value="2" min={2} step={1} />
+    </div>
+  </div>
+
+  <div data-for="glass" class="grid gap-4">
+    <div class="grid-2">
+      <CalcField name="mT" label="Treatment mean" value="24.5" />
+      <CalcField name="mC" label="Control mean" value="21.3" />
+    </div>
+    <CalcField name="sdC" label="Control SD" value="4.8" min={0} help="Glass's Δ uses only the control group's SD, useful when the treatment changes the spread." />
+    <div class="grid-2">
+      <CalcField name="nT" label="Treatment size" optional value="30" min={2} step={1} />
+      <CalcField name="nC" label="Control size" optional value="30" min={2} step={1} />
+    </div>
+  </div>
+
+  <div data-for="dToR" class="grid gap-4">
+    <CalcField name="d" id="f-d-conv" label="Cohen's d" value="0.5" />
+    <div class="grid-2">
+      <CalcField name="n1" id="f-n1-conv" label="Group 1 size" optional min={1} step={1} />
+      <CalcField name="n2" id="f-n2-conv" label="Group 2 size" optional min={1} step={1} />
+    </div>
+    <p class="help">Without group sizes, equal groups are assumed.</p>
+  </div>
+  <div data-for="rToD" class="grid gap-4">
+    <CalcField name="r" label="Correlation r" value="0.3" min={-0.99} max={0.99} step={0.01} />
+  </div>
+
+  <div data-for="means tN table glass" class="grid gap-4">
+    <CalcField name="confidence" label="Confidence level for the interval (%)" value="95" min={50} max={99.99} />
+  </div>
+
+  <Fragment slot="results">
+    <section class="calc-panel" aria-live="polite" aria-atomic="true">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <h2 class="calc-kicker" data-name></h2>
+        <button type="button" class="btn-quiet" data-copy-apa>Copy result</button>
+      </div>
+      <p class="calc-apa mt-1 text-xl" data-apa></p>
+      <p class="mt-2 text-sm" data-interp></p>
+      <p class="mt-1 text-xs text-ink-2" data-primary-note></p>
+      <p class="calc-note text-xs text-ink-2" data-caution></p>
+    </section>
+    <section class="calc-panel" data-others-box aria-labelledby="others-h">
+      <h3 id="others-h">Also reported</h3>
+      <ul class="mt-2 grid gap-3" data-others></ul>
+    </section>
+    <section class="calc-panel" data-conv-box aria-labelledby="conv-h">
+      <h3 id="conv-h">Conversions</h3>
+      <ul class="mt-2 grid gap-3" data-conv></ul>
+    </section>
+    <CalcReport />
+  </Fragment>
+</CalcShell>
+
+<script>
+  import {
+    bindCalc,
+    bindCopy,
+    bindMethodsCopy,
+    formattedPayload,
+    h,
+    readForm,
+    renderFormatted,
+    renderReport,
+    setResultsVisible,
+    showErrors,
+    showGroups,
+  } from '../lib/workspace/calc-ui';
+  import { type EffectKind, type EffectRun, type EffectValue, isEffectKind, runEffectSize } from '../lib/workspace/effect-size-form';
+
+  const HELP: Record<EffectKind, string> = {
+    means: "Cohen's d and Hedges' g from two independent groups, with confidence intervals.",
+    tN: "Cohen's d and Hedges' g from an independent-samples t-test.",
+    tDf: 'The correlation r from a t statistic and its degrees of freedom.',
+    f: 'Eta squared, partial eta squared and omega squared from an ANOVA F.',
+    table: 'Odds ratio with a confidence interval, and φ, from a 2 × 2 table of counts.',
+    chi: "Cramér's V from a chi-square test of independence.",
+    glass: "Glass's Δ, standardized by the control group's SD.",
+    dToR: "Convert Cohen's d to a point-biserial correlation r.",
+    rToD: "Convert a correlation r to Cohen's d.",
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-calc]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  let last: EffectRun | null = null;
+
+  const kind = (): EffectKind => {
+    const v = (form.elements.namedItem('kind') as RadioNodeList).value;
+    return isEffectKind(v) ? v : 'means';
+  };
+  const applyKind = () => {
+    const k = kind();
+    showGroups(form, k);
+    $('[data-kind-help]').textContent = HELP[k];
+  };
+
+  function valueItem(v: EffectValue) {
+    return h(
+      'li',
+      {},
+      h('p', { class: 'text-xs font-semibold text-ink-2' }, v.name),
+      h('p', { class: 'calc-apa text-base' }, renderFormatted(v.apa)),
+      v.interpretation && h('p', { class: 'text-xs' }, `${cap(v.interpretation)} by ${v.basis ?? 'the usual conventions'}.`),
+      v.note && h('p', { class: 'text-xs text-ink-2' }, v.note),
+    );
+  }
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  bindMethodsCopy(root);
+  bindCopy($<HTMLButtonElement>('[data-copy-apa]'), () => (last ? formattedPayload(last.primary.apa) : null));
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'kind') applyKind();
+  });
+
+  bindCalc(form, (submitted) => {
+    applyKind();
+    const res = runEffectSize(kind(), readForm(form));
+    if (!res.ok) {
+      last = null;
+      showErrors(form, res.errors, { submitted, missing: res.missing });
+      setResultsVisible(root, false);
+      return;
+    }
+    showErrors(form, {}, { submitted });
+    const run = res.value;
+    last = run;
+    const p = run.primary;
+    $('[data-name]').textContent = p.name;
+    $('[data-apa]').replaceChildren(renderFormatted(p.apa));
+    $('[data-interp]').textContent = p.interpretation
+      ? `A ${p.interpretation} effect by ${p.basis ?? 'the usual conventions'}.`
+      : '';
+    $('[data-primary-note]').textContent = p.note ?? '';
+    $('[data-caution]').textContent = run.cautions.join(' ');
+    $('[data-others]').replaceChildren(...run.others.map(valueItem));
+    $('[data-others-box]').hidden = run.others.length === 0;
+    $('[data-conv]').replaceChildren(...run.conversions.map(valueItem));
+    $('[data-conv-box]').hidden = run.conversions.length === 0;
+    renderReport(root, run);
+    setResultsVisible(root, true);
+  });
+</script>

@@ -1,0 +1,107 @@
+---
+/**
+ * Layout for a Research Methods calculator inside a workspace page: a form
+ * panel and a results column, in the same visual language as ToolShell.
+ * Pair with bindCalc() and friends from src/lib/workspace/calc-ui.ts.
+ *
+ * Slots: default = form fields; "results" = result blocks (shown while the
+ * input is valid); "after" = content under the results that always shows.
+ */
+interface Props {
+  /** Label of the form's submit button; omit to leave the button out. */
+  submitLabel?: string;
+  /** Accessible name for the form. */
+  formLabel: string;
+  /** Shown instead of the results while the form has errors. */
+  emptyText?: string;
+  /** "side": form beside results on wide screens; "stack": form above results. */
+  layout?: 'side' | 'stack';
+}
+const {
+  submitLabel,
+  formLabel,
+  emptyText = 'Fix the highlighted fields to see the result.',
+  layout = 'side',
+} = Astro.props;
+---
+<div data-calc class:list={['calc options grid gap-6', layout === 'side' && 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]']}>
+  <form data-calc-form novalidate aria-label={formLabel} class="calc-panel h-fit min-w-0">
+    <div class="grid gap-4"><slot /></div>
+    <p data-form-error class="field-error mt-4" hidden></p>
+    {submitLabel && <button type="submit" class="btn-action mt-5 w-full justify-center">{submitLabel}</button>}
+    <p class="mt-4 text-xs text-ink-2">Calculated on your device. Nothing you enter leaves this page.</p>
+  </form>
+  <div class="grid min-w-0 content-start gap-4">
+    <p data-empty class="calc-panel text-sm text-ink-2" hidden>{emptyText}</p>
+    <div data-results class="grid min-w-0 gap-4"><slot name="results" /></div>
+    <slot name="after" />
+  </div>
+  <p data-copy-status class="sr-only" aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .calc-panel { padding: 1.25rem; border-radius: var(--radius-panel); background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+  .calc h2, .calc h3 { font-size: var(--text-base); font-weight: 650; }
+  .calc .field-error { font-size: var(--text-xs); font-weight: 500; color: var(--danger); margin-top: 0.3rem; }
+  .calc input[aria-invalid='true'], .calc textarea[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
+  .calc .calc-field .help { margin-top: 0.3rem; }
+  .calc textarea {
+    width: 100%; padding: 0.6rem 0.7rem; border-radius: var(--radius-button); border: 1px solid var(--line);
+    background: var(--bg); font: 0.8rem/1.6 var(--font-mono); resize: vertical;
+  }
+  .calc textarea:focus { border-color: var(--action); }
+  .calc .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+
+  /* Segmented choice (method or input type): radios that look like tabs. */
+  .calc-seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .calc-seg label { position: relative; }
+  .calc-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+  .calc-seg span {
+    display: block; padding: 0.4rem 0.75rem; border-radius: 999px; font-size: var(--text-sm); font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--line); background: var(--bg);
+  }
+  .calc-seg label:hover span { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .calc-seg input:checked + span { background: var(--ink); color: var(--bg); box-shadow: none; font-weight: 600; }
+  .calc-seg input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 2px; }
+  .calc-seg-group { width: 100%; margin-top: 0.25rem; font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
+
+  /* Headline result */
+  .calc-kicker { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+  .calc-big { font-family: var(--font-mono); font-size: clamp(2.4rem, 6vw, var(--text-4xl)); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }
+  .calc-units { font-family: var(--font-sans); font-size: var(--text-lg); font-weight: 600; letter-spacing: 0; margin-left: 0.4rem; }
+  .calc-details { margin-top: 0.6rem; display: grid; gap: 0.2rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .calc-note { margin-top: 0.75rem; padding: 0.6rem 0.8rem; border-radius: var(--radius-button); background: var(--surface); font-size: var(--text-sm); }
+  .calc-mono { font-family: var(--font-mono); }
+  .calc-apa { font-family: var(--font-serif); font-size: var(--text-lg); line-height: 1.5; overflow-wrap: anywhere; }
+
+  /* Report blocks */
+  .calc-warn { box-shadow: 0 0 0 1px var(--line), inset 4px 0 0 var(--warning); }
+  .calc-warn ul, .calc-cites { margin-top: 0.5rem; display: grid; gap: 0.4rem; font-size: var(--text-sm); }
+  .calc-warn li { padding-left: 1rem; position: relative; }
+  .calc-warn li::before { content: '–'; position: absolute; left: 0; color: var(--ink-2); }
+  .calc-cites li { padding-left: 1.5rem; text-indent: -1.5rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .calc-methods { margin-top: 0.5rem; font-family: var(--font-serif); line-height: 1.65; }
+  .calc details > summary { cursor: pointer; font-weight: 650; }
+  .calc details[open] > summary { margin-bottom: 0.75rem; }
+  .calc-steps { display: grid; gap: 1rem; counter-reset: step; }
+  .calc-step { counter-increment: step; padding-left: 2rem; position: relative; }
+  .calc-step::before {
+    content: counter(step); position: absolute; left: 0; top: 0.05rem; width: 1.4rem; height: 1.4rem; border-radius: 999px;
+    display: grid; place-items: center; background: var(--surface); font: 600 0.7rem/1 var(--font-mono);
+  }
+  .calc-step-label { font-weight: 600; font-size: var(--text-sm); }
+  .calc-step-math { margin-top: 0.35rem; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.75rem; }
+  .calc-step-math dt { font-size: var(--text-xs); color: var(--ink-2); padding-top: 0.1rem; }
+  .calc-step-math dd { font: 0.78rem/1.6 var(--font-mono); overflow-wrap: anywhere; }
+  .calc-step-note { margin-top: 0.35rem; font-size: var(--text-xs); color: var(--ink-2); }
+
+  /* Tables */
+  .calc-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .calc-table th { text-align: left; font-weight: 600; font-size: var(--text-xs); color: var(--ink-2); padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
+  .calc-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .calc-table .num { text-align: right; }
+  .calc-table td.num { font-family: var(--font-mono); font-size: 0.78rem; white-space: nowrap; }
+  .calc-table tbody th { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); color: var(--ink); font-size: var(--text-sm); }
+  .calc-table tr.flag td, .calc-table tr.flag th { background: color-mix(in oklab, var(--warning) 10%, transparent); }
+  .calc-flag { font-size: var(--text-xs); font-weight: 600; }
+</style>

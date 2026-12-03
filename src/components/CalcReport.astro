@@ -1,0 +1,28 @@
+---
+/**
+ * Result blocks shared by the calculators: methods sentence with Copy,
+ * warnings, the working ("Show the working") and the sources. Filled by
+ * renderReport() and bindMethodsCopy() in src/lib/workspace/calc-ui.ts.
+ * Use once per page.
+ */
+---
+<section class="calc-panel" aria-labelledby="calc-methods-h">
+  <div class="flex items-center justify-between gap-3">
+    <h3 id="calc-methods-h">Methods sentence</h3>
+    <button type="button" class="btn-quiet" data-copy-methods>Copy</button>
+  </div>
+  <p data-methods class="calc-methods"></p>
+  <p class="mt-2 text-xs text-ink-2">Check it against your study and adapt it before you use it.</p>
+</section>
+<section data-warnings-box class="calc-panel calc-warn" aria-labelledby="calc-warn-h" hidden>
+  <h3 id="calc-warn-h">Check before you report</h3>
+  <ul data-warnings></ul>
+</section>
+<details class="calc-panel">
+  <summary>Show the working</summary>
+  <ol data-steps class="calc-steps"></ol>
+</details>
+<section class="calc-panel" aria-labelledby="calc-cites-h">
+  <h3 id="calc-cites-h">Sources</h3>
+  <ul data-citations class="calc-cites"></ul>
+</section>

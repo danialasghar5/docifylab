@@ -5,7 +5,7 @@ lede: Enter your results and copy them in APA 7 style, with the right italics, d
 summary: Format test statistics, p values, CIs and effect sizes in APA 7 style
 category: methods
 phase: 2
-status: planned
+status: live
 network: no-files
 steps:
   - Choose the statistic — t, F, chi-square, correlation, means and SDs, a confidence interval or an effect size.

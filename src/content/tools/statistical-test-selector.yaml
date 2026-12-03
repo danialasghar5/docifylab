@@ -5,7 +5,7 @@ lede: Answer a few questions about your study and get a suitable test, its alter
 summary: Pick the right statistical test, with assumptions and an APA template
 category: methods
 phase: 2
-status: planned
+status: live
 network: no-files
 steps:
   - Say whether you want to compare groups, test a relationship or predict an outcome.
