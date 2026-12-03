@@ -56,6 +56,9 @@ export async function openPdfJs(
     ...(config.cMapUrl ? { cMapUrl: config.cMapUrl, cMapPacked: true } : {}),
     ...(config.wasmUrl ? { wasmUrl: config.wasmUrl } : {}),
     ...(config.iccUrl ? { iccUrl: config.iccUrl } : {}),
+    // In a Web Worker there is no `document`: unless told, pdf.js reads document.baseURI
+    // to decide whether its own worker fetches cMaps, fonts and wasm, and throws.
+    ...(inWebWorker() ? { useWorkerFetch: true } : {}),
     ...opts.extra,
   };
   const task = lib.getDocument(params as Parameters<PdfJsLib['getDocument']>[0]);
@@ -67,6 +70,13 @@ export async function openPdfJs(
     void task.destroy();
     throw translatePdfJsError(err);
   }
+}
+
+function inWebWorker(): boolean {
+  return (
+    typeof document === 'undefined' &&
+    typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !== 'undefined'
+  );
 }
 
 const tasks = new WeakMap<PDFDocumentProxy, { destroy(): Promise<void> }>();
