@@ -1,0 +1,45 @@
+name: PDF Inspector
+title: Check what is inside a PDF on your device | DocifyLab
+description: See a PDF's page sizes, fonts, images, text layer, encryption, version and metadata in one report. Runs in your browser; nothing is uploaded.
+lede: A one-page report on what a PDF contains, before you submit or share it.
+summary: Report on pages, fonts, images, text, encryption and metadata
+category: optimize
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Read the report — file size, page count, page sizes, text layer, fonts, images, encryption and metadata.
+  - Follow a suggested next step if one applies, such as compressing a large file or running OCR on scanned pages.
+sections:
+  - heading: What happens to your file
+    body: |-
+      The PDF is read by code running in this browser tab. It is not uploaded to DocifyLab or anyone else.
+
+      The inspection runs inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot make network requests, so it cannot send your document anywhere.
+  - heading: What the report shows
+    body: |-
+      For the whole file: size, PDF version, page count, whether it is encrypted, the title, author, creating application and dates stored in it, the fonts it uses and whether each one is embedded, the number of images, and whether it claims to be PDF/A.
+
+      For each page: its size in millimetres and points, the paper size it matches (such as A4 or Letter), its rotation, and whether it has a text layer. Pages with images but no text are marked as likely scans.
+  - heading: Limits
+    body: |-
+      The PDF/A line reports what the file says about itself; it is not a full validation against the standard. Font and image counts are read from the file's structure and can miss items in unusual or damaged files.
+
+      For a PDF that needs a password to open, the report shows only that it is encrypted until you enter the password.
+faq:
+  - q: How can I tell if a PDF is scanned or has real text?
+    a: The report shows, for each page, whether it has a text layer. Pages with images but no text are marked as likely scans, which means you cannot search or copy their text without OCR.
+  - q: How do I check if fonts are embedded in a PDF?
+    a: The report lists every font the PDF uses and whether each one is embedded. Many journals and print shops require all fonts to be embedded.
+  - q: How do I find a PDF's page size?
+    a: Each page's width and height are shown in millimetres and points, with the matching paper size, such as A4 or Letter, when there is one.
+  - q: Can I see who created a PDF?
+    a: The report shows the author, the application that created it and the dates stored in the file. These fields can be blank or edited, so treat them as hints.
+  - q: Does this check if my PDF is PDF/A compliant?
+    a: It shows whether the file claims to be PDF/A, and which part and level. That claim is not a full compliance check.
+  - q: Is my PDF uploaded for inspection?
+    a: No. The PDF is read in your browser, in a frame that is blocked from making network requests.
+related: [compress-pdf, pdf-to-text, protect-pdf, split-pdf]
+aliases: [pdf info, check pdf, fonts embedded, page size, metadata, pdf version, is it scanned, pdf/a]

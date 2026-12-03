@@ -1,0 +1,48 @@
+name: JPG to PDF
+title: Convert JPG and PNG images to PDF on your device | DocifyLab
+description: Combine JPG, PNG or WebP images into one PDF with A4, Letter or fit-to-image pages, margins and correct orientation. Nothing is uploaded.
+lede: Turn photos and scans into one tidy PDF, one image per page.
+summary: Combine JPG, PNG or WebP images into one PDF
+category: convert
+phase: 1
+status: planned
+network: sealed
+accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+steps:
+  - Drop your images into the tray, or choose them from your device or camera roll.
+  - Drag the images into the order you want the pages in.
+  - Choose a page size (A4, Letter or fit to image), the orientation and a margin.
+  - Select Create PDF and download the file.
+sections:
+  - heading: What happens to your files
+    body: |-
+      The PDF is built by code running in this browser tab. Your images are not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot make network requests, so it cannot send your images anywhere.
+  - heading: Page size, orientation and margins
+    body: |-
+      With A4 or Letter, each image is scaled to fit inside the margins and centred on the page. Automatic orientation uses a landscape page for wide images and a portrait page for tall ones.
+
+      With "fit to image", each page is exactly the size of its image, plus any margin.
+
+      Phone photos often store their rotation as a tag rather than turning the pixels. The tool reads that tag, so photos come out the right way up.
+  - heading: Limits
+    body: |-
+      JPG images are placed in the PDF as they are, without re-compressing, so they keep their quality. PNG images are stored losslessly and can make a large PDF; run the result through Compress PDF if you need it smaller.
+
+      WebP works in browsers that can open WebP images. HEIC photos from iPhones are not supported yet; set the camera to "Most compatible" or export them as JPG first.
+faq:
+  - q: How do I convert several JPGs into one PDF?
+    a: Drop all the images in at once, drag them into order, and select Create PDF. Each image becomes one page of the same PDF.
+  - q: Why are my photos sideways in other converters?
+    a: Phone cameras often save photos with a rotation tag instead of turning the image. This tool reads the tag, so each photo is placed the right way up.
+  - q: What page size should I use?
+    a: Use A4 or Letter if the PDF will be printed or uploaded to a form. Use "fit to image" to keep each page the same shape as its photo.
+  - q: Does converting reduce image quality?
+    a: No. JPG images are copied into the PDF without re-compressing. Only the page size and position change.
+  - q: Can I convert PNG or WebP images too?
+    a: Yes. PNG works everywhere. WebP works in browsers that support it, which includes current versions of Chrome, Edge, Firefox and Safari.
+  - q: Are my photos uploaded?
+    a: No. The PDF is put together in your browser, in a frame that is blocked from making network requests.
+related: [pdf-to-jpg, merge-pdf, compress-pdf]
+aliases: [image to pdf, photo to pdf, png to pdf, webp to pdf, pictures to pdf, scan to pdf]

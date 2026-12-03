@@ -1,0 +1,46 @@
+name: Rotate PDF
+title: Rotate PDF pages and save on your device | DocifyLab
+description: Turn every page or only some pages of a PDF by 90 or 180 degrees, then save it. Quality is unchanged and the file is never uploaded.
+lede: Turn sideways or upside-down pages the right way up and save the PDF.
+summary: Rotate all pages or selected pages by 90 or 180 degrees
+category: organize
+phase: 1
+status: planned
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Rotate every page at once, or select pages and turn them left, right or upside down.
+  - Check the page previews.
+  - Select Rotate PDF and download the saved file.
+sections:
+  - heading: What happens to your file
+    body: |-
+      The rotation is applied by code running in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot make network requests, so it cannot send your document anywhere.
+  - heading: How rotation works
+    body: |-
+      A PDF page stores a rotation value that tells readers which way up to show it. This tool changes that value. Nothing on the page is redrawn, so text stays sharp and selectable and images keep their quality.
+
+      Rotation adds to whatever the page already has. A page that was already turned 90 degrees and is turned another 90 ends up at 180.
+  - heading: Limits
+    body: |-
+      Pages can only be turned in steps of 90 degrees. Straightening a slightly crooked scan needs a different tool.
+
+      Password-protected PDFs need to be unlocked with their password first.
+faq:
+  - q: How do I rotate only one page in a PDF?
+    a: Select that page in the preview, turn it, and leave the others as they are. Only the pages you select change.
+  - q: Will rotating a PDF reduce its quality?
+    a: No. The tool changes the page's rotation setting and does not redraw anything, so text and images stay exactly as they were.
+  - q: Why does my PDF open sideways again in another app?
+    a: Most readers respect the saved rotation. A few apps rotate the view on their own without saving it. Rotating here and downloading the file saves the change in the PDF itself.
+  - q: Can I rotate a scanned PDF?
+    a: Yes. Scanned pages are images inside the PDF, and they turn the same way as any other page.
+  - q: Is my file uploaded when I rotate it?
+    a: No. The rotation runs in your browser, in a frame that is blocked from making network requests.
+  - q: Can I rotate pages by 45 degrees?
+    a: No. The PDF format only supports page rotation in steps of 90 degrees.
+related: [merge-pdf, split-pdf, compress-pdf]
+aliases: [turn, flip, sideways, landscape, upside down, orientation]
