@@ -1,7 +1,7 @@
 # DocifyLab — Master Project Plan
 
 Domain: `https://docifylab.org` · Stack: Astro + Tailwind v4 + TS islands on Cloudflare Pages/Workers
-Status: planning (no app code yet) · Plan date: 2026-12-03
+Status: Phase 0 foundation built; Phase 1/2 libraries built, UIs pending · Plan date: 2026-12-03
 
 ---
 
@@ -40,6 +40,8 @@ Implications for us:
 - The formatter idea "upload the guideline + your docx" is the right UX; our edge is local processing, a diff/report of what changed, and the checker/formatter sharing presets.
 - **Research-methods calculators** are cheap, client-side, high-search-volume, and evergreen. Add a category (§2.2): sample size, Cronbach's alpha, effect size/power, test selector, APA statistics formatter — each with shown working and a citable methods sentence.
 - Journal recognition lookup is valuable but data-dependent (freshness, licensing). Prefer open data (OpenAlex, DOAJ, ISSN) plus HEC lists only if redistribution is permitted; show a "data as of" date.
+
+**Expansion (2026-12-03):** the plan now has four pillars — PDF Core, Research Lab, Blueprint & Measurement, Portal & Utility — shipped in waves. Review, cuts, slugs, nav and implementation notes: **§11**.
 
 ### Where this can fail (and mitigations)
 
@@ -129,6 +131,10 @@ Methods       /sample-size-calculator  /cronbach-alpha-calculator  /effect-size-
 Edit (P2)     /add-page-numbers  /watermark-pdf  /crop-pdf  /sign-pdf  /compare-pdf
               /pdf-to-markdown  /remove-pages  /extract-pages  /repair-pdf
 
+Portal (L1.5) /portal-tools hub; size-limit, photo/signature, ID card and packager tools — full slugs §11.5
+Measure (L2)  /measure hub; floor-plan measurer, plot area, tile/paint pages; regional converters as L2b landings — §11.5
+Convert (L2)  /statement-to-csv (landing on the /pdf-table-to-csv island)
+
 Recipes       /recipes  /recipes/<slug> (P2)
 Guides        /guides/<slug> (long-form, P2: "APA 7 thesis margins", "why your PDF is too large")
 Trust         /about  /privacy  /how-privacy-works  /terms  /contact  /changelog
@@ -171,6 +177,7 @@ Rules:
 - Badges: one per card. "Coming soon" until processing is wired (`status: planned`); "New" only on live Research Lab, methods and AI tools.
 - Pills and search filter together, client-side; `/?q=…` prefills the search (used by the 404 page); `/#research-lab` preselects the Research Lab pill.
 - Suggested actions after a drop only link to tools that have a page.
+- Planned (Launch 1.5): pills become pillar-level — All · PDF Core · Research Lab · Blueprint & Measurement · Portal & Utility — with PDF Core's five sub-category chips on a second row only when it is active (§11.4).
 
 ### 2.3a Site navigation (built)
 
@@ -179,6 +186,7 @@ Rules:
 - Interaction: hover intent (open 90 ms, close 220 ms, instant switch between open menus, invisible bridge over the gap), click/Enter/Space toggle, ArrowDown moves into the panel, Escape closes and returns focus, focus leaving closes.
 - Mobile (< 1024 px): burger opens a drawer with direct links and `<details>` accordion groups.
 - Labels are sentence case per the type system, not iLovePDF's all caps.
+- Planned (Launch 1.5): `Compress · PDF tools⌄ · Research Lab⌄ · Measure⌄ · Portals⌄ · All tools⌄`; Merge/Split and the Convert columns move into *PDF tools*; programmatic variants never appear in menus (§11.4).
 
 ### 2.3b Error handling (built)
 
@@ -466,6 +474,8 @@ Plain, specific, active. Buttons name the result: "Merge PDFs", "Compress to 1 M
 
 Durations assume one developer working part-time with Claude Code; adjust as velocity becomes clear.
 
+Launch waves (§11.7) overlay these phases: **Launch 1** = Phase 1 + Phase 2 items 1–2 · **Launch 1.5** = statement-to-CSV + international Portal & Utility tools (moves Phase 2 items 3 and 7 earlier) · **Launch 2** = Blueprint & Measurement + manuscript checker · **Launch 2b** = regional landing pages · **Launch 3** = Phase 3.
+
 ### Phase 0 — Bespoke design system & foundation (weeks 1–2)
 
 Status 2026-12-03: foundation built on branch `phase-0-foundation`; items left open are noted.
@@ -551,3 +561,152 @@ Instrumentation: cookieless counts of tool runs and success/failure per tool (no
 3. AI provider budget ceiling per month before Pro launches.
 4. First translation locale (decide from Search Console data after ~8 weeks).
 5. Whether to open-source the sealed workspace (strengthens the privacy claim; enables AGPL libraries if the whole app is open-sourced).
+6. Marla definition (secondary unit, §11.0): when a user selects marla, no silent default — user picks 225 / 250 / 272.25 sq ft on first use (remembered locally). Confirm wording with 1–2 local surveyors/estate agents before Launch 2.
+7. ~~Invoice generator~~ — decided: dropped permanently (§11.0).
+
+---
+
+## 11. Expansion research — four pillars and launch waves (2026-12-03)
+
+Input: a proposal to grow DocifyLab into a "browser-first precision document, research and measurement lab" with new Blueprint/Measurement, Portal/Visa and Financial pillars. This section is the independent review of that proposal: what to keep, what to cut, what was missing, how it fits the nav, and in what order to ship.
+
+### 11.0 Positioning rule — Tier-1 global first (decided 2026-12-03)
+
+- **Primary audience: English-speaking Tier-1 markets (US, UK, Canada, Australia, EU)**, where AdSense RPM and SaaS conversion are highest. Homepage, navigation, hub copy, default units, examples and presets lead with international/US/UK standards: sq ft, m², acres; US Letter and A4; 2×2 in (US) and 35×45 mm (UK/Schengen) photos; APA, IEEE, MLA, Chicago; statement-to-CSV framed for tax and bookkeeping prep.
+- **Regional (South-Asian) support stays, but secondary**: marla/kanal/gaj appear as unit options inside calculators and as dedicated programmatic landing pages (`/marla-to-square-feet`, `/cnic-front-back-pdf`, exam-form KB presets). They never headline the homepage, hubs or menus.
+- **`/invoice-pdf-generator` is dropped permanently** (not deferred to Pro) to keep topical authority sharp.
+- Where this section's earlier text conflicts with this rule, this rule wins.
+
+### 11.1 Verdict
+
+**Keep the expansion, but as two strong pillars plus a narrow third, not four equal ones.** A new domain earns rankings through topical authority; four unrelated topics split it. The test for every idea is the positioning in §0 — *documents and numbers that must satisfy a gatekeeper's rules* (a portal's KB limit, a journal's style, a plot's registered size) — plus "runs on your device".
+
+| Idea | Verdict | Why |
+|---|---|---|
+| Portal & ID document lab | **Promote to Launch 1.5** — the fastest traffic in the whole plan | Already our positioning (§1.1 #3). Reuses the compress engine. South-Asian exam/job/visa forms generate enormous evergreen long-tail ("compress pdf to 200kb", "resize photo to 20kb", "signature 10–20 kb") where incumbents serve generic pages. Competitors (e.g. imresizer's ID-card merge) are server-side or unverifiable. |
+| `/plot-area-calculator` + area unit converters | **Keep, Launch 2** | High Pakistani/North-Indian/diaspora search volume, few precise tools. Real differentiator found (§11.3): most "karam/sides" calculators use the surveyor's average-of-sides formula, which over-states area on irregular plots. |
+| `/pdf-floorplan-measurer` | **Keep, Launch 2, as the pillar's flagship (not its traffic engine)** | Browser measuring tools exist (open-source Plan Measure, Xodo, the PDF Plan add-on), so it isn't unique. Our edge: Marla/Kanal/Gaj units, annotated vector PDF export, no upload, links to plot sheet. Moderate search volume; high shareability and backlinks (estate agents, small builders). |
+| `/room-material-calculator` | **Narrow and regionalise, Launch 2b** | "tile/paint calculator" head terms belong to calculator.net, Omni and DIY retailers. Win instead on regional long tail: "bricks for 10 marla house", "cement bags per 100 sq ft", "construction cost per marla" — with user-editable rates (prices go stale) and a printable estimate PDF. Split into separate pages per material (one intent per page) sharing one island. |
+| `/id-photo-sheet` | **Keep, Launch 1.5** | Crowded but massive; most free tools cap downloads, watermark, or upload. Edge: exact mm/DPI output, print sheet at true size, official spec cited per preset, no upload. |
+| `/statement-to-csv` | **Keep, Launch 2, as a landing page of `/pdf-table-to-csv`** | Best CPC in the proposal (accounting/bookkeeping audience, US/UK). Privacy is a genuine buying reason here; most converters upload. Not a separate pillar — it lives in PDF Core › Convert. |
+| `/invoice-pdf-generator` | **Dropped permanently** | Saturated by free generators from accounting SaaS with huge authority; no rule-compliance angle; off-pillar. |
+| "Financial & micro-business" as a pillar | **Cut as a pillar** | One strong tool doesn't make a pillar; a thin pillar weakens the nav and the site's topical signal. |
+
+**On CPC — honest expectations.** CPC follows the *visitor's* country more than the topic. Property and portal pages will mostly draw Pakistani/Indian traffic (low RPM, like the Research Lab). The upside is *volume* and returning users, not RPM. High-RPM traffic comes from: statement-to-CSV (US/UK bookkeepers), floor-plan measuring and material estimates in English-speaking markets, and Gulf/UK diaspora searching marla/kanal. **Tier-1 rule (§11.0) answers this:** global defaults and copy target US/UK/CA/AU/EU searchers; South-Asian traffic is welcome volume, not the target. Plan revenue as: Portal = traffic engine; Measurement = mid-RPM + backlinks; Statement-to-CSV = RPM + affiliates (accounting software); Research = authority + affiliates; Pro = batch + saved presets.
+
+### 11.2 New discoveries (not in the proposal)
+
+Ranked by expected traffic ÷ effort:
+
+1. **Compress/resize image to an exact KB** — `/compress-image-to-20kb`, `-50kb`, `-100kb`, `/resize-image-to-<w>x<h>-pixels`. Image-to-KB is a larger query family than PDF-to-KB in South Asia (exam and job forms demand photo ≤ 20–50 KB). Canvas `toBlob` + quality/size binary search; ~1 day of work on top of the compress engine.
+2. **Signature resizer** — `/resize-signature` (crop, whiten background, threshold to clean ink, export to an exact KB/px range). Every form portal asks for it; nobody does it well.
+3. **Photo + signature combined for exam forms** — preset pages describing the *requirement* (dimensions, KB range, background), citing the official notice, never using the body's logo (§1.1 #3 rule).
+4. **ID card to A4 at true size** — `/id-card-front-back-pdf` with a `/cnic-front-back-pdf` landing page (generic document type, not a brand): both sides auto-cropped and placed at CR80 size (85.6 × 54 mm) on A4 so a print-out photocopies at real size. "True size" is our precision hook.
+5. **Area unit converter pages** — `/marla-to-square-feet`, `/square-feet-to-marla`, `/kanal-to-marla`, `/kanal-to-acre`, `/square-yards-to-marla` (Gaj). One island, one page per direction (distinct intent). Each states which marla definition is used and shows all three.
+6. **PDF page-size normaliser** — `/resize-pdf-to-a4` (mixed Letter/A4/phone-scan pages → uniform A4 for portals). Cheap with pdf-lib; common rejection reason.
+7. **Grayscale PDF** — `/grayscale-pdf` (already flagged in §1.2; also a size saver for portals).
+8. **Balance-checked statement extraction** — inside `/statement-to-csv`: running-balance reconciliation flags every row where `previous + credit − debit ≠ balance`. No converter we saw verifies its own output; this is the correctness story again.
+
+Ideas considered and rejected: generic "construction cost calculator" with built-in rates (rates go stale weekly → wrong numbers under our name); Bigha/Biswa converters (definitions vary by state and district — only with per-state tables, later); AC-tonnage page (rule-of-thumb only, liability without differentiation — fold into the room calculator as an editable estimate).
+
+### 11.3 Correctness notes that become our differentiator
+
+- **Marla is not one number.** 272.25 sq ft is the traditional revenue-record marla (9 sarsahi × 30.25 sq ft); 225 sq ft is common in Lahore and many societies; 250 sq ft appears in municipal/private-scheme charts; Kanal = 20 marla. Sources disagree by city and authority. UI: user picks the definition (no silent default), results always show all three, and copy says "check your sale deed or development authority". Never claim a single "official" value.
+- **Four sides do not define a quadrilateral's area.** Bretschneider needs two opposite angles; Brahmagupta assumes a cyclic quadrilateral (the *maximum* possible area). The plot calculator therefore asks for **one diagonal** (or an angle), splits into two triangles, and applies Heron to each — validating triangle inequalities. It also shows the surveyor's average method `((a+c)/2) × ((b+d)/2)` side by side with the difference, because that's what many people were given, and it over-states area on irregular plots.
+- **Calibration error doubles in area.** A 1% error in the calibration line → ~2% area error. The floor-plan tool shows this, recommends calibrating on the longest known dimension, and supports a second check line.
+- **Material defaults are editable assumptions.** Paint coverage, tile wastage, bricks per cubic foot, mortar ratio: shipped as labelled defaults with a source, always editable, printed on the estimate.
+- **ID photo specs are country rules.** Each preset (e.g. 35 × 45 mm UK/Schengen, 2 × 2 in US) links to the official spec page and records a "checked on" date; head-height guides follow the spec.
+
+### 11.4 Navigation and homepage (four pillars, no clutter)
+
+Four pillars, each a hub URL; the existing eight categories become sub-groups. Pillar is derived from category in `src/lib/categories.ts` (a `pillarOf` map) — no content schema change beyond adding two categories, `measure` and `portal`.
+
+| Pillar (pill label) | Hub URL | Sub-groups (= categories) |
+|---|---|---|
+| PDF Core | `/pdf-tools` | Organize · Optimize · Convert · Edit · Security |
+| Research Lab | `/research-lab` | References & manuscripts (`research`) · Research calculators (`methods`) · AI (`ai`) |
+| Blueprint & Measurement | `/measure` | `measure`: floor plan · plot area · unit converters · material estimates |
+| Portal & Utility | `/portal-tools` | `portal`: size-limit presets · photo/signature · ID documents · page-size fixes |
+
+**Header (desktop ≥ 1024 px)** — six items, replacing today's direct links + three menus:
+```
+DocifyLab  Compress  PDF tools⌄  Research Lab⌄  Measure⌄  Portals⌄  All tools⌄   ◐
+```
+- `Compress` stays direct (highest-intent single tool). Merge/Split move into *PDF tools*, which absorbs today's *Convert* menu as a column.
+- Each pillar menu: 2 columns max, ≤ 6 items per column, last row "All <pillar> tools →" to the hub. Programmatic variants (KB sizes, converter directions) never appear in menus — only on hubs and in "Related tools".
+- Mobile drawer: four `<details>` groups in pillar order, plus All tools.
+
+**Homepage pills** — two-level, so the row never exceeds five pills:
+```
+(All) (PDF Core) (Research Lab) (Blueprint & Measurement) (Portal & Utility)   [Search tools]
+      └─ when PDF Core is active: (Organize)(Optimize)(Convert)(Edit)(Security)  ← second row, smaller
+```
+- `/#measure`, `/#portal` preselect pills (same mechanism as `/#research-lab`).
+- Grid shows tools only, not programmatic variants; each pillar section on the hub lists variants.
+- Hero copy widens slightly: "Documents, references and measurements that pass the rules — on your device."
+
+### 11.5 Exact URL slugs
+
+```
+Portal & Utility (category: portal) — hub /portal-tools
+  /portal-doc-packager            preset profiles (visa, admission, job): order, merge, normalise page size, compress to limit
+  /compress-pdf-to-100kb  -200kb  -500kb  -1mb  -2mb      (landing pages on the compress island, preset filled)
+  /compress-image-to-20kb  -50kb  -100kb                 (image island)
+  /resize-signature
+  /id-photo-sheet                 + landings /passport-photo-35x45  /passport-photo-2x2
+  /id-card-front-back-pdf         + landing /cnic-front-back-pdf
+  /resize-pdf-to-a4   /grayscale-pdf
+
+Blueprint & Measurement (category: measure) — hub /measure
+  /pdf-floorplan-measurer
+  /plot-area-calculator
+  /marla-to-square-feet  /square-feet-to-marla  /kanal-to-marla  /kanal-to-acre  /square-yards-to-marla
+  /brick-calculator  /tile-calculator  /paint-calculator   (one island: room-material estimator; page per material)
+
+PDF Core additions
+  /pdf-table-to-csv               + landing /statement-to-csv (bank-statement preset, balance check)
+
+Cut: /invoice-pdf-generator (permanently), /room-material-calculator as one page (split per material instead)
+```
+Programmatic rule (Helpful Content risk): a variant page exists only if its preset changes the tool's behaviour and it carries its own ~300+ words of specific content (what the limit usually applies to, how to hit it, what quality to expect). Cap: KB variants above; add more only when Search Console shows impressions for them.
+
+### 11.6 Client-side implementation notes
+
+**Floor-plan measurer** (`src/lib/measure/` + island)
+- Render with `pdfjs-dist` to a canvas at `devicePixelRatio`; overlay an SVG in **PDF user-space units** (points) so zoom/pan never changes geometry. Also accept JPG/PNG plans (same overlay, pixel units).
+- Tools: calibrate (draw line → enter length + unit → `unitsPerPt`), line, polyline, polygon, rectangle; vertex snapping and drag-edit; undo stack.
+- Auto-calibrate when the PDF carries a viewport `/Measure` dictionary (PDF 2.0/Acrobat measuring scales); otherwise ask.
+- Area: shoelace formula; perimeter: summed segments. Results table per shape in sq ft and m² by default (unit follows locale); marla/kanal/gaj selectable, with the ±% calibration note.
+- Export with `pdf-lib`: draw shapes and labels as vectors onto a copy of the original page (original stays intact), append a summary page (table, scale used, marla definition, date). Fully local; works in the sealed workspace.
+- Tests: shoelace against known polygons; calibration round-trip; a fixture plan with a known room area.
+
+**Plot area calculator**: pure functions (`heron`, `quadAreaByDiagonal`, `surveyorAverage`, `unitConvert`) with unit tests; place vertices with the law of cosines to draw a to-scale sketch; printable property measurement sheet via `pdf-lib` (sketch, sides, diagonal, area in all units, marla definition, "not a legal survey" note).
+
+**Room material estimator**: pure functions, every constant editable and printed with the estimate; estimate/BoQ PDF via `pdf-lib` (table, assumptions, totals). Optional user-entered unit rates for a cost column — never shipped prices.
+
+**Portal packager / size targeting**: reuse the compress engine; target size by binary search over image quality and downscale; page-size normalise with `pdf-lib` (`embedPage` onto A4, fit/centre); report final size and whether it meets the limit; recipe URL encodes the preset.
+
+**Image to KB / signature**: canvas re-encode with quality binary search, then dimension step-down if needed; signature: grayscale → adaptive threshold → trim → pad; set JPEG density (JFIF) to the requested DPI.
+
+**ID photo sheet**: crop with a spec-driven guide; optional auto-alignment with MediaPipe Face Detector (Apache-2.0); optional background whitening with MediaPipe selfie segmentation (Apache-2.0). **Avoid `@imgly/background-removal` (AGPL)** per §0 licensing rule. Sheet via `pdf-lib` at exact size (1 mm = 72/25.4 pt), cut marks, "print at 100% / actual size" note; 35 × 45 mm at 300 DPI = 413 × 531 px.
+
+**Statement to CSV**: `pdfjs-dist` text items with x/y → rows by y-clustering, columns by x-gap clustering; user can drag column boundaries; date and amount parsing per locale; running-balance check flags bad rows; scanned statements route to OCR (§3.4). CSV first; XLSX later with an MIT/Apache writer. Redaction hint before export ("hide account number").
+
+### 11.7 Launch waves (maps onto the Phase roadmap in §8)
+
+| Wave | Ships | Why this order |
+|---|---|---|
+| **Launch 1** (Phase 1 + Phase 2 items 1–2) | Core PDF tools, `/pdf-inspector`, `/check-references`, `/pdf-to-bibtex`, `/extract-references-from-pdf`, `/reference-converter`, sample-size + other methods calculators, legal/trust pages, AdSense application | Trust pages and the Research wedge; libraries already built. |
+| **Launch 1.5** (≈ 2–3 weeks after) | High-CPC global tools first: `/pdf-table-to-csv` + `/statement-to-csv` (tax/bookkeeping, balance check); international portal tools: `/compress-pdf-to-<size>`, `/id-photo-sheet` (2×2 in + 35×45 mm presets), `/resize-pdf-to-a4` (+ Letter), `/portal-doc-packager` (visa, admission, job), `/compress-image-to-<size>`, `/resize-signature`, `/id-card-front-back-pdf`; hub `/portal-tools` | Statement-to-CSV is the strongest Tier-1 RPM page; portal tools reuse the compress engine and rank on long-tail. |
+| **Launch 2** | `/pdf-floorplan-measurer` (sq ft / m² first) → `/plot-area-calculator` (sq ft, m², acres; marla/kanal as options) → `/tile-calculator`, `/paint-calculator` (US/UK units) → `/manuscript-checker`; hub `/measure` | Floor-plan measuring and estimates draw English-market contractors, landlords and DIY buyers. |
+| **Launch 2b** (regional landings) | `/marla-to-square-feet`, `/square-feet-to-marla`, `/kanal-to-marla`, `/kanal-to-acre`, `/square-yards-to-marla`, `/cnic-front-back-pdf`, `/brick-calculator`, exam-form KB presets | Cheap programmatic pages on islands that already exist; secondary per §11.0. |
+| **Launch 3** | AI Research Lab (`/paper-insights`, `/literature-matrix`), accounts, Pro (batch statements, saved portal presets and plans, AI credits), PWA file handling | Monetise the returning users the first three waves created. |
+
+Metrics added to §9 per wave: ≥ 50% of organic clicks from Tier-1 countries by end of Launch 2; statement-to-CSV and floor-plan RPM tracked separately to validate the CPC thesis; Portal pillar ≥ 30% of organic clicks by Launch 1.5 + 8 weeks; regional landing pages indexed within 12 weeks of Launch 2b.
+
+### 11.8 Sources (fetched 2026-12-03)
+
+- Marla definitions: [Wikipedia — Marla (unit)](https://en.wikipedia.org/wiki/Marla_(unit)), [Zameen — plot size conversions](https://www.zameen.com/blog/plot-size-conversions-pakistan.html), [Graana — marla to sq ft](https://www.graana.com/a-guide-for-marla-to-square-feet-conversion/)
+- Browser plan measuring: [Plan Measure](https://alternativeto.net/software/plan-measure/about/), [Xodo — how to measure PDF](https://xodo.com/blog/how-to-measure-pdf), [PDF Plan add-on](https://workspace.google.com/marketplace/app/pdf_plan/684841760290), [Nutrient — PDF measurement](https://www.nutrient.io/blog/pdf-measurement/)
+- Statement converters: [Smallpdf — bank statements to CSV](https://smallpdf.com/blog/how-to-convert-bank-statements-from-pdf-to-csv), [Zamzar](https://www.zamzar.com/tools/bank-statement-converter-csv/), [Parseur](https://parseur.com/convert/bank-statement/to-csv)
+- ID photo / ID card: [miniwebtool passport photo](https://miniwebtool.com/passport-photo-maker/), [Cutout.pro 4×6 template](https://www.cutout.pro/passport-photo-maker/4x6-passport-photo-print-template), [imresizer — merge ID card](https://imresizer.com/merge-id-card)
