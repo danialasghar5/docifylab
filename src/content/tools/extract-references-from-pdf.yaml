@@ -5,7 +5,7 @@ lede: Copy a paper's references out of a PDF, one clean entry per line.
 summary: Pull a paper's reference list out of a PDF as clean entries
 category: research
 phase: 2
-status: planned
+status: live
 network: public-apis
 services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf

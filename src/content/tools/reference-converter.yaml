@@ -5,10 +5,10 @@ lede: Paste references in one style and get them back in another.
 summary: Convert references between APA, IEEE, MLA, Harvard, Chicago and Vancouver
 category: research
 phase: 2
-status: planned
+status: live
 network: public-apis
 services: [Crossref, OpenAlex]
-accept: text/plain,.txt,.bib,.ris
+accept: text/plain,.txt
 steps:
   - Paste your reference list in any common style.
   - Choose the style you need, such as APA 7 or IEEE.

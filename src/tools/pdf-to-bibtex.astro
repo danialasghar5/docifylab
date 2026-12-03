@@ -1,0 +1,46 @@
+---
+import ReferenceTool from '../components/ReferenceTool.astro';
+---
+<ReferenceTool
+  runLabel="Make BibTeX"
+  trayAccept="application/pdf,.pdf"
+  trayKind="PDFs"
+  lookup="on"
+  lookupLabel="Look up full details in Crossref and OpenAlex"
+  emptyText="Drop a paper PDF above, or paste a reference list. Check the entries in the box, then select Make BibTeX to get a .bib file."
+/>
+
+<script>
+  import { bibtexWithChecks, isResolved, itemsFor, outputName, plural } from '../lib/workspace/references';
+  import { copyButton, downloadButton, el, setupReferenceTool } from '../lib/workspace/references-ui';
+
+  setupReferenceTool({
+    detail: 'compact',
+    render({ out, entries, results, source }) {
+      const items = itemsFor(entries, results);
+      const unresolved = entries.map((_, i) => i).filter((i) => !isResolved(results?.[i]));
+      const bib = bibtexWithChecks(items, results ? new Set(unresolved) : new Set());
+      const name = outputName(source, 'bib');
+
+      const note = !results
+        ? 'Every entry uses only what we could read in the text. Check authors, journal names and pages before you use the file.'
+        : unresolved.length === 0
+          ? 'Every entry was found in Crossref or OpenAlex and uses the details of the record.'
+          : unresolved.length === 1
+            ? `Entry ${unresolved[0] + 1} was not matched, so its fields were read from the text. In the file, it is marked with a "% check" comment.`
+            : `${unresolved.length} entries were not matched, so their fields were read from the text: ${unresolved.map((i) => i + 1).join(', ')}. In the file, each is marked with a "% check" comment.`;
+
+      out.append(
+        el('h3', { text: `BibTeX for ${plural(entries.length, 'reference')}` }),
+        el('p', { className: 'ref-note', text: note }),
+        el(
+          'div',
+          { className: 'ref-actions' },
+          downloadButton(`Download ${name}`, () => name, 'application/x-bibtex;charset=utf-8', () => bib, true),
+          copyButton('Copy BibTeX', () => bib),
+        ),
+        el('pre', { className: 'ref-preview', text: bib, attrs: { tabindex: '0', 'aria-label': 'BibTeX preview' } }),
+      );
+    },
+  });
+</script>
