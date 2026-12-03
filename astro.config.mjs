@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   site: 'https://docifylab.org',
@@ -14,6 +15,10 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // citation-js imports this only for URL input, which we never use.
+      alias: { 'sync-fetch-undici': fileURLToPath(new URL('./src/lib/stubs/sync-fetch.ts', import.meta.url)) },
+    },
     worker: { format: 'es' },
   },
 });

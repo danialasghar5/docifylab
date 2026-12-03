@@ -9,6 +9,9 @@ import { Cite, plugins } from '@citation-js/core';
 import '@citation-js/plugin-csl';
 import '@citation-js/plugin-bibtex';
 import { stripMarkup } from './resolve';
+import chicagoAuthorDateXml from './styles/chicago-author-date.csl?raw';
+import ieeeXml from './styles/ieee.csl?raw';
+import mlaXml from './styles/modern-language-association.csl?raw';
 import type {
   CandidateRecord,
   CheckResult,
@@ -42,7 +45,7 @@ export const STYLES: readonly StyleInfo[] = [
 /**
  * Styles shipped inside @citation-js/plugin-csl 0.9 (CSL XML bundled in the package):
  * "apa" = APA 7th, "vancouver" = NLM/Vancouver, "harvard1" = Cite Them Right 12th (Harvard).
- * Other styles must be registered with registerStyle() from XML bundled at build time.
+ * IEEE, MLA and Chicago are registered below from ./styles/*.csl (imported with ?raw).
  */
 const BUILT_IN: Partial<Record<StyleId, string>> = {
   apa: 'apa',
@@ -68,7 +71,10 @@ export class StyleUnavailableError extends Error {
   }
 }
 
-/** Register CSL XML for a style (e.g. imported with `?raw` from src/lib/research/styles/*.csl). */
+/**
+ * Register CSL XML for a style (e.g. imported with `?raw` from src/lib/research/styles/*.csl).
+ * Register before first use: citation-js caches a style once it has formatted with it.
+ */
 export function registerStyle(id: StyleId, xml: string): void {
   if (!/<style[\s>]/.test(xml)) throw new Error('Not a CSL style: missing <style> element.');
   if (/<link[^>]+rel="independent-parent"/.test(xml)) {
@@ -88,6 +94,14 @@ export function isStyleAvailable(id: StyleId): boolean {
 export function availableStyles(): StyleInfo[] {
   return STYLES.filter((s) => isStyleAvailable(s.id));
 }
+
+/** Official CSL files bundled in ./styles (CC BY-SA 3.0, see ./styles/README.md). */
+export const BUNDLED_XML: Partial<Record<StyleId, string>> = {
+  ieee: ieeeXml,
+  mla: mlaXml,
+  'chicago-author-date': chicagoAuthorDateXml,
+};
+for (const [id, xml] of Object.entries(BUNDLED_XML)) registerStyle(id as StyleId, xml);
 
 // ---------------------------------------------------------------- CSL conversion
 

@@ -8,7 +8,7 @@ import {
   parsedToCsl,
   recordToCsl,
   registerStyle,
-  StyleUnavailableError,
+  STYLES,
   toBibtex,
   toRis,
 } from './format';
@@ -44,40 +44,42 @@ describe('formatReferences', () => {
     );
   });
 
-  it('reports IEEE as unavailable until its CSL is registered, then uses the registered XML', () => {
-    expect(isStyleAvailable('ieee')).toBe(false);
-    expect(() => formatReferences(items(), { style: 'ieee' })).toThrow(StyleUnavailableError);
-    // Minimal numeric style standing in for ieee.csl, to exercise the registration path.
-    registerStyle(
-      'ieee',
-      `<?xml version="1.0" encoding="utf-8"?>
-<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
-  <info><title>Test numeric</title><id>test-numeric</id><updated>2026-01-01T00:00:00+00:00</updated></info>
-  <citation><layout><text variable="citation-number" prefix="[" suffix="]"/></layout></citation>
-  <bibliography>
-    <layout>
-      <text variable="citation-number" prefix="[" suffix="] "/>
-      <names variable="author"><name initialize-with=". " delimiter=", " and="text"/></names>
-      <text variable="title" quotes="true" prefix=", " suffix=","/>
-      <text variable="container-title" font-style="italic" prefix=" "/>
-      <text variable="volume" prefix=", vol. "/>
-      <date variable="issued" prefix=", "><date-part name="year"/></date>
-      <text value="."/>
-    </layout>
-  </bibliography>
-</style>`,
-    );
-    expect(isStyleAvailable('ieee')).toBe(true);
-    expect(formatReferences([crossrefToCsl(crossrefLeCun, 'x')], { style: 'ieee' })).toEqual([
-      '[1] Y. LeCun, Y. Bengio, and G. Hinton, “Deep learning,” Nature, vol. 521, 2015.',
+  it('renders IEEE from the bundled official CSL', () => {
+    expect(formatReferences(items(), { style: 'ieee' })).toEqual([
+      '[1] S. Diekelmann and J. Born, “The memory function of sleep,” Nat Rev Neurosci, vol. 11, no. 2, pp. 114–126, Jan. 2010, doi: 10.1038/nrn2762.',
+      '[2] Y. LeCun, Y. Bengio, and G. Hinton, “Deep learning,” Nature, vol. 521, no. 7553, pp. 436–444, May 2015, doi: 10.1038/nature14539.',
     ]);
-    expect(availableStyles().map((s) => s.id)).toContain('ieee');
+    expect(formatReferences(items(), { style: 'ieee', format: 'html' })[1]).toContain('<i>Nature</i>');
+  });
+
+  it('renders MLA 9 from the bundled official CSL (et al. for three or more authors)', () => {
+    expect(formatReferences(items(), { style: 'mla' })).toEqual([
+      'Diekelmann, Susanne, and Jan Born. “The Memory Function of Sleep.” Nature Reviews Neuroscience, vol. 11, no. 2, Jan. 2010, pp. 114–26, https://doi.org/10.1038/nrn2762.',
+      'LeCun, Yann, et al. “Deep Learning.” Nature, vol. 521, no. 7553, May 2015, pp. 436–44, https://doi.org/10.1038/nature14539.',
+    ]);
+  });
+
+  it('renders Chicago 18th author-date from the bundled official CSL', () => {
+    expect(formatReferences(items(), { style: 'chicago-author-date' })).toEqual([
+      'Diekelmann, Susanne, and Jan Born. 2010. “The Memory Function of Sleep.” Nature Reviews Neuroscience 11 (2): 114–26. https://doi.org/10.1038/nrn2762.',
+      'LeCun, Yann, Yoshua Bengio, and Geoffrey Hinton. 2015. “Deep Learning.” Nature 521 (7553): 436–44. https://doi.org/10.1038/nature14539.',
+    ]);
+  });
+
+  it('has every listed style available', () => {
+    expect(availableStyles().map((s) => s.id)).toEqual(STYLES.map((s) => s.id));
+    for (const s of STYLES) expect(isStyleAvailable(s.id)).toBe(true);
   });
 
   it('rejects dependent styles', () => {
     expect(() =>
       registerStyle('mla', '<style><info><link href="x" rel="independent-parent"/></info></style>'),
     ).toThrow(/Dependent/);
+  });
+
+  it('resolves citation-js network module to the throwing stub', async () => {
+    const { default: syncFetch } = await import('sync-fetch-undici');
+    expect(() => (syncFetch as () => unknown)()).toThrow(/disabled/);
   });
 
   it('never touches the network', () => {
