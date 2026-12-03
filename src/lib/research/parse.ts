@@ -241,7 +241,8 @@ function splitDotted(s: string): Split {
     const isAbbrev = /^(?:\p{Lu}{1,3}|\p{Lu}\p{Ll}?|vol|no|pp|ed|eds|al|Jr|St|Dr)\.$/u.test(
       lastWord,
     );
-    if (!isAbbrev) {
+    // "et al." closes a Vancouver author list, so it ends the segment.
+    if (!isAbbrev || /\bet al\.$/.test(buf)) {
       segs.push(buf);
       buf = '';
     }

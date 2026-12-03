@@ -19,6 +19,7 @@ import {
   dice,
   NOT_FOUND_MESSAGE,
   type ResolveConfig,
+  scoreCandidate,
 } from './resolve';
 import { checkRetraction, classifyUpdateType, detectUpdates } from './retractions';
 
@@ -370,5 +371,30 @@ describe('createLimiter', () => {
       ),
     );
     expect(peak).toBe(3);
+  });
+});
+
+describe('scoreCandidate: journal-name records', () => {
+  const rec = (title: string, year: number) => ({
+    source: 'crossref' as const,
+    title,
+    authors: [{ family: 'Modan', given: 'B' }],
+    year,
+    container: title,
+  });
+
+  it('does not treat a record titled with the cited journal as the same work', () => {
+    const ref = parseReference(
+      'Wakefield AJ, Murch SH, Anthony A, et al. Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. Lancet. 1998;351(9103):637-641.',
+    );
+    expect(scoreCandidate(ref, rec('The Lancet', 1974) as never).title).toBeLessThan(0.6);
+  });
+
+  it('does not treat a proceedings volume record as the cited paper', () => {
+    const ref = parseReference(
+      'Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. Advances in Neural Information Processing Systems. 2019;30.',
+    );
+    const s = scoreCandidate(ref, rec('Advances in Neural Information Processing Systems 35', 2022) as never);
+    expect(s.title).toBeLessThan(0.6);
   });
 });

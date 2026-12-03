@@ -401,7 +401,14 @@ export function scoreCandidate(ref: ParsedReference, c: CandidateRecord): MatchS
   if (c.title) {
     title = ref.title ? dice(ref.title, c.title) : 0;
     // The parsed title may include stray text; fall back to containment in the whole raw string.
-    title = Math.max(title, containment(c.title, ref.raw) * (ref.title ? 0.95 : 0.9));
+    // Skip that fallback when the record's "title" is really a journal or proceedings name
+    // (Crossref returns some issue and volume records titled "The Lancet"): those words are in
+    // the raw string because the reference cites the journal, not because the titles match.
+    const isContainerName =
+      tokens(c.title).length < 3 || (ref.container ? containment(c.title, ref.container) >= 0.75 : false);
+    if (!isContainerName) {
+      title = Math.max(title, containment(c.title, ref.raw) * (ref.title ? 0.95 : 0.9));
+    }
   }
   const year =
     ref.year && c.year
