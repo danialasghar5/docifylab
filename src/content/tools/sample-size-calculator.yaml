@@ -5,7 +5,7 @@ lede: Find the sample you need, see every step of the working, and copy a senten
 summary: Cochran, Krejcie and Morgan, Yamane and power-based sample sizes, with working
 category: methods
 phase: 2
-status: planned
+status: live
 network: no-files
 steps:
   - Choose what you are planning — a survey estimating a proportion or mean, or a study comparing groups or testing a correlation.

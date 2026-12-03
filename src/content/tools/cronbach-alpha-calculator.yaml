@@ -5,7 +5,7 @@ lede: Check a questionnaire's internal consistency, see which items pull it down
 summary: Cronbach's alpha, item–total correlations and alpha if item deleted
 category: methods
 phase: 2
-status: planned
+status: live
 network: no-files
 steps:
   - Paste your item scores from a spreadsheet, one row per respondent and one column per item.

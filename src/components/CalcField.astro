@@ -1,0 +1,43 @@
+---
+/**
+ * One labelled number field for a calculator form, with help text and an
+ * inline error message (filled by showErrors() in src/lib/workspace/calc-ui.ts).
+ * The error element's id is `${id}-error`; both are in aria-describedby.
+ */
+interface Props {
+  name: string;
+  label: string;
+  value?: string | number;
+  help?: string;
+  min?: number;
+  max?: number;
+  step?: number | 'any';
+  optional?: boolean;
+  /** Defaults to `f-${name}`; give one when two inputs share a name. */
+  id?: string;
+  placeholder?: string;
+}
+const { name, label, value, help, min, max, step = 'any', optional = false, placeholder } = Astro.props;
+const id = Astro.props.id ?? `f-${name}`;
+const describedBy = [help ? `${id}-help` : null, `${id}-error`].filter(Boolean).join(' ');
+---
+<div class="calc-field">
+  <label class="field" for={id}>
+    <span>{label}{optional && <span class="help"> (optional)</span>}</span>
+    <input
+      id={id}
+      name={name}
+      type="number"
+      inputmode="decimal"
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      placeholder={placeholder}
+      autocomplete="off"
+      aria-describedby={describedBy}
+    />
+  </label>
+  {help && <p class="help" id={`${id}-help`}>{help}</p>}
+  <p class="field-error" id={`${id}-error`} hidden></p>
+</div>

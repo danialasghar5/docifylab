@@ -1,0 +1,155 @@
+---
+import CalcField from '../components/CalcField.astro';
+import CalcReport from '../components/CalcReport.astro';
+import CalcShell from '../components/CalcShell.astro';
+
+const surveys = [
+  { id: 'cochran', label: 'Survey proportion (Cochran)' },
+  { id: 'krejcie', label: 'Krejcie & Morgan' },
+  { id: 'yamane', label: 'Yamane' },
+  { id: 'mean', label: 'Mean estimation' },
+];
+const power = [
+  { id: 'ttest', label: 'Two-group t-test' },
+  { id: 'proportions', label: 'Two proportions' },
+  { id: 'correlation', label: 'Correlation' },
+];
+---
+<CalcShell formLabel="Sample size inputs" submitLabel="Calculate sample size" emptyText="Complete the highlighted fields to see the sample size.">
+  <fieldset>
+    <legend>Method</legend>
+    <div class="calc-seg">
+      <p class="calc-seg-group" aria-hidden="true">Surveys</p>
+      {surveys.map((m, i) => (
+        <label><input type="radio" name="method" value={m.id} checked={i === 0} /><span>{m.label}</span></label>
+      ))}
+      <p class="calc-seg-group" aria-hidden="true">Comparing groups (power analysis)</p>
+      {power.map((m) => (
+        <label><input type="radio" name="method" value={m.id} /><span>{m.label}</span></label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div data-for="krejcie yamane" class="grid gap-4">
+    <CalcField name="populationRequired" label="Population size (N)" value="1200" min={1} step={1} />
+  </div>
+  <div data-for="cochran mean" class="grid gap-4">
+    <CalcField name="confidence" label="Confidence level (%)" value="95" min={50} max={99.99} help="95% is the usual choice; 99% needs a larger sample." />
+  </div>
+  <div data-for="cochran krejcie yamane" class="grid gap-4">
+    <CalcField name="margin" label="Margin of error (± percentage points)" value="5" min={0.1} max={50} help="5 means results are accurate to within ±5 percentage points." />
+  </div>
+  <div data-for="cochran krejcie" class="grid gap-4">
+    <CalcField name="p" label="Expected proportion (p)" value="0.5" min={0.01} max={0.99} step={0.01} help="Use 0.5 if you are not sure: it gives the largest, safest sample." />
+  </div>
+  <div data-for="krejcie" class="grid gap-4">
+    <CalcField name="chiSquare" label="Chi-square value (χ²)" value="3.841" min={0.1} max={100} help="3.841 for 95% confidence, as in the published table; 6.635 for 99%." />
+  </div>
+  <div data-for="mean" class="grid gap-4">
+    <CalcField name="sigma" label="Expected standard deviation (σ)" value="15" min={0} help="From a pilot study or earlier research, in the outcome's units." />
+    <CalcField name="marginUnits" label="Margin of error (± units)" value="3" min={0} help="How close the estimate should be, in the outcome's units." />
+  </div>
+  <div data-for="cochran mean" class="grid gap-4">
+    <CalcField name="population" label="Population size (N)" optional min={1} step={1} help="Leave empty for a very large or unknown population. When given, the finite population correction is applied." />
+  </div>
+
+  <div data-for="ttest" class="grid gap-4">
+    <CalcField name="d" label="Expected effect size (Cohen's d)" value="0.5" min={0.01} max={10} step={0.01} help="Base it on earlier studies or the smallest difference that would matter." />
+  </div>
+  <div data-for="proportions" class="grid-2">
+    <CalcField name="p1" label="Proportion in group 1" value="0.4" min={0.01} max={0.99} step={0.01} />
+    <CalcField name="p2" label="Proportion in group 2" value="0.25" min={0.01} max={0.99} step={0.01} />
+  </div>
+  <div data-for="correlation" class="grid gap-4">
+    <CalcField name="r" label="Expected correlation (r)" value="0.3" min={-0.99} max={0.99} step={0.01} />
+  </div>
+  <div data-for="ttest proportions correlation" class="grid gap-4">
+    <div class="grid-2">
+      <CalcField name="alpha" label="Significance level (α)" value="0.05" min={0.001} max={0.5} step={0.01} />
+      <CalcField name="power" label="Power (1 − β)" value="0.8" min={0.5} max={0.99} step={0.01} />
+    </div>
+    <fieldset>
+      <legend>Test direction</legend>
+      <label class="choice"><input type="radio" name="tails" value="2" checked /> Two-tailed</label>
+      <label class="choice"><input type="radio" name="tails" value="1" /> One-tailed</label>
+    </fieldset>
+  </div>
+  <div data-for="ttest proportions" class="grid gap-4">
+    <CalcField name="ratio" label="Allocation ratio (n2 / n1)" value="1" min={0.01} max={100} help="1 for equal groups; 2 if group 2 is twice the size of group 1." />
+  </div>
+  <div data-for="proportions" class="grid gap-4">
+    <label class="choice"><input type="checkbox" name="continuity" checked /> Apply the continuity correction</label>
+  </div>
+
+  <CalcField name="nonresponse" label="Expected nonresponse (%)" optional min={0} max={99} help="For example 20 if you expect one in five people not to take part. Shows how many to invite." />
+
+  <Fragment slot="results">
+    <section class="calc-panel" aria-live="polite" aria-atomic="true">
+      <h2 class="calc-kicker" data-kicker>Minimum sample size</h2>
+      <p class="mt-1"><span class="calc-big" data-n></span><span class="calc-units" data-units></span></p>
+      <ul class="calc-details" data-details></ul>
+      <p class="calc-note" data-rounding hidden></p>
+    </section>
+    <CalcReport />
+  </Fragment>
+</CalcShell>
+
+<script>
+  import {
+    bindCalc,
+    bindMethodsCopy,
+    readForm,
+    renderList,
+    renderReport,
+    setResultsVisible,
+    showErrors,
+    showGroups,
+  } from '../lib/workspace/calc-ui';
+  import { isSampleMethod, runSampleSize, type SampleMethod } from '../lib/workspace/sample-size-form';
+
+  const KICKER: Record<SampleMethod, string> = {
+    cochran: "Minimum sample size (Cochran's formula)",
+    krejcie: 'Minimum sample size (Krejcie and Morgan)',
+    yamane: "Minimum sample size (Yamane's formula)",
+    mean: 'Sample size to estimate a mean',
+    ttest: 'Sample size for an independent-samples t-test',
+    proportions: 'Sample size to compare two proportions',
+    correlation: 'Sample size to detect a correlation',
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-calc]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+
+  const method = (): SampleMethod => {
+    const v = (form.elements.namedItem('method') as RadioNodeList).value;
+    return isSampleMethod(v) ? v : 'cochran';
+  };
+
+  bindMethodsCopy(root);
+  // Swap the fields as soon as the method changes; the result follows after the debounce.
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'method') showGroups(form, method());
+  });
+  bindCalc(form, (submitted) => {
+    const m = method();
+    showGroups(form, m);
+    const res = runSampleSize(m, readForm(form));
+    if (!res.ok) {
+      showErrors(form, res.errors, { submitted, missing: res.missing });
+      setResultsVisible(root, false);
+      return;
+    }
+    showErrors(form, {}, { submitted });
+    const { output, headline } = res.value;
+    $('[data-kicker]').textContent = KICKER[m];
+    $('[data-n]').textContent = headline.n.toLocaleString('en-US');
+    $('[data-units]').textContent = headline.units;
+    renderList($('[data-details]'), headline.details);
+    const note = $('[data-rounding]');
+    note.textContent = headline.roundingNote ?? '';
+    note.hidden = !headline.roundingNote;
+    renderReport(root, output);
+    setResultsVisible(root, true);
+  });
+</script>
