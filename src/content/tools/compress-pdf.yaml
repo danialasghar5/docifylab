@@ -5,12 +5,12 @@ lede: Make a PDF smaller, or aim for an exact upload limit, without sending it a
 summary: Shrink a PDF, or aim for a size limit such as 1 MB
 category: optimize
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
-  - Pick a compression level, or enter the size you need, such as 500 KB or 2 MB.
+  - Pick a compression level, or choose the size you need, such as 1 MB, 2 MB or 0.5 MB.
   - Select Compress PDF and wait while the tool tries settings and measures the result.
   - Compare the new size with the original, then download the file.
 sections:

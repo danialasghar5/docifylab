@@ -5,7 +5,7 @@ lede: Save a copy of your PDF without its password, using the password you alrea
 summary: Remove a password you know, or restrictions on your own PDF
 category: security
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

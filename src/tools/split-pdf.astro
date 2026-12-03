@@ -1,0 +1,87 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Split PDF" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF you want to split.">
+  <p class="help" data-page-count aria-live="polite"></p>
+  <fieldset>
+    <legend>How to split</legend>
+    <label class="choice"><input type="radio" name="mode" value="ranges" checked /> By page ranges</label>
+    <label class="choice"><input type="radio" name="mode" value="every" /> Every few pages</label>
+    <label class="choice"><input type="radio" name="mode" value="extract" /> Extract pages into one file</label>
+  </fieldset>
+  <label class="field" data-show-when="mode=ranges">
+    Page ranges
+    <input type="text" name="ranges" placeholder="1-3, 5, 8-" autocomplete="off" spellcheck="false" />
+    <span class="help">Each item becomes its own file. 8- means page 8 to the end.</span>
+  </label>
+  <label class="field" data-show-when="mode=every">
+    Pages per file
+    <input type="number" name="every" value="1" min="1" step="1" inputmode="numeric" />
+    <span class="help">Enter 1 to save every page as its own file.</span>
+  </label>
+  <label class="field" data-show-when="mode=extract">
+    Pages to extract
+    <input type="text" name="extract" placeholder="2, 5-7" autocomplete="off" spellcheck="false" />
+    <span class="help">These pages are saved together as one file, in the order you list them.</span>
+  </label>
+  <ul class="split-preview" data-split-preview aria-label="Files this split will make"></ul>
+</ToolShell>
+<ToolResultStyles />
+
+<script>
+  import { uniqueNames } from '../lib/pdf/zip';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { describePlan, pagesWord, splitModeFrom, splitPlan, splitZipName } from '../lib/workspace/pdf-options';
+  import { setupTool } from '../lib/workspace/tool';
+  import { bindReveal, optionsForm, watchPageCount } from '../lib/workspace/ui';
+
+  const form = optionsForm();
+  const preview = document.querySelector<HTMLElement>('[data-split-preview]')!;
+
+  /** Live list of the files the split will make, once the page count is known. */
+  function updatePreview() {
+    const count = pageCount();
+    const items: string[] = [];
+    if (count !== null) {
+      try {
+        items.push(...describePlan(splitPlan(splitModeFrom(new FormData(form)), count)));
+      } catch {
+        // Incomplete or invalid input: the run button explains it.
+      }
+    }
+    preview.replaceChildren(
+      ...items.map((t) => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        return li;
+      }),
+    );
+  }
+
+  bindReveal(form);
+  const pageCount = watchPageCount(document.querySelector('[data-page-count]'), updatePreview);
+  form.addEventListener('input', updatePreview);
+  form.addEventListener('change', updatePreview);
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const mode = splitModeFrom(options);
+      const count = pageCount();
+      if (count !== null) splitPlan(mode, count);
+      const outputs = await callEngine('split', [await fileBytes(file!), mode, file!.name], progress);
+      const names = uniqueNames(outputs.map((o) => o.name));
+      const files = outputs.map((o, i) => ({ name: names[i]!, bytes: o.bytes, type: 'application/pdf' }));
+      const pages = outputs.reduce((n, o) => n + o.pages.length, 0);
+      return {
+        title:
+          mode.kind === 'extract'
+            ? `Extracted ${pagesWord(pages)} into one PDF`
+            : `Split into ${files.length} ${files.length === 1 ? 'file' : 'files'}`,
+        detail: `${pagesWord(pages)} in total`,
+        files,
+        zipName: splitZipName(file!.name),
+      };
+    },
+  });
+</script>

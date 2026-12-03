@@ -1,0 +1,128 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Compress PDF" accept="application/pdf,.pdf" kind="PDFs" hint="Add one or more PDFs to make smaller.">
+  <fieldset>
+    <legend>Compression level</legend>
+    <label class="choice"><input type="radio" name="level" value="recommended" checked /> Recommended</label>
+    <label class="choice"><input type="radio" name="level" value="strong" /> Strong</label>
+    <label class="choice"><input type="radio" name="level" value="lossless" /> Lossless</label>
+    <span class="help">Recommended resizes photos to 150 DPI. Strong goes further, so photos lose more detail. Lossless changes nothing you can see, but often saves less. Text stays sharp in all three.</span>
+  </fieldset>
+  <fieldset>
+    <legend>Target size</legend>
+    <label class="choice"><input type="radio" name="target" value="none" checked /> No target</label>
+    <label class="choice"><input type="radio" name="target" value="1" /> Under 1 MB</label>
+    <label class="choice"><input type="radio" name="target" value="2" /> Under 2 MB</label>
+    <label class="choice"><input type="radio" name="target" value="custom" /> Another size</label>
+    <span class="help">With a target, the tool tries settings and keeps the gentlest one that fits.</span>
+  </fieldset>
+  <label class="field" data-show-when="target=custom">
+    Target size in MB
+    <input type="number" name="customMb" min="0.02" step="0.1" placeholder="0.5" inputmode="decimal" />
+  </label>
+  <label class="choice">
+    <input type="checkbox" name="rasterize" aria-describedby="rasterize-help" />
+    Turn pages into images (for scans)
+  </label>
+  <span class="help" id="rasterize-help">Text is no longer selectable. With a target, this is only used if nothing else reaches it. Not used with Lossless.</span>
+</ToolShell>
+<ToolResultStyles />
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { fileBytes } from '../lib/workspace/pdf-client';
+  import { compressRequestFrom, formatTarget, percentSaved, targetBytesFrom } from '../lib/workspace/pdf-options';
+  import { rename, setupTool } from '../lib/workspace/tool';
+  import { bindReveal, callPlain, note, optionsForm, tray } from '../lib/workspace/ui';
+
+  const form = optionsForm();
+  bindReveal(form);
+  const showTarget = () => {
+    let bytes: number | null = null;
+    try {
+      bytes = targetBytesFrom(new FormData(form));
+    } catch {
+      // Custom size not filled in yet.
+    }
+    tray().setTarget(bytes);
+  };
+  form.addEventListener('input', showTarget);
+  form.addEventListener('change', showTarget);
+  showTarget();
+
+  function cell(row: HTMLTableRowElement, text: string, num = false, header = false) {
+    const c = document.createElement(header ? 'th' : 'td');
+    if (header) c.scope = 'row';
+    if (num) c.className = 'num';
+    c.textContent = text;
+    row.append(c);
+  }
+
+  setupTool({
+    async run(files, { progress, options }) {
+      const { request, targetBytes } = compressRequestFrom(options);
+      const rows: { name: string; before: number; after: number; met?: boolean }[] = [];
+      const out = [];
+      for (const [i, file] of files.entries()) {
+        const prefix = files.length > 1 ? `${file.name}: ` : '';
+        const result = await callPlain('compress', [await fileBytes(file), request], (done, total, label) =>
+          progress(i + (total > 0 ? done / total : 0), files.length, `${prefix}${label ?? 'Working'}`),
+        );
+        rows.push({
+          name: file.name,
+          before: result.originalSize,
+          after: result.size,
+          met: 'met' in result ? result.met : undefined,
+        });
+        out.push({ name: rename(file.name, '-compressed.pdf'), bytes: result.bytes, type: 'application/pdf' });
+      }
+
+      const extra = document.createElement('div');
+      const table = document.createElement('table');
+      table.className = 'result-sizes';
+      table.createCaption().textContent = 'Size before and after';
+      const head = table.createTHead().insertRow();
+      for (const h of ['File', 'Before', 'After', 'Saved']) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = h;
+        head.append(th);
+      }
+      const body = table.createTBody();
+      for (const r of rows) {
+        const row = body.insertRow();
+        cell(row, r.name, false, true);
+        cell(row, formatBytes(r.before), true);
+        cell(row, formatBytes(r.after), true);
+        cell(row, `${percentSaved(r.before, r.after)}%`, true);
+      }
+      extra.append(table);
+      for (const r of rows) {
+        const who = files.length > 1 ? `${r.name}: ` : '';
+        if (r.met === false && targetBytes !== null) {
+          const n = note(
+            `${who}couldn't get under ${formatTarget(targetBytes)}. The smallest file it made is ${formatBytes(r.after)}, which you can still download.`,
+          );
+          n.dataset.tone = 'warn';
+          extra.append(n);
+        } else if (r.met === true && r.after >= r.before) {
+          extra.append(note(`${who}is already under ${formatTarget(targetBytes!)}, so it's unchanged.`));
+        } else if (r.after >= r.before) {
+          extra.append(note(`${who}couldn't be made smaller with these settings, so the copy is the same as the original.`));
+        }
+      }
+
+      const before = rows.reduce((s, r) => s + r.before, 0);
+      const after = rows.reduce((s, r) => s + r.after, 0);
+      return {
+        title: files.length === 1 ? `Compressed to ${formatBytes(after)}` : `Compressed ${files.length} PDFs`,
+        detail: `${formatBytes(before)} → ${formatBytes(after)} · ${percentSaved(before, after)}% smaller`,
+        files: out,
+        zipName: 'compressed-pdfs.zip',
+        extra,
+      };
+    },
+  });
+</script>

@@ -5,7 +5,7 @@ lede: Save PDF pages as JPG images at the resolution you choose.
 summary: Turn PDF pages into JPG images at 72, 150 or 300 DPI
 category: convert
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

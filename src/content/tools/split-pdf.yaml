@@ -5,7 +5,7 @@ lede: Cut a PDF into separate files by page range, or pull out just the pages yo
 summary: Split by page ranges, every N pages, or extract pages
 category: organize
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

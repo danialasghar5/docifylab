@@ -1,0 +1,52 @@
+---
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Rotate PDF" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF whose pages you want to turn.">
+  <p class="help" data-page-count aria-live="polite"></p>
+  <fieldset>
+    <legend>Turn pages</legend>
+    <label class="choice"><input type="radio" name="angle" value="90" checked /> Right, 90° clockwise</label>
+    <label class="choice"><input type="radio" name="angle" value="180" /> Upside down, 180°</label>
+    <label class="choice"><input type="radio" name="angle" value="270" /> Left, 90° anticlockwise</label>
+  </fieldset>
+  <fieldset>
+    <legend>Pages</legend>
+    <label class="choice"><input type="radio" name="pages" value="all" checked /> All pages</label>
+    <label class="choice"><input type="radio" name="pages" value="some" /> Only some pages</label>
+  </fieldset>
+  <label class="field" data-show-when="pages=some">
+    Pages to rotate
+    <input type="text" name="range" placeholder="1, 4-6" autocomplete="off" spellcheck="false" />
+    <span class="help">Other pages stay as they are.</span>
+  </label>
+</ToolShell>
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { checkSelection, pagesWord, rotateSpecFrom } from '../lib/workspace/pdf-options';
+  import { rename, setupTool } from '../lib/workspace/tool';
+  import { bindReveal, watchPageCount } from '../lib/workspace/ui';
+
+  const TURN = { 90: '90° clockwise', 180: 'upside down', 270: '90° anticlockwise' } as const;
+
+  bindReveal();
+  const pageCount = watchPageCount(document.querySelector('[data-page-count]'));
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const spec = rotateSpecFrom(options);
+      const count = pageCount();
+      const turned = spec.pages && count !== null ? checkSelection(spec.pages, count).length : count;
+      progress(0, 1, 'Rotating pages');
+      const bytes = await callEngine('rotate', [await fileBytes(file!), spec]);
+      progress(1, 1, 'Done');
+      const which = spec.pages ? (turned === null ? 'selected pages' : pagesWord(turned)) : 'every page';
+      return {
+        title: `Rotated ${which} ${TURN[spec.angle]}`,
+        detail: formatBytes(bytes.byteLength),
+        files: [{ name: rename(file!.name, '-rotated.pdf'), bytes, type: 'application/pdf' }],
+      };
+    },
+  });
+</script>

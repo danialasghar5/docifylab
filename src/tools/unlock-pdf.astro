@@ -1,0 +1,33 @@
+---
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Unlock PDF" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add a PDF you're entitled to open.">
+  <label class="field">
+    Password
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">The password you use to open this file. Leave it empty if the file opens without one but blocks printing or copying.</span>
+  </label>
+  <p class="help">This removes a password you already know. It doesn't guess or recover passwords.</p>
+</ToolShell>
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { rename, setupTool } from '../lib/workspace/tool';
+
+  // The password goes to the engine only: never into results, titles or logs.
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      progress(0, 1, 'Removing the password');
+      const bytes = await callEngine('unlock', [await fileBytes(file!), password]);
+      progress(1, 1, 'Done');
+      return {
+        title: 'Saved an unlocked copy',
+        detail: `No password or restrictions · ${formatBytes(bytes.byteLength)}`,
+        files: [{ name: rename(file!.name, '-unlocked.pdf'), bytes, type: 'application/pdf' }],
+      };
+    },
+  });
+</script>
