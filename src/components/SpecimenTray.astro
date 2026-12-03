@@ -12,12 +12,14 @@ interface Props {
   /** Plain-language name of what's accepted, used in prompts and errors. */
   kind?: string;
   id?: string;
+  /** Shorter strip for the homepage hero. */
+  compact?: boolean;
 }
-const { accept = '', multiple = true, capacityMb = 50, kind = 'files', id = 'tray' } = Astro.props;
+const { accept = '', multiple = true, capacityMb = 50, kind = 'files', id = 'tray', compact = false } = Astro.props;
 const inputId = `${id}-input`;
 const marks = [capacityMb, capacityMb / 2, 0];
 ---
-<specimen-tray data-accept={accept} data-capacity={capacityMb} data-kind={kind} data-state="idle" id={id}>
+<specimen-tray data-compact={compact ? '' : undefined} data-accept={accept} data-capacity={capacityMb} data-kind={kind} data-state="idle" id={id}>
   <div class="tray-well">
     <div class="tray-scale" aria-hidden="true">
       <div class="tray-scale-fill"></div>
@@ -33,6 +35,10 @@ const marks = [capacityMb, capacityMb / 2, 0];
         <span class="tray-choose">or <u>choose {multiple ? 'files' : 'a file'}</u></span>
         <input id={inputId} type="file" class="sr-only" accept={accept || undefined} multiple={multiple} />
       </label>
+      <div class="tray-error" role="alert" hidden>
+        <p class="tray-error-text"></p>
+        <button type="button" class="tray-reset">Try another file</button>
+      </div>
       <ol class="tray-slides" aria-label="Files in the tray"></ol>
       <p class="tray-status" role="status" aria-live="polite"></p>
       <p class="tray-total" aria-live="off"></p>
@@ -166,10 +172,36 @@ const marks = [capacityMb, capacityMb / 2, 0];
     box-shadow: 0 0 0 1px var(--line);
   }
   .tray-remove:hover { color: var(--danger); }
+  .tray-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-button);
+    background: color-mix(in oklab, var(--raised) 85%, var(--danger) 15%);
+    box-shadow: inset 3px 0 0 var(--danger);
+    font-size: var(--text-sm);
+  }
+  .tray-error[hidden] { display: none; }
+  .tray-error-text { flex: 1 1 16rem; }
+  .tray-reset {
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-button);
+    font-weight: 600;
+    background: var(--raised);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .tray-reset:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
   .tray-status { min-height: 1.4em; margin-top: 0.75rem; font-size: var(--text-sm); color: var(--ink-2); }
   specimen-tray[data-state='invalid'] .tray-status { color: var(--danger); }
   .tray-total { font: 500 0.75rem/1.4 var(--font-mono); color: var(--ink-2); }
   .tray-total:empty, .tray-status:empty { display: none; }
+
+  specimen-tray[data-compact] .tray-well { min-height: 11rem; }
+  specimen-tray[data-compact] .tray-drop { min-height: 6.5rem; }
+  specimen-tray[data-compact] .tray-scale-mark:nth-of-type(2) { display: none; }
 
   @media (max-width: 480px) {
     .tray-well { grid-template-columns: 3.25rem 1fr; }
@@ -200,6 +232,10 @@ const marks = [capacityMb, capacityMb / 2, 0];
 
     connectedCallback() {
       const input = this.querySelector('input')!;
+      this.querySelector('.tray-reset')!.addEventListener('click', () => {
+        this.clear();
+        input.focus();
+      });
       input.addEventListener('change', () => {
         this.add([...(input.files ?? [])]);
         input.value = '';
@@ -246,6 +282,7 @@ const marks = [capacityMb, capacityMb / 2, 0];
     }
 
     add(incoming: File[]) {
+      this.querySelector<HTMLElement>('.tray-error')!.hidden = true;
       const ok = incoming.filter((f) => matches(f, this.accept));
       const bad = incoming.filter((f) => !matches(f, this.accept));
       const multiple = this.querySelector('input')!.multiple;
@@ -273,6 +310,28 @@ const marks = [capacityMb, capacityMb / 2, 0];
       if (to < 0 || to >= this.files.length || from === to) return;
       const [f] = this.files.splice(from, 1);
       this.files.splice(to, 0, f);
+    }
+
+    /**
+     * Show a plain-language error in the tray with a reset button.
+     * Tools call this instead of surfacing exceptions; details go to the console only.
+     */
+    fail(message: string, detail?: unknown) {
+      if (detail) console.error('[DocifyLab]', detail);
+      const box = this.querySelector<HTMLElement>('.tray-error')!;
+      box.querySelector('.tray-error-text')!.textContent = message;
+      box.hidden = false;
+      this.dataset.state = 'invalid';
+    }
+
+    /** Remove all files and any error. */
+    clear() {
+      for (const url of this.urls.values()) URL.revokeObjectURL(url);
+      this.urls.clear();
+      this.files = [];
+      this.querySelector<HTMLElement>('.tray-error')!.hidden = true;
+      this.status('');
+      this.render();
     }
 
     /** Show a target line on the scale, e.g. 1 MB for "compress to 1 MB". */
@@ -416,4 +475,13 @@ const marks = [capacityMb, capacityMb / 2, 0];
   }
 
   customElements.define('specimen-tray', SpecimenTray);
+
+  // Last line of defence: an unexpected error while a tool runs becomes a
+  // readable banner in the tray, never a stack trace on screen.
+  const report = (detail: unknown) =>
+    document
+      .querySelector<SpecimenTray>('specimen-tray')
+      ?.fail("Something went wrong while working on this file. Your file wasn't changed. Try again, or try another file.", detail);
+  addEventListener('error', (e) => report(e.error ?? e.message));
+  addEventListener('unhandledrejection', (e) => report(e.reason));
 </script>

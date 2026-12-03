@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import ErrorPanel from '../components/ErrorPanel.astro';
+---
+<Base title="Page not found | DocifyLab" description="This page doesn't exist. Search DocifyLab's tools or pick a popular one.">
+  <meta slot="head" name="robots" content="noindex" />
+  <ErrorPanel code="404" heading="Specimen not found">
+    <p>There's no page at this address. It may have moved, or the link has a typo. Search for the tool you need, or start from one of these.</p>
+  </ErrorPanel>
+</Base>

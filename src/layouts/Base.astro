@@ -36,6 +36,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '') || '/', Ast
       })();
     </script>
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    <slot name="head" />
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="sr-only rounded-[var(--radius-button)] bg-action px-4 py-2 text-action-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50">Skip to content</a>

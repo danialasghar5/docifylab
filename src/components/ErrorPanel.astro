@@ -1,0 +1,52 @@
+---
+interface Props {
+  code: string;
+  heading: string;
+}
+const { code, heading } = Astro.props;
+const popular = [
+  ['/merge-pdf', 'Merge PDF', 'organize'],
+  ['/compress-pdf', 'Compress PDF', 'optimize'],
+  ['/check-references', 'Check references', 'research'],
+] as const;
+---
+<section class="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[1fr_1fr] lg:items-center">
+  <div>
+    <p class="font-mono text-sm text-ink-2">Status {code}</p>
+    <h1 class="display mt-3 text-[clamp(2.2rem,5vw,var(--text-4xl))]">{heading}</h1>
+    <div class="mt-4 max-w-[48ch] text-lg text-ink-2"><slot /></div>
+
+    <form action="/" method="get" class="mt-8 flex max-w-[28rem] gap-2" role="search">
+      <label for="error-search" class="sr-only">Search tools</label>
+      <input id="error-search" name="q" type="search" placeholder="Search tools" class="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2.5 text-sm placeholder:text-ink-2 focus:border-action" />
+      <button type="submit" class="btn-action rounded-full px-5 py-2.5 text-sm">Search</button>
+    </form>
+
+    <h2 class="mt-10 text-sm font-semibold">Popular tools</h2>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {popular.map(([href, name, cat]) => (
+        <li><a href={href} class="inline-flex rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink no-underline shadow-[inset_3px_0_0_var(--cat),0_0_0_1px_var(--line)] hover:shadow-[inset_3px_0_0_var(--cat),0_0_0_1px_var(--ink-2)]" style={`--cat: var(--cat-${cat})`}>{name}</a></li>
+      ))}
+      <li><a href="/#tools" class="inline-flex px-2 py-1.5 text-sm font-medium text-action">All tools</a></li>
+    </ul>
+  </div>
+
+  <!-- An empty specimen slide on the graduated scale: nothing measured. -->
+  <figure aria-hidden="true" class="mx-auto w-full max-w-[22rem]">
+    <div class="grid grid-cols-[3rem_1fr] rounded-[var(--radius-tray)] bg-surface p-5 shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_14%,transparent)]">
+      <div class="err-scale h-64"></div>
+      <div class="grid place-items-center">
+        <div class="grid aspect-[3/4] w-32 place-items-center rounded-[var(--radius-slide)] bg-raised font-mono text-3xl font-semibold text-ink-2 shadow-[0_0_0_1px_var(--line)]">{code}</div>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<style>
+  .err-scale {
+    border-right: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(to top, var(--ink-2) 0 1px, transparent 1px 30px) right / 14px 100% no-repeat,
+      repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 6px) right / 7px 100% no-repeat;
+  }
+</style>

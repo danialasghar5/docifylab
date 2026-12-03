@@ -459,7 +459,7 @@ Durations assume one developer working part-time with Claude Code; adjust as vel
 - [ ] Components: Specimen Tray (all states, keyboard reorder), Slide, Graduated Scale, Seal badge, Options panel controls (segmented, range, toggle, number with unit), Result panel, Tool index rows, Breadcrumbs, FAQ accordion (`<details>`-based), Related tools, `⌘K` search.
 - [ ] Sealed workspace iframe + worker RPC + CSP via `_headers`; a Playwright test that asserts zero network requests from the workspace during a merge.
 - [ ] Tool content collection schema + page template + JSON-LD generators + sitemap + robots.
-- [ ] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
+- [ ] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Built by Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
 - [ ] Logo/wordmark and favicon set; OG image template.
 - **Exit**: a dummy tool page scores 100/100/100/100 in Lighthouse (mobile) and passes axe with zero violations.
 
