@@ -1,0 +1,167 @@
+import type { PDFPageProxy } from 'pdfjs-dist';
+import type { ProgressFn } from './errors.ts';
+import { closePdfJs, openPdfJs } from './pdfjs.ts';
+import { resolvePages } from './ranges.ts';
+
+/** A positioned run of text in top-down page space (y grows downward), in points. */
+export interface PositionedText {
+  str: string;
+  x: number;
+  /** Baseline y, top-down. */
+  y: number;
+  width: number;
+  /** Font size (glyph height). */
+  size: number;
+}
+
+export interface PageText {
+  /** 1-based page number. */
+  page: number;
+  text: string;
+  /** Non-whitespace characters on the page. */
+  charCount: number;
+  /** False when the page has no text layer (likely a scan; offer OCR). */
+  hasText: boolean;
+}
+
+export interface TextResult {
+  pages: PageText[];
+  /** Pages with no text layer, for the "run OCR on these pages" prompt. */
+  emptyPages: number[];
+  /** All pages joined, separated by a blank line and a form feed between pages. */
+  text: string;
+}
+
+/** Non-whitespace characters a page needs before we say it has a text layer. */
+export const MIN_TEXT_CHARS = 1;
+
+function multiply(m1: number[], m2: number[]): number[] {
+  const [a1 = 0, b1 = 0, c1 = 0, d1 = 0, e1 = 0, f1 = 0] = m1;
+  const [a2 = 0, b2 = 0, c2 = 0, d2 = 0, e2 = 0, f2 = 0] = m2;
+  return [
+    a1 * a2 + c1 * b2,
+    b1 * a2 + d1 * b2,
+    a1 * c2 + c1 * d2,
+    b1 * c2 + d1 * d2,
+    a1 * e2 + c1 * f2 + e1,
+    b1 * e2 + d1 * f2 + f1,
+  ];
+}
+
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const s = [...values].sort((a, b) => a - b);
+  // Lower median: with few lines, one paragraph gap must not become the "typical" spacing.
+  return s[Math.floor((s.length - 1) / 2)] as number;
+}
+
+/**
+ * Orders runs into lines (by baseline, then x) and lines into paragraphs. A new paragraph starts
+ * where the gap between baselines is clearly larger than the page's usual line spacing.
+ * Pure function, so it is unit-tested without pdf.js.
+ */
+export function layoutText(items: PositionedText[]): string {
+  const runs = items.filter((i) => i.str.length > 0);
+  if (runs.length === 0) return '';
+  runs.sort((a, b) => a.y - b.y || a.x - b.x);
+
+  type Line = { y: number; size: number; runs: PositionedText[] };
+  const lines: Line[] = [];
+  for (const run of runs) {
+    const last = lines[lines.length - 1];
+    const tolerance = Math.max(1, 0.5 * Math.min(run.size || 1, last?.size || run.size || 1));
+    if (last && Math.abs(run.y - last.y) <= tolerance) {
+      last.runs.push(run);
+      last.size = Math.max(last.size, run.size);
+    } else {
+      lines.push({ y: run.y, size: run.size, runs: [run] });
+    }
+  }
+
+  const lineTexts = lines.map((line) => {
+    line.runs.sort((a, b) => a.x - b.x);
+    let out = '';
+    let prevEnd: number | null = null;
+    for (const run of line.runs) {
+      if (prevEnd !== null) {
+        const gap = run.x - prevEnd;
+        const needsSpace =
+          gap > 0.15 * (run.size || 1) && !out.endsWith(' ') && !run.str.startsWith(' ');
+        if (needsSpace) out += ' ';
+      }
+      out += run.str;
+      prevEnd = run.x + run.width;
+    }
+    return out.replace(/\s+$/, '');
+  });
+
+  const gaps: number[] = [];
+  for (let i = 1; i < lines.length; i++) {
+    gaps.push((lines[i] as Line).y - (lines[i - 1] as Line).y);
+  }
+  const typical = median(gaps.filter((g) => g > 0));
+
+  let text = lineTexts[0] ?? '';
+  for (let i = 1; i < lines.length; i++) {
+    const gap = gaps[i - 1] as number;
+    const size = (lines[i] as Line).size || 1;
+    const paragraphBreak = gap > Math.max(typical * 1.4, size * 1.9);
+    text += (paragraphBreak ? '\n\n' : '\n') + lineTexts[i];
+  }
+  return text;
+}
+
+export function countChars(text: string): number {
+  return text.replace(/\s/g, '').length;
+}
+
+/** Reads a page's text runs from pdf.js in top-down, rotation-aware page space. */
+export async function getPositionedText(page: PDFPageProxy): Promise<PositionedText[]> {
+  const viewport = page.getViewport({ scale: 1 });
+  const content = await page.getTextContent();
+  const out: PositionedText[] = [];
+  for (const item of content.items) {
+    if (!('str' in item) || item.str.length === 0) continue;
+    const m = multiply(viewport.transform, item.transform as number[]);
+    const size = Math.hypot(m[2] as number, m[3] as number);
+    // Horizontal advance in viewport space: scale the item width by the x-axis scale.
+    const scaleX =
+      Math.hypot(m[0] as number, m[1] as number) /
+      (Math.hypot(item.transform[0], item.transform[1]) || 1);
+    out.push({
+      str: item.str,
+      x: m[4] as number,
+      y: m[5] as number,
+      width: item.width * scaleX,
+      size,
+    });
+  }
+  return out;
+}
+
+export async function extractText(
+  bytes: Uint8Array,
+  opts: { password?: string; pages?: string | number[]; onProgress?: ProgressFn } = {},
+): Promise<TextResult> {
+  const doc = await openPdfJs(bytes, { password: opts.password });
+  try {
+    const wanted = resolvePages(opts.pages, doc.numPages);
+    const pages: PageText[] = [];
+    for (const [i, n] of wanted.entries()) {
+      opts.onProgress?.(i, wanted.length, `Reading page ${n}`);
+      const page = await doc.getPage(n);
+      const text = layoutText(await getPositionedText(page));
+      const charCount = countChars(text);
+      pages.push({ page: n, text, charCount, hasText: charCount >= MIN_TEXT_CHARS });
+      page.cleanup();
+    }
+    opts.onProgress?.(wanted.length, wanted.length, 'Done');
+    return {
+      pages,
+      emptyPages: pages.filter((p) => !p.hasText).map((p) => p.page),
+      text: pages.map((p) => p.text).join('\n\n\f'),
+    };
+  } finally {
+    await closePdfJs(doc);
+  }
+}
