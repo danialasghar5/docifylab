@@ -1,0 +1,40 @@
+name: Cronbach's alpha calculator
+title: Cronbach's alpha calculator with item analysis | DocifyLab
+description: Paste item scores to get Cronbach's alpha, standardized alpha, alpha if item deleted and item–total correlations. Handles reverse-coded items.
+lede: Check a questionnaire's internal consistency, see which items pull it down, and copy the result in APA style.
+summary: Cronbach's alpha, item–total correlations and alpha if item deleted
+category: methods
+phase: 2
+status: planned
+network: no-files
+steps:
+  - Paste your item scores from a spreadsheet, one row per respondent and one column per item.
+  - Mark any negatively worded items and enter the scale's lowest and highest possible answers so they can be reverse-scored.
+  - Review alpha, standardized alpha and the item table, including corrected item–total correlations and alpha if each item is deleted.
+  - Copy the methods sentence or the item table for your report.
+sections:
+  - heading: How alpha is calculated
+    body: |-
+      Alpha is k / (k − 1) × (1 − Σ item variances / variance of total scores), where k is the number of items (Cronbach, 1951). The calculator shows both variances and the substitution. Standardized alpha uses the average correlation between items instead, k × r̄ / (1 + (k − 1) × r̄). Report it when items use different response scales.
+
+      Respondents with any missing answer are left out (listwise deletion), and the number left out is shown. Reverse-coded items are rescored as (minimum + maximum) − answer before anything is calculated.
+  - heading: Reading the result honestly
+    body: |-
+      Labels such as "acceptable" for .70 and "good" for .80 are conventions from textbooks, not standards. Alpha rises as you add items, so a long scale can pass .80 without measuring a single thing, and a short scale can be useful below .70. Very high values, above about .95, often mean some items repeat each other.
+
+      Alpha is not evidence that the scale is unidimensional or valid. If you want to show the items measure one construct, run a factor analysis. Remove items for content reasons, not only because alpha would rise without them.
+faq:
+  - q: What is a good Cronbach's alpha?
+    a: Values of .70 or higher are usually called acceptable and .80 or higher good, following George and Mallery (2003). These are rules of thumb. Report the value and the number of items, and judge it against how the scale will be used.
+  - q: Why is my Cronbach's alpha negative or very low?
+    a: Usually because negatively worded items were not reverse-scored, so they cancel the others out. Mark them as reverse-coded and enter the scale's minimum and maximum. A negative corrected item–total correlation is the usual sign.
+  - q: Should I delete items to raise alpha?
+    a: Only if there is also a content reason, such as an item that was misunderstood. The "alpha if item deleted" column shows the effect of each removal. Deleting items to chase a threshold weakens the scale's coverage and should be reported if done.
+  - q: What is the difference between alpha and standardized alpha?
+    a: Alpha uses item variances and covariances; standardized alpha uses correlations, as if every item had the same variance. They are close when items share a response scale. Report standardized alpha if items use different scales.
+  - q: How do I report Cronbach's alpha in APA style?
+    a: Write alpha with the Greek letter and no leading zero, for example "The 10-item scale showed good internal consistency, α = .86." Give the number of items and, if relevant, the number of respondents and any reverse-scored items.
+  - q: How many respondents do I need?
+    a: There is no single rule, but alpha is unstable below about 30 respondents. The calculator warns when the sample is small. Pilot studies often use 30 to 50 people.
+related: [sample-size-calculator, apa-statistics-formatter, effect-size-calculator, statistical-test-selector]
+aliases: [reliability, internal consistency, alpha if item deleted, item total correlation, questionnaire reliability]

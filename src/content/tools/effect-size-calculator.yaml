@@ -1,0 +1,40 @@
+name: Effect size calculator
+title: Effect size calculator — d, g, r, η², V, OR | DocifyLab
+description: Calculate Cohen's d, Hedges' g, Glass's Δ, r, eta squared, omega squared, Cramér's V and odds ratios with confidence intervals and the working.
+lede: Turn means, test statistics or counts into effect sizes with confidence intervals, and see how each was calculated.
+summary: Cohen's d, Hedges' g, r, η², ω², Cramér's V and odds ratios with CIs
+category: methods
+phase: 2
+status: planned
+network: no-files
+steps:
+  - Choose what you have — group means and SDs, a t or F statistic, a chi-square or a 2 × 2 table.
+  - Enter the numbers and sample sizes.
+  - Read the effect size, its confidence interval and each step of the calculation.
+  - Copy the result in APA format, or convert between d and r.
+sections:
+  - heading: Which formula is used
+    body: |-
+      Cohen's d divides the mean difference by the pooled standard deviation. Hedges' g multiplies d by 1 − 3 / (4 × df − 1) to remove its small-sample bias; report g when groups are small. Glass's Δ uses only the control group's SD, which suits studies where the treatment changes the spread.
+
+      Confidence intervals for d and g use the standard error from Borenstein et al. (2009). From F, η² and partial η² are F × df1 / (F × df1 + df2); ω² for a one-way ANOVA is df1 × (F − 1) / (df1 × (F − 1) + N). Cramér's V is √(χ² / (N × (min(rows, columns) − 1))). Odds ratios use Woolf's log-scale interval.
+  - heading: Caveats
+    body: |-
+      Cohen's small, medium and large labels are rough conventions. Compare your effect with effects reported in your own field. η² from F equals η² only in a one-way ANOVA; in factorial designs it is partial η², and it overstates the population effect in small samples, so ω² is often a better choice.
+
+      The confidence interval for d uses a normal approximation. It is close to exact for moderate samples but can be too narrow with very small groups.
+faq:
+  - q: What is the difference between Cohen's d and Hedges' g?
+    a: Both are standardized mean differences. Hedges' g applies a small-sample correction, so it is slightly smaller than d. With 20 or more per group the difference is minor; with small groups, report g.
+  - q: How do I calculate Cohen's d from a t-test?
+    a: For an independent-samples t-test, d = t × √(1/n1 + 1/n2). For a paired t-test, d_z = t / √n is a different effect size; say which you report.
+  - q: What counts as a small, medium or large effect?
+    a: Cohen (1988) suggested d = 0.2, 0.5 and 0.8; r = .10, .30 and .50; and η² = .01, .06 and .14. He meant these as a fallback when nothing better is known. Use typical effects in your field where you can.
+  - q: Should I report eta squared or partial eta squared?
+    a: For a one-way ANOVA they are the same. For factorial designs, statistics software reports partial η², which is not comparable across designs. ω² is less biased; many reviewers prefer it.
+  - q: How do I convert d to r?
+    a: With equal groups, r = d / √(d² + 4). For unequal groups the 4 becomes (n1 + n2)² / (n1 × n2). In reverse, d = 2r / √(1 − r²).
+  - q: Why does my odds ratio confidence interval look lopsided?
+    a: It is symmetric on the log scale, so after converting back it stretches further above the odds ratio than below. That is expected.
+related: [sample-size-calculator, apa-statistics-formatter, statistical-test-selector, cronbach-alpha-calculator]
+aliases: [cohen's d, hedges g, eta squared, omega squared, cramer's v, odds ratio, glass delta]
