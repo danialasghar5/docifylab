@@ -51,8 +51,6 @@ export async function openPdfJs(
     data: bytes.slice(),
     verbosity: 0,
     isEvalSupported: false,
-    // Without a DOM (we run in a Worker), pdf.js 6 would read document.baseURI to decide this.
-    ...(typeof document === 'undefined' ? { useWorkerFetch: true } : {}),
     ...(opts.password !== undefined ? { password: opts.password } : {}),
     ...(config.standardFontDataUrl ? { standardFontDataUrl: config.standardFontDataUrl } : {}),
     ...(config.cMapUrl ? { cMapUrl: config.cMapUrl, cMapPacked: true } : {}),
