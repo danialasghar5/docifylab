@@ -5,7 +5,7 @@ lede: Get a BibTeX file from the reference list of any paper PDF.
 summary: Turn a paper's reference list into a BibTeX file
 category: research
 phase: 2
-status: planned
+status: live
 network: public-apis
 services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf

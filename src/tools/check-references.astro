@@ -1,0 +1,46 @@
+---
+import ReferenceTool from '../components/ReferenceTool.astro';
+---
+<ReferenceTool
+  runLabel="Check references"
+  trayAccept="application/pdf,.pdf,text/plain,.txt"
+  trayKind="PDF or text files"
+  lookup="always"
+  emptyText="Paste your reference list above, or drop a paper PDF to find its references. Then select Check references. Each entry gets a result: matched, details differ, not found, or couldn't check."
+/>
+
+<script>
+  import { isResolved, itemsFor, bibtexWithChecks, formatEntries, listText, outputName, risText } from '../lib/workspace/references';
+  import { copyButton, downloadButton, el, isStyle, setupReferenceTool, styleSelect } from '../lib/workspace/references-ui';
+  import type { StyleId } from '../lib/research';
+
+  let style: StyleId = 'apa';
+
+  setupReferenceTool({
+    detail: 'full',
+    outputAfterRows: true,
+    render({ out, entries, results, source }) {
+      const items = itemsFor(entries, results);
+      const text = () => listText(formatEntries(items, style));
+      const unresolved = new Set(entries.map((_, i) => i).filter((i) => !isResolved(results?.[i])));
+      out.append(
+        el('h3', { text: 'Export the corrected list' }),
+        el('p', {
+          className: 'ref-note',
+          text: 'Matched entries and entries with differences use the details of the record found. The others use the details read from your text, so check them by hand.',
+        }),
+        styleSelect('Style', style, (v) => {
+          if (isStyle(v)) style = v;
+        }),
+        el(
+          'div',
+          { className: 'ref-actions' },
+          copyButton('Copy list', text, true),
+          downloadButton('Download .txt', () => outputName(source, 'txt'), 'text/plain;charset=utf-8', text),
+          downloadButton('Download BibTeX (.bib)', () => outputName(source, 'bib'), 'application/x-bibtex;charset=utf-8', () => bibtexWithChecks(items, unresolved)),
+          downloadButton('Download RIS (.ris)', () => outputName(source, 'ris'), 'application/x-research-info-systems;charset=utf-8', () => risText(items)),
+        ),
+      );
+    },
+  });
+</script>

@@ -1,0 +1,73 @@
+---
+import ReferenceTool from '../components/ReferenceTool.astro';
+import { availableStyles } from '../lib/research';
+
+const styles = availableStyles();
+---
+<ReferenceTool
+  runLabel="Convert"
+  trayAccept="text/plain,.txt"
+  trayKind="text files"
+  lookup="on"
+  lookupLabel="Look up missing details in Crossref and OpenAlex"
+  emptyText="Paste your reference list above in any common style, choose the style you need, then select Convert."
+>
+  <label class="field">
+    Convert to
+    <select name="style" data-style>
+      {styles.map((s) => <option value={s.id} selected={s.id === 'apa'}>{s.label}</option>)}
+    </select>
+  </label>
+</ReferenceTool>
+
+<script>
+  import { bibtexWithChecks, formatEntries, isResolved, itemsFor, listHtml, listText, outputName, plural, risText } from '../lib/workspace/references';
+  import { copyButton, downloadButton, el, formattedList, isStyle, type OutputContext, setupReferenceTool, styleLabel } from '../lib/workspace/references-ui';
+
+  const select = document.querySelector<HTMLSelectElement>('[data-style]')!;
+  let last: OutputContext | null = null;
+
+  function render(ctx: OutputContext) {
+    last = ctx;
+    const { out, entries, results, source } = ctx;
+    const style = isStyle(select.value) ? select.value : 'apa';
+    const items = itemsFor(entries, results);
+    const formatted = formatEntries(items, style);
+    const unresolved = new Set(entries.map((_, i) => i).filter((i) => !isResolved(results?.[i])));
+    const flagged = (id: string) => {
+      const i = Number(id.replace(/^ref/, '')) - 1;
+      return results && unresolved.has(i) ? 'Check: from your text only' : undefined;
+    };
+    const label = styleLabel(style);
+
+    const note = !results
+      ? 'Converted from the details we could read in your text. Check each entry for missing details.'
+      : unresolved.size === 0
+        ? 'Every entry was found in Crossref or OpenAlex and uses the details of the record.'
+        : `${plural(unresolved.size, 'entry was', 'entries were')} not matched, so ${unresolved.size === 1 ? 'it was' : 'they were'} converted from your text only. These are marked, so you can add missing details by hand.`;
+
+    out.replaceChildren(
+      el('h3', { text: `${plural(entries.length, 'reference')} in ${label}` }),
+      el('p', { className: 'ref-note', text: note }),
+      el(
+        'div',
+        { className: 'ref-actions' },
+        copyButton('Copy list', () => listText(formatted), true),
+        downloadButton('Download .txt', () => outputName(source, 'txt'), 'text/plain;charset=utf-8', () => listText(formatted)),
+        downloadButton('Download .html', () => outputName(source, 'html'), 'text/html;charset=utf-8', () => listHtml(formatted, `References (${label})`)),
+        downloadButton('Download BibTeX (.bib)', () => outputName(source, 'bib'), 'application/x-bibtex;charset=utf-8', () =>
+          bibtexWithChecks(items, results ? unresolved : new Set()),
+        ),
+        downloadButton('Download RIS (.ris)', () => outputName(source, 'ris'), 'application/x-research-info-systems;charset=utf-8', () => risText(items)),
+      ),
+      formattedList(formatted, flagged),
+    );
+  }
+
+  // Changing the style after a run reformats the same results; nothing is looked up again.
+  select.addEventListener('change', () => {
+    if (last && !last.out.hidden) render(last);
+  });
+
+  setupReferenceTool({ detail: 'compact', render });
+</script>

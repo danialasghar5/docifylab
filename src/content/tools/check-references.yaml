@@ -5,7 +5,7 @@ lede: Find out which references exist, which have wrong details, and which have 
 summary: Check each reference against Crossref and OpenAlex, with retraction flags
 category: research
 phase: 2
-status: planned
+status: live
 network: public-apis
 services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf,text/plain,.txt

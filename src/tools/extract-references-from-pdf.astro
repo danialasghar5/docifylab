@@ -1,0 +1,52 @@
+---
+import ReferenceTool from '../components/ReferenceTool.astro';
+---
+<ReferenceTool
+  runLabel="Get references"
+  trayAccept="application/pdf,.pdf"
+  trayKind="PDFs"
+  lookup="off"
+  lookupLabel="Look up full details in Crossref and OpenAlex"
+  emptyText="Drop a paper PDF above. We find its References or Bibliography section and list each entry, numbered, so you can check it. You can also paste a list into the box."
+/>
+
+<script>
+  import type { StyleId } from '../lib/research';
+  import { bibtexWithChecks, entriesToText, formatEntries, isResolved, itemsFor, listText, outputName, plural, risText } from '../lib/workspace/references';
+  import { copyButton, downloadButton, el, isStyle, setupReferenceTool, styleSelect } from '../lib/workspace/references-ui';
+
+  const AS_WRITTEN = 'as-written';
+  let format: StyleId | typeof AS_WRITTEN = AS_WRITTEN;
+
+  setupReferenceTool({
+    detail: 'compact',
+    autoRunLocal: true,
+    render({ out, entries, results, source }) {
+      const items = itemsFor(entries, results);
+      const text = () => (format === AS_WRITTEN ? `${entriesToText(entries)}\n` : listText(formatEntries(items, format)));
+      const unresolved = new Set(entries.map((_, i) => i).filter((i) => !isResolved(results?.[i])));
+      out.append(
+        el('h3', { text: `${plural(entries.length, 'reference')}` }),
+        el('p', {
+          className: 'ref-note',
+          text: results
+            ? 'Entries found in Crossref or OpenAlex use the details of the record. The others use what we could read in the text.'
+            : 'These entries use only what we could read in the text. Turn on the lookup to fill in full details.',
+        }),
+        styleSelect('Text format', format, (v) => {
+          format = isStyle(v) ? v : AS_WRITTEN;
+        }, [{ value: AS_WRITTEN, label: 'As written in the PDF' }]),
+        el(
+          'div',
+          { className: 'ref-actions' },
+          copyButton('Copy list', text, true),
+          downloadButton('Download .txt', () => outputName(source, 'txt'), 'text/plain;charset=utf-8', text),
+          downloadButton('Download BibTeX (.bib)', () => outputName(source, 'bib'), 'application/x-bibtex;charset=utf-8', () =>
+            bibtexWithChecks(items, results ? unresolved : new Set()),
+          ),
+          downloadButton('Download RIS (.ris)', () => outputName(source, 'ris'), 'application/x-research-info-systems;charset=utf-8', () => risText(items)),
+        ),
+      );
+    },
+  });
+</script>
