@@ -412,7 +412,8 @@ Plain, specific, active. Buttons name the result: "Merge PDFs", "Compress to 1 M
 - **`FAQPage`** where the page has a visible FAQ with identical text. Since 2023 Google shows FAQ rich results mainly for authoritative gov/health sites, so expect no snippet; it still helps other engines and AI answer extraction. Keep it accurate.
 - Skip `HowTo` markup (rich result deprecated); keep the visible numbered steps.
 - **Home**: `WebSite` (with `SearchAction` only if site search has a URL endpoint, e.g. `/?q=`) + `Organization` (logo, `sameAs` social profiles).
-- Guides: `Article` with real author and dates.
+- **Creator**: `Danial Asghar` (`Person`, url `https://danialasghar.com`) as `creator`/`author` on `WebSite` and every tool's `WebApplication`, and `founder` on `Organization`; single source in `src/lib/site.ts`.
+- Guides: `Article` with real author (Danial Asghar unless a guest author wrote it) and dates.
 
 ### 6.2 Technical
 
@@ -458,7 +459,7 @@ Durations assume one developer working part-time with Claude Code; adjust as vel
 - [ ] Components: Specimen Tray (all states, keyboard reorder), Slide, Graduated Scale, Seal badge, Options panel controls (segmented, range, toggle, number with unit), Result panel, Tool index rows, Breadcrumbs, FAQ accordion (`<details>`-based), Related tools, `⌘K` search.
 - [ ] Sealed workspace iframe + worker RPC + CSP via `_headers`; a Playwright test that asserts zero network requests from the workspace during a merge.
 - [ ] Tool content collection schema + page template + JSON-LD generators + sitemap + robots.
-- [ ] Layout shell: header, footer, theme toggle (respects `prefers-color-scheme`), skip link.
+- [ ] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
 - [ ] Logo/wordmark and favicon set; OG image template.
 - **Exit**: a dummy tool page scores 100/100/100/100 in Lighthouse (mobile) and passes axe with zero violations.
 

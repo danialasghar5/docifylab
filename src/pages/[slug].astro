@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import { categoryMeta, labCategories } from '../lib/categories';
+import { creator } from '../lib/site';
 
 export async function getStaticPaths() {
   const tools = await getCollection('tools');
@@ -42,6 +43,8 @@ const jsonLd: object[] = [
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires a modern browser with JavaScript enabled',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    creator,
+    author: creator,
   },
   {
     '@context': 'https://schema.org',

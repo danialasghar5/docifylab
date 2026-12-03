@@ -4,12 +4,13 @@ import Base from '../layouts/Base.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import ToolIndex from '../components/ToolIndex.astro';
 import { labCategories, pdfToolCategories } from '../lib/categories';
+import { creator } from '../lib/site';
 
 const tools = (await getCollection('tools')).sort((a, b) => a.data.phase - b.data.phase || a.data.name.localeCompare(b.data.name));
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'DocifyLab', url: site },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: 'DocifyLab', url: site, logo: `${site}/favicon.svg` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'DocifyLab', url: site, creator, author: creator },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'DocifyLab', url: site, logo: `${site}/favicon.svg`, founder: creator },
 ];
 ---
 <Base
