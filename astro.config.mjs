@@ -7,6 +7,7 @@ export default defineConfig({
   site: 'https://docifylab.org',
   output: 'static',
   trailingSlash: 'never',
+  devToolbar: { enabled: false },
   build: { format: 'file' },
   integrations: [
     sitemap({ filter: (page) => !page.includes('/workspace/') }),
