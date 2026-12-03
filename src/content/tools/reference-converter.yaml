@@ -1,0 +1,41 @@
+name: Reference converter
+title: Convert references between APA, IEEE, MLA and Harvard
+description: Convert a reference list between APA 7, IEEE, MLA 9, Harvard, Chicago and Vancouver, or export it as BibTeX or RIS. Only reference text is sent for lookups.
+lede: Paste references in one style and get them back in another.
+summary: Convert references between APA, IEEE, MLA, Harvard, Chicago and Vancouver
+category: research
+phase: 2
+status: planned
+network: public-apis
+services: [Crossref, OpenAlex]
+accept: text/plain,.txt,.bib,.ris
+steps:
+  - Paste your reference list in any common style.
+  - Choose the style you need, such as APA 7 or IEEE.
+  - We look each reference up in Crossref and OpenAlex to get complete details, then format it in the new style.
+  - Check entries marked as not found, then copy the list or download BibTeX or RIS.
+sections:
+  - heading: Why references are looked up
+    body: |
+      Converting styles well needs the full details, not just the text you pasted. IEEE wants initials and abbreviated journal names; APA wants the full journal name and a DOI link. Looking each reference up fills in what the original style left out.
+
+      Entries that can't be found are converted from the details we could read in your text, and marked so you can check them.
+  - heading: What leaves your device
+    body: |
+      Each reference's DOI, or a short search made from its authors, title and year, is sent to the public Crossref and OpenAlex APIs. The formatting itself runs on your device using the official Citation Style Language styles.
+faq:
+  - q: How do I convert APA references to IEEE?
+    a: Paste your APA list, choose IEEE, and copy the result. The list is renumbered in the order you pasted it.
+  - q: Can I convert a whole bibliography at once?
+    a: Yes. Paste the full list; each entry is converted separately and you can copy them all together.
+  - q: Which citation styles are supported?
+    a: APA 7th edition, IEEE, MLA 9th edition, Harvard (Cite Them Right), Chicago author-date and Vancouver. You can also export BibTeX and RIS.
+  - q: Why did a reference come out with missing details?
+    a: It wasn't found in Crossref or OpenAlex, so we used only what we could read in your text. Books and theses are often not indexed. Add the missing details by hand.
+  - q: Is the formatting accurate enough to submit?
+    a: The styles follow the official CSL definitions that Zotero and Mendeley also use. Check the output against your department's guide, especially for unusual source types.
+  - q: Can I import the result into Zotero or EndNote?
+    a: Yes. Download BibTeX for Zotero, JabRef or Overleaf, or RIS for EndNote and Mendeley.
+related: [check-references, pdf-to-bibtex, extract-references-from-pdf]
+aliases:
+  [citation converter, apa to ieee, ieee to apa, mla to apa, harvard referencing, bibtex to apa]

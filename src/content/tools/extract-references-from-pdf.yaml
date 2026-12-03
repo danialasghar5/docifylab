@@ -1,0 +1,38 @@
+name: Extract references from PDF
+title: Extract references from a PDF
+description: Pull the reference list out of a paper PDF as clean, separate entries. The PDF is read on your device; lookups send only reference text.
+lede: Copy a paper's references out of a PDF, one clean entry per line.
+summary: Pull a paper's reference list out of a PDF as clean entries
+category: research
+phase: 2
+status: planned
+network: public-apis
+services: [Crossref, OpenAlex]
+accept: application/pdf,.pdf
+steps:
+  - Drop a paper PDF. It is read on your device.
+  - We find the References or Bibliography heading and split the list into entries. Line breaks and hyphenated words are joined.
+  - Check the entries and fix any that were split or joined wrongly.
+  - Copy the list as plain text, or look the entries up to get them in APA, IEEE, BibTeX or RIS.
+sections:
+  - heading: How references are found
+    body: |
+      We look for the last heading named References, Bibliography, Works Cited, Literature Cited or Reference List, including common translations, and stop at the next Appendix or Acknowledgements heading.
+
+      Entries are split by their numbering ([1] or 1.) or, for author–year lists, by hanging indents and where each entry starts and ends. Words broken across lines are rejoined, and DOIs broken across lines are put back together.
+  - heading: What leaves your device
+    body: |
+      Extracting the list happens entirely on your device; nothing is sent. Lookups are optional. If you choose them, each reference's DOI or a short search made from its own details is sent to Crossref and OpenAlex. The PDF itself is never sent.
+faq:
+  - q: How do I copy references from a PDF without broken lines?
+    a: Drop the PDF here. We join wrapped lines and hyphenated words and give you one entry per line, ready to paste.
+  - q: Why are two references joined into one?
+    a: Some layouts have no numbering and no indent, so the boundary has to be guessed from where an entry ends and the next author name begins. Edit the list before you copy or export it.
+  - q: Can it read references from a scanned PDF?
+    a: Only if the PDF has a text layer. Run OCR on it first.
+  - q: Is my PDF uploaded?
+    a: No. Extraction runs in your browser. Only if you choose lookups are reference details sent to Crossref and OpenAlex.
+  - q: Can I check whether the references are real?
+    a: Yes. Send the list to Check references, which looks each one up and flags retractions.
+related: [pdf-to-bibtex, check-references, reference-converter, pdf-to-text]
+aliases: [citation extractor, copy references, bibliography from pdf, reference list]
