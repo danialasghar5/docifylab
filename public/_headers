@@ -4,7 +4,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /workspace/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'self'; form-action 'none'; base-uri 'none'
+  # Per-tool policy is a <meta> CSP in src/layouts/Workspace.astro; meta can't set frame-ancestors.
+  Content-Security-Policy: frame-ancestors 'self'
   X-Robots-Tag: noindex
 
 /*.wasm

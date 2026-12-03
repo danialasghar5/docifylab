@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Workspace from '../../layouts/Workspace.astro';
+
+type Component = (props: Record<string, never>) => unknown;
+
+/** Each src/tools/<slug>.astro is one tool's workspace UI. */
+const modules = import.meta.glob<{ default: Component }>('../../tools/*.astro', { eager: true });
+const slugOf = (path: string) => path.split('/').pop()!.replace('.astro', '');
+
+export async function getStaticPaths() {
+  const slugs = new Set(Object.keys(import.meta.glob('../../tools/*.astro')).map((p) => p.split('/').pop()!.replace('.astro', '')));
+  const tools = await getCollection('tools');
+  return tools.filter((t) => slugs.has(t.id)).map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+
+const { tool } = Astro.props;
+const Tool = Object.entries(modules).find(([path]) => slugOf(path) === tool.id)![1].default;
+---
+<Workspace title={`${tool.data.name} workspace`} services={tool.data.services}>
+  <div style={`--cat: var(--cat-${tool.data.category})`}>
+    <Tool />
+  </div>
+</Workspace>

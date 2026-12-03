@@ -1,0 +1,31 @@
+---
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Merge PDFs" accept="application/pdf,.pdf" kind="PDFs" hint="Add at least two PDFs. Drag them into the order you want.">
+  <label class="field">
+    File name
+    <input type="text" name="name" value="merged.pdf" autocomplete="off" />
+  </label>
+</ToolShell>
+
+<script>
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { setupTool } from '../lib/workspace/tool';
+  import { formatBytes } from '../lib/bytes';
+
+  setupTool({
+    minFiles: 2,
+    async run(files, { progress, options }) {
+      const inputs = await Promise.all(files.map(async (f) => ({ bytes: await fileBytes(f), name: f.name })));
+      const bytes = await callEngine('merge', [inputs], progress);
+      const pages = await callEngine('pageCount', [bytes.slice()]);
+      let name = String(options.get('name') || 'merged.pdf').trim();
+      if (!/\.pdf$/i.test(name)) name += '.pdf';
+      return {
+        title: `Merged ${files.length} PDFs`,
+        detail: `${pages} pages · ${formatBytes(bytes.byteLength)}`,
+        files: [{ name, bytes, type: 'application/pdf' }],
+      };
+    },
+  });
+</script>

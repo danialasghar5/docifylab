@@ -25,6 +25,15 @@ const related = t.related
   .filter((x): x is CollectionEntry<'tools'> => !!x);
 const paragraphs = (body: string) => body.trim().split(/\n\s*\n/);
 
+// A tool has a working workspace when src/tools/<slug>.astro exists.
+const workspaces = new Set(
+  Object.keys(import.meta.glob('../tools/*.astro')).map((p) => p.split('/').pop()!.replace('.astro', '')),
+);
+const hasWorkspace = workspaces.has(tool.id);
+if (t.status !== 'planned' && !hasWorkspace) {
+  throw new Error(`${tool.id} is marked ${t.status} but src/tools/${tool.id}.astro doesn't exist.`);
+}
+
 const networkNote = {
   sealed: 'Processed on your device. Nothing is uploaded.',
   'public-apis': `Your file stays on your device. Only reference text is sent to ${t.services.join(' and ')}.`,
@@ -84,23 +93,34 @@ if (t.faq.length) {
       <p class="mt-3 text-lg text-ink-2">{t.lede}</p>
     </header>
 
-    <section class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]" aria-label="Workspace">
-      {
-        t.network === 'no-files' ? (
-          <div class="rounded-[var(--radius-tray)] bg-surface p-8 text-ink-2">The calculator for this page is being built.</div>
-        ) : (
-          <SpecimenTray accept={t.accept} kind={t.accept?.includes('pdf') ? 'PDFs' : 'files'} />
-        )
-      }
-      <aside class="rounded-[var(--radius-panel)] bg-raised p-5 shadow-[0_0_0_1px_var(--line)]">
-        <h2 class="text-base font-semibold">Options</h2>
-        {t.status !== 'live' && (
-          <p class="mt-2 text-sm text-ink-2">This tool is being built. You can try the tray now; processing arrives soon.</p>
-        )}
-        <button type="button" class="btn-action mt-5 w-full justify-center" disabled>{t.name}</button>
-        <p class="mt-4 text-xs text-ink-2">{networkNote}</p>
-      </aside>
-    </section>
+    {
+      hasWorkspace ? (
+        <section class="mt-8" aria-label="Workspace">
+          <iframe
+            src={`/workspace/${tool.id}`}
+            title={`${t.name} workspace`}
+            data-workspace
+            class="block w-full border-0"
+            style="height: 34rem"
+          />
+          <noscript><p class="mt-4 text-ink-2">This tool runs in your browser and needs JavaScript.</p></noscript>
+        </section>
+      ) : (
+        <section class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]" aria-label="Workspace">
+          {t.network === 'no-files' ? (
+            <div class="rounded-[var(--radius-tray)] bg-surface p-8 text-ink-2">The calculator for this page is being built.</div>
+          ) : (
+            <SpecimenTray accept={t.accept} kind={t.accept?.includes('pdf') ? 'PDFs' : 'files'} />
+          )}
+          <aside class="rounded-[var(--radius-panel)] bg-raised p-5 shadow-[0_0_0_1px_var(--line)]">
+            <h2 class="text-base font-semibold">Options</h2>
+            <p class="mt-2 text-sm text-ink-2">This tool is being built. You can try the tray now; processing arrives soon.</p>
+            <button type="button" class="btn-action mt-5 w-full justify-center" disabled>{t.name}</button>
+            <p class="mt-4 text-xs text-ink-2">{networkNote}</p>
+          </aside>
+        </section>
+      )
+    }
 
     <div class="mt-20 grid gap-16">
       <section aria-labelledby="how">
@@ -165,3 +185,12 @@ if (t.faq.length) {
     </div>
   </div>
 </Base>
+
+<script>
+  // Size the workspace iframe to its content.
+  const frame = document.querySelector<HTMLIFrameElement>('[data-workspace]');
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== frame?.contentWindow) return;
+    if (e.data?.type === 'workspace-height' && frame) frame.style.height = `${Math.ceil(e.data.height)}px`;
+  });
+</script>

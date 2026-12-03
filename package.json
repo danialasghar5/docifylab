@@ -9,7 +9,9 @@
     "preview": "astro preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "predev": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

@@ -5,7 +5,7 @@ lede: Combine PDFs into one file, in the order you choose. Nothing is uploaded.
 summary: Combine several PDFs into one, in any order
 category: organize
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

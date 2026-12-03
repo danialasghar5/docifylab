@@ -20,5 +20,7 @@ export default defineConfig({
       alias: { 'sync-fetch-undici': fileURLToPath(new URL('./src/lib/stubs/sync-fetch.ts', import.meta.url)) },
     },
     worker: { format: 'es' },
+    // Never inline scripts: workspace pages use a CSP with script-src 'self'.
+    build: { assetsInlineLimit: 0 },
   },
 });
