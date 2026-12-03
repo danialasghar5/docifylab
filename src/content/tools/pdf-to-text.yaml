@@ -5,13 +5,13 @@ lede: Pull the text out of a PDF in reading order, with OCR for scanned pages.
 summary: Extract a PDF's text page by page, with OCR for scans
 category: convert
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
-  - Read or copy the text page by page in the preview.
-  - If some pages are marked as having no text, select Run OCR on those pages to read them as images.
+  - Select Extract text. If the PDF asks for a password to open, enter it first.
+  - Read the text page by page in the preview. Pages with no text layer are listed; OCR for scanned pages is coming soon.
   - Copy the text, or download it as a .txt file.
 sections:
   - heading: What happens to your file
@@ -31,9 +31,9 @@ sections:
       OCR is slower than reading a text layer, takes a few seconds per page, and can misread small, faint or handwritten text. It currently reads English; more languages are planned.
 faq:
   - q: How do I copy text from a PDF?
-    a: Drop the PDF in and the text appears page by page. Select Copy all, or download it as a plain text file.
+    a: Drop the PDF in and select Extract text. The text appears page by page; select Copy all text, or download it as a plain text file.
   - q: Why does my PDF have no text?
-    a: The pages are probably scanned images. Their words are pictures, not text. Run OCR on those pages to turn the images into text.
+    a: The pages are probably scanned images. Their words are pictures, not text. The tool lists those pages; OCR to turn them into text is coming soon.
   - q: Is OCR accurate?
     a: For clear, printed text at a normal size it is usually very accurate. Small print, low-quality scans, handwriting and unusual fonts produce more mistakes, so check important passages.
   - q: Why is the text from my two-column paper out of order?

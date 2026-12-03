@@ -1,0 +1,48 @@
+---
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Protect PDF" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF you want to lock with a password.">
+  <label class="field">
+    Open password
+    <input type="password" name="password" autocomplete="new-password" aria-required="true" />
+    <span class="help">People need this to open the file. If you forget it, the file can't be recovered.</span>
+  </label>
+  <label class="field">
+    Confirm open password
+    <input type="password" name="confirm" autocomplete="new-password" aria-required="true" />
+  </label>
+  <fieldset>
+    <legend>Permissions</legend>
+    <label class="choice"><input type="checkbox" name="allowPrint" checked /> Allow printing</label>
+    <label class="choice"><input type="checkbox" name="allowCopy" checked /> Allow copying text</label>
+    <label class="choice"><input type="checkbox" name="allowEdit" checked /> Allow editing</label>
+    <span class="help">Most readers respect these, but some ignore them. The open password is what keeps people out.</span>
+  </fieldset>
+  <label class="field">
+    Owner password (optional)
+    <input type="password" name="owner" autocomplete="new-password" />
+    <span class="help">Needed to change permissions later. Required if you clear any permission, and must differ from the open password.</span>
+  </label>
+</ToolShell>
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { protectOptionsFrom } from '../lib/workspace/pdf-options';
+  import { rename, setupTool } from '../lib/workspace/tool';
+
+  // Passwords stay in the form and the engine call only: never in results, titles or logs.
+  setupTool({
+    async run([file], { progress, options }) {
+      const opts = protectOptionsFrom(options);
+      progress(0, 1, 'Encrypting');
+      const bytes = await callEngine('protect', [await fileBytes(file!), opts]);
+      progress(1, 1, 'Done');
+      return {
+        title: 'Protected with a password',
+        detail: `AES-256${opts.permissions ? ' · with restrictions' : ''} · ${formatBytes(bytes.byteLength)}`,
+        files: [{ name: rename(file!.name, '-protected.pdf'), bytes, type: 'application/pdf' }],
+      };
+    },
+  });
+</script>

@@ -1,0 +1,51 @@
+---
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell
+  runLabel="Create PDF"
+  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+  kind="JPG, PNG or WebP images"
+  hint="Add one or more images. Drag them into the order you want the pages in."
+>
+  <fieldset>
+    <legend>Page size</legend>
+    <label class="choice"><input type="radio" name="pageSize" value="a4" checked /> A4</label>
+    <label class="choice"><input type="radio" name="pageSize" value="letter" /> Letter</label>
+    <label class="choice"><input type="radio" name="pageSize" value="fit" /> Fit to image</label>
+  </fieldset>
+  <fieldset>
+    <legend>Orientation</legend>
+    <label class="choice"><input type="radio" name="orientation" value="auto" checked /> Automatic</label>
+    <label class="choice"><input type="radio" name="orientation" value="portrait" /> Portrait</label>
+    <label class="choice"><input type="radio" name="orientation" value="landscape" /> Landscape</label>
+    <span class="help">Automatic uses a landscape page for wide images and a portrait page for tall ones.</span>
+  </fieldset>
+  <fieldset>
+    <legend>Margin</legend>
+    <label class="choice"><input type="radio" name="margin" value="none" checked /> None</label>
+    <label class="choice"><input type="radio" name="margin" value="small" /> Small (10 mm)</label>
+    <label class="choice"><input type="radio" name="margin" value="large" /> Large (20 mm)</label>
+  </fieldset>
+</ToolShell>
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { fileBytes } from '../lib/workspace/pdf-client';
+  import { imagesPdfName, imagesToPdfOptionsFrom, pagesWord } from '../lib/workspace/pdf-options';
+  import { setupTool } from '../lib/workspace/tool';
+  import { callPlain } from '../lib/workspace/ui';
+
+  setupTool({
+    async run(files, { progress, options }) {
+      const opts = imagesToPdfOptionsFrom(options);
+      // Tray order is page order.
+      const images = await Promise.all(files.map(async (f) => ({ bytes: await fileBytes(f), name: f.name })));
+      const bytes = await callPlain('imagesToPdf', [images, opts], progress);
+      return {
+        title: `Created a PDF from ${files.length === 1 ? '1 image' : `${files.length} images`}`,
+        detail: `${pagesWord(files.length)} · ${formatBytes(bytes.byteLength)}`,
+        files: [{ name: imagesPdfName(files.map((f) => f.name)), bytes, type: 'application/pdf' }],
+      };
+    },
+  });
+</script>

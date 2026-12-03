@@ -5,7 +5,7 @@ lede: Lock a PDF with a password using AES-256 encryption, without sending it an
 summary: Add an open password with AES-256 encryption
 category: security
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

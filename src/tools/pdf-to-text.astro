@@ -1,0 +1,68 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Extract text" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF whose text you want.">
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<script>
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { emptyPagesNote, pagesWord, textDocument } from '../lib/workspace/pdf-options';
+  import { rename, setupTool } from '../lib/workspace/tool';
+  import { note } from '../lib/workspace/ui';
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const result = await callEngine('extractText', [await fileBytes(file!), password ? { password } : {}], progress);
+      const doc = textDocument(result.pages);
+      const withText = result.pages.length - result.emptyPages.length;
+
+      const extra = document.createElement('div');
+      const empty = emptyPagesNote(result.emptyPages);
+      if (empty) {
+        const n = note(empty);
+        n.dataset.tone = 'warn';
+        extra.append(n);
+      }
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'btn-quiet mt-4';
+      copy.textContent = 'Copy all text';
+      const status = document.createElement('span');
+      status.className = 'ml-3 text-xs text-ink-2';
+      status.setAttribute('role', 'status');
+      const pre = document.createElement('pre');
+      pre.className = 'text-preview';
+      pre.tabIndex = 0;
+      pre.setAttribute('aria-label', 'Extracted text');
+      pre.textContent = doc;
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(doc);
+          status.textContent = 'Copied.';
+        } catch {
+          // Clipboard blocked: select the text so Ctrl+C / Cmd+C works.
+          getSelection()?.selectAllChildren(pre);
+          pre.focus();
+          status.textContent = 'Text selected. Press Ctrl+C or Cmd+C to copy.';
+        }
+      });
+      extra.append(copy, status, pre);
+
+      return {
+        title: withText === 0 ? 'No text found' : `Extracted text from ${pagesWord(withText)}`,
+        detail: `${pagesWord(result.pages.length)} read · ${doc.length.toLocaleString('en')} characters`,
+        files: [{ name: rename(file!.name, '.txt'), bytes: new TextEncoder().encode(doc), type: 'text/plain;charset=utf-8' }],
+        extra,
+      };
+    },
+  });
+</script>

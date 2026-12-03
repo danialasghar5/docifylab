@@ -1,0 +1,60 @@
+---
+/**
+ * Shared workspace for PDF to JPG and PDF to PNG. Only the format differs; the logic lives in
+ * src/lib/workspace/render-tool.ts.
+ */
+import ToolShell from './ToolShell.astro';
+
+interface Props {
+  format: 'jpeg' | 'png';
+}
+const { format } = Astro.props;
+const label = format === 'png' ? 'PNG' : 'JPG';
+---
+<div data-render-format={format}>
+  <ToolShell
+    runLabel={`Convert to ${label}`}
+    accept="application/pdf,.pdf"
+    kind="PDFs"
+    multiple={false}
+    hint={`Add the PDF whose pages you want as ${label} images.`}
+  >
+    <p class="help" data-page-count aria-live="polite"></p>
+    <fieldset>
+      <legend>Resolution</legend>
+      <label class="choice"><input type="radio" name="dpi" value="72" /> 72 DPI, for screens</label>
+      <label class="choice"><input type="radio" name="dpi" value="150" checked /> 150 DPI, for documents</label>
+      <label class="choice"><input type="radio" name="dpi" value="300" /> 300 DPI, for print</label>
+    </fieldset>
+    <fieldset>
+      <legend>Pages</legend>
+      <label class="choice"><input type="radio" name="pages" value="all" checked /> All pages</label>
+      <label class="choice"><input type="radio" name="pages" value="some" /> Only some pages</label>
+    </fieldset>
+    <label class="field" data-show-when="pages=some">
+      Pages to convert
+      <input type="text" name="range" placeholder="1-3, 5, 8-" autocomplete="off" spellcheck="false" />
+      <span class="help">Use commas between items. 8- means page 8 to the end.</span>
+    </label>
+    {format === 'jpeg' && (
+      <fieldset>
+        <legend>JPG quality</legend>
+        <label class="choice"><input type="radio" name="quality" value="high" checked /> High</label>
+        <label class="choice"><input type="radio" name="quality" value="standard" /> Standard</label>
+        <label class="choice"><input type="radio" name="quality" value="small" /> Smaller files</label>
+      </fieldset>
+    )}
+    <label class="field">
+      Password (if the PDF has one)
+      <input type="password" name="password" autocomplete="off" />
+      <span class="help">Only needed for PDFs that ask for a password to open.</span>
+    </label>
+  </ToolShell>
+</div>
+
+<script>
+  import { setupRenderTool } from '../lib/workspace/render-tool';
+
+  const format = document.querySelector<HTMLElement>('[data-render-format]')?.dataset.renderFormat;
+  setupRenderTool(format === 'png' ? 'png' : 'jpeg');
+</script>

@@ -5,7 +5,7 @@ lede: Save PDF pages as sharp PNG images, ideal for text, diagrams and slides.
 summary: Turn PDF pages into sharp PNG images at the DPI you choose
 category: convert
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:

@@ -5,13 +5,13 @@ lede: Turn sideways or upside-down pages the right way up and save the PDF.
 summary: Rotate all pages or selected pages by 90 or 180 degrees
 category: organize
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
-  - Rotate every page at once, or select pages and turn them left, right or upside down.
-  - Check the page previews.
+  - Choose which way to turn the pages — right, left or upside down.
+  - Rotate every page, or enter just the pages to turn, such as 1, 4-6.
   - Select Rotate PDF and download the saved file.
 sections:
   - heading: What happens to your file
@@ -31,7 +31,7 @@ sections:
       Password-protected PDFs need to be unlocked with their password first.
 faq:
   - q: How do I rotate only one page in a PDF?
-    a: Select that page in the preview, turn it, and leave the others as they are. Only the pages you select change.
+    a: Choose "Only some pages", enter that page number, and pick a direction. Only the pages you list change.
   - q: Will rotating a PDF reduce its quality?
     a: No. The tool changes the page's rotation setting and does not redraw anything, so text and images stay exactly as they were.
   - q: Why does my PDF open sideways again in another app?

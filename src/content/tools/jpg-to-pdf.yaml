@@ -5,7 +5,7 @@ lede: Turn photos and scans into one tidy PDF, one image per page.
 summary: Combine JPG, PNG or WebP images into one PDF
 category: convert
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
 steps:
