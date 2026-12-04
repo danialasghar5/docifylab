@@ -701,7 +701,8 @@ export function createResolver(config: ResolveConfig): Resolver {
     );
     const confidence =
       Math.round(Math.min(1, final.s.overall + (final.viaDoi && !major ? 0.1 : 0)) * 100) / 100;
-    const sourceLabel = final.c.source === 'crossref' ? 'Crossref' : 'OpenAlex';
+    const sourceLabel = final.c.source === 'crossref' ? 'a Crossref' : 'an OpenAlex';
+    const SourceLabel = final.c.source === 'crossref' ? 'A Crossref' : 'An OpenAlex';
     const result: CheckResult = {
       ...base,
       sourcesChecked,
@@ -711,8 +712,8 @@ export function createResolver(config: ResolveConfig): Resolver {
       record: final.c,
       diffs,
       message: major
-        ? `A ${sourceLabel} record was found, but some details differ from the reference.`
-        : `Matched a ${sourceLabel} record${final.c.doi ? ` (DOI ${final.c.doi})` : ''}.`,
+        ? `${SourceLabel} record was found, but some details differ from the reference.`
+        : `Matched ${sourceLabel} record${final.c.doi ? ` (DOI ${final.c.doi})` : ''}.`,
       hints: [],
     };
     if (retraction.status !== 'none') result.retraction = retraction;
