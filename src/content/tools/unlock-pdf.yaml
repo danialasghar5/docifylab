@@ -10,37 +10,71 @@ network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
-  - If the file asks for a password to open, enter it.
+  - If the file asks for a password to open, enter it. Leave the box empty if it opens without one but blocks printing or copying.
   - Select Unlock PDF.
-  - Download the unlocked copy. Your original file is not changed.
+  - Download the unlocked copy, named after the original with -unlocked added. Your original file is not changed.
 sections:
   - heading: What happens to your file
     body: |-
       The password is removed by code running in this browser tab, using the open-source qpdf library. Your PDF and the password you enter are not uploaded to DocifyLab or anyone else.
 
-      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document and password stay on your device.
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document and password stay on your device. The password goes to the unlocking step only; it is not shown in the result or written to any log.
   - heading: What this tool does and does not do
     body: |-
       This tool is for files you are entitled to open. If a PDF needs a password to open, you must enter that password; the tool checks it and saves a copy without encryption.
 
       Some PDFs open without a password but block printing or copying. If the file is yours, or you have permission to change it, the tool can save a copy without those restrictions.
 
-      The tool does not guess, crack or recover passwords. If you have lost the password, ask the person or organisation that sent the file for an unprotected copy.
+      The tool does not guess, crack or recover passwords, and it never tries more than the one password you type. If you have lost the password, ask the person or organisation that sent the file for an unprotected copy.
+  - heading: Two kinds of PDF protection
+    body: |-
+      A PDF can carry two passwords, both defined in the PDF standard (ISO 32000). The open password, which the standard calls the user password, is needed to view the file at all. The owner password controls permissions such as printing, copying text, editing and adding comments.
+
+      Many files have only restrictions: they open straight away, but the Print or Copy commands are greyed out. Technically these files are encrypted too, with an empty open password, so anyone can read them, and the reader software is asked to respect the permission flags. Unlocking such a file needs no password at all; the tool decrypts it and saves a copy with no permission flags.
+
+      Files that need a password to open are different. Their content cannot be read without the open password or the owner password, and the tool will not proceed without one of them.
+  - heading: How unlocking works
+    body: |-
+      First the tool checks whether the file is encrypted at all. If it is not, it says "This PDF has no password or restrictions to remove." and stops, so you do not download a pointless copy.
+
+      Next, qpdf tests the password you entered, or an empty password if you left the box blank. Either the open password or the owner password works. If the password is accepted, qpdf decrypts every part of the file and writes a new copy without an encryption dictionary. Pages, text, images, bookmarks, links and form fields are kept; only the encryption and the permission flags are removed.
+
+      If the password is not accepted, nothing is written. An empty box on a file that needs a password gives "This PDF needs its password to open. Enter it to continue." and a wrong password gives "That password is not correct for this PDF. Try again."
+  - heading: When the password is not accepted
+    body: |-
+      Passwords are case-sensitive, and spaces count. Check caps lock, and check for a space copied at the start or end if you pasted the password from an email.
+
+      Banks, payroll services and tax portals sometimes protect statements with a password built from your details, such as part of your name, date of birth or account number, in a set format. The letter or email that came with the file usually explains the format; follow it exactly, including upper or lower case.
+
+      If the file opens in your reader without a password but this tool still asks for one, try leaving the box empty: the file probably has restrictions only.
+  - heading: The legal and ethical limit
+    body: |-
+      Use this tool on your own files, on files you have been given the password for, and on files whose owner has allowed you to change them. Removing a password you were legitimately given, for example from your own bank statement so it can be attached to a mortgage or visa application, is an ordinary task.
+
+      Restrictions can also reflect someone else's rights. Lifting print or copy restrictions on a document you do not own, such as a paid report or a licensed e-book, can breach the licence or terms under which you received it, and in some countries laws on circumventing copy protection may apply. If you are not sure, ask the owner for an unrestricted copy. This page is not legal advice.
   - heading: Limits
     body: |-
-      The unlocked copy has no protection at all, so store and share it with care. Digital signatures on the original become invalid in the unlocked copy, because removing encryption changes the file.
+      The unlocked copy has no protection at all, so store and share it with care, and delete spare copies when you no longer need them. To send it on securely, add a new password with Protect PDF.
+
+      Digital signatures on the original become invalid in the unlocked copy, because removing encryption rewrites the file. Keep the signed original if the signature matters.
+
+      Files protected by a certificate or by a rights-management service, rather than by a password, cannot be unlocked here.
 faq:
   - q: How do I remove a password from a PDF?
     a: Drop the PDF in, enter the password you use to open it, and select Unlock PDF. The downloaded copy opens without asking for a password.
   - q: Can this tool unlock a PDF if I forgot the password?
     a: No. It only removes passwords you can enter. It does not guess or crack passwords. Ask whoever created the file for an unprotected copy.
   - q: Why does it say the password is wrong?
-    a: Passwords are case-sensitive, and some files have separate passwords for opening and for editing. Check caps lock and try the password you use to open the file.
+    a: Passwords are case-sensitive, and a pasted password can pick up an extra space. Check caps lock, follow any format the sender gave you, and try again.
   - q: My PDF opens fine but will not let me print. Can I fix that?
-    a: If the file is yours or you have permission to change it, yes. The tool removes print and copy restrictions without needing a password when the file opens without one.
+    a: If the file is yours or you have permission to change it, yes. Leave the password box empty and select Unlock PDF; the copy has no print or copy restrictions.
+  - q: Does unlocking change the content of the PDF?
+    a: No. Pages, text, images, bookmarks and form fields stay as they were. Only the encryption and permission settings are removed, which does invalidate any digital signature.
+  - q: Can I use the owner password instead of the open password?
+    a: Yes. Either password is accepted, and the unlocked copy has neither.
   - q: Is my password sent anywhere?
     a: No. The password is checked and removed in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Is it legal to unlock a PDF?
     a: Removing a password from your own file, or one you have permission to change, is a normal task. Do not use it to get around restrictions on documents you are not entitled to change.
-related: [protect-pdf, compress-pdf, merge-pdf, split-pdf]
+related: [protect-pdf, compress-pdf, merge-pdf, split-pdf, statement-to-csv, pdf-to-text]
 aliases: [remove password, decrypt, unprotect, remove restrictions, enable printing, open locked pdf]

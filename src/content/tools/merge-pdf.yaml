@@ -9,9 +9,10 @@ status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
-  - Drop your PDFs into the tray, or choose them from your device.
+  - Drop two or more PDFs into the tray, or choose them from your device.
   - Drag the files into the order you want. Use the keyboard if you prefer — focus a file, press Space, move with the arrow keys, press Space again.
-  - Select Merge PDFs and download the combined file.
+  - Change the file name if you like. It starts as merged.pdf.
+  - Select Merge PDFs, check the page count and size, and download the combined file.
 sections:
   - heading: What happens to your files
     body: |-
@@ -20,24 +21,53 @@ sections:
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your files stay on your device.
   - heading: How the files are joined
     body: |-
-      Every page of each file is copied, in the order shown in the tray, into one new PDF. Pages keep their own size and orientation, so a Letter page next to an A4 page stays as it was. Text stays selectable and images are not recompressed, so nothing loses quality.
+      The tool builds a new, empty PDF and copies every page of each file into it, in the order shown in the tray. It uses the open-source pdf-lib library. Copying a page brings along everything that page draws with: its text, fonts, images, vector graphics and annotations such as links and comments.
 
-      If an upload form wants every page the same size, run the result through Resize PDF to A4 or US Letter. If it has a size limit, use Compress PDF afterwards.
-  - heading: Limits
+      Pages are not redrawn, so nothing loses quality. Text stays selectable and searchable, and images keep their original compression. Each page also keeps its own size and orientation: a US Letter page next to an A4 page stays as it was, and a landscape spreadsheet page stays landscape.
+
+      The title, author and subject of the merged file are taken from the first file in the list. Other document details, such as keywords and creation dates, are not carried over.
+  - heading: Getting the order right
     body: |-
-      Bookmarks (the outline in a PDF reader's sidebar) are not carried over, and fillable form fields may stop working in the merged file, so fill or flatten forms first. Password-protected PDFs need to be unlocked before they can be merged; Unlock PDF does that if you know the password.
+      The merged PDF follows the tray exactly, from top to bottom. Files are added in the order you drop them, so check the order before you merge. Drag a file to move it, or use the keyboard: focus a file, press Space or Enter to lift it, move it with the arrow keys, and press Space again to drop it. Escape cancels a move, and Delete or Backspace removes the focused file.
 
-      Very large files are limited by your device's memory. If a merge fails, try merging in two batches and then merging the two results.
+      For a job application or a portal upload, a common order is cover letter, CV or résumé, then supporting documents such as transcripts, references and certificates. For a report, put the cover page and contents first and the appendices last.
+
+      If you need only some pages of a file, or pages in a different order within one file, split or extract them first with Split PDF and then merge the parts.
+  - heading: What is not carried over
+    body: |-
+      Bookmarks (the outline in a PDF reader's sidebar) are not copied into the merged file. Neither are accessibility tags, which screen readers use to read headings and tables in order; if the merged file must meet an accessibility standard, re-tag it in a full PDF editor.
+
+      Fillable form fields can stop working, because the fields belong to the whole document rather than to a single page. Fill in and flatten forms before merging, or merge first and fill the form in the original application. A digital signature does not survive either: the merged file is a new document, so a signature from one of the originals no longer applies to it.
+
+      Check internal links (a contents page that jumps to a chapter, for example) in the merged file before you send it. Links to web addresses are copied with the page and work as before.
+  - heading: File size after merging
+    body: |-
+      The merged file is usually close to the total size of the files that went in. It is saved with compressed object streams, which can make it a little smaller, but it can also be larger. Fonts and images are copied per file, so if three files embed the same font, the merged PDF holds three copies of it.
+
+      If an upload form has a size limit, run the merged file through Compress PDF afterwards. If it wants every page the same size, use Resize PDF to A4 or Resize PDF to US Letter.
+  - heading: Limits and common problems
+    body: |-
+      Password-protected PDFs cannot be merged until the password is removed. This includes files that open normally but block printing or copying, because those restrictions are stored as encryption too. Unlock PDF removes both kinds if you know the password or own the file. The error names the file that needs unlocking.
+
+      A file that is damaged or is not really a PDF (for example a Word document renamed to .pdf) is refused with a message that names it. Try opening and re-saving it as PDF in the program that made it.
+
+      Very large files are limited by your device's memory, because all the files and the result are held in memory at once. If a merge fails, merge in two batches and then merge the two results.
 faq:
   - q: How do I merge PDF files without uploading them?
     a: Drop the PDFs into the tray, drag them into the order you want, and select Merge PDFs. The files are combined in your browser and the merged PDF downloads straight to your device.
   - q: Can I change the order of the files?
-    a: Yes. Drag the files in the tray, or focus a file, press Space, move it with the arrow keys and press Space again. The merged PDF follows that order.
+    a: Yes. Drag the files in the tray, or focus a file, press Space, move it with the arrow keys and press Space again. The merged PDF follows that order from top to bottom.
   - q: Will merging reduce the quality of my PDFs?
-    a: No. Pages are copied as they are, with their text, images and page size unchanged.
+    a: No. Pages are copied as they are, with their text, images and page size unchanged. Nothing is re-rendered or recompressed.
   - q: Can I merge password-protected PDFs?
-    a: Not directly. Unlock each file first with Unlock PDF (you need the password), then merge them.
+    a: Not directly. Unlock each file first with Unlock PDF, using the password you know, then merge the unlocked copies. You can add a password to the merged file afterwards with Protect PDF.
+  - q: Why is the merged PDF bigger than I expected?
+    a: Each file brings its own copy of the fonts and images it uses, and those are not shared between files after merging. Compress PDF can bring the size down, mostly by reducing images.
+  - q: Do bookmarks and form fields survive a merge?
+    a: No. Bookmarks are dropped and form fields may stop working. Fill and flatten forms before merging if the filled-in answers matter.
+  - q: Can I merge PDFs with different page sizes?
+    a: Yes. Each page keeps its own size and orientation. If the recipient needs uniform pages, run the merged file through Resize PDF to A4 or US Letter.
   - q: Is there a limit on how many PDFs I can merge?
-    a: There is no fixed limit. The practical limit is your device's memory; most phones and laptops handle dozens of ordinary documents.
-related: [split-pdf, compress-pdf, rotate-pdf, resize-pdf-to-a4, unlock-pdf]
+    a: There is no fixed limit, but you need at least two files. The practical limit is your device's memory; most phones and laptops handle dozens of ordinary documents.
+related: [split-pdf, compress-pdf, rotate-pdf, resize-pdf-to-a4, resize-pdf-to-letter, unlock-pdf, protect-pdf, jpg-to-pdf]
 aliases: [combine, join, append]
