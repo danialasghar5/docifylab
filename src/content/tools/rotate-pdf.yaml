@@ -9,10 +9,10 @@ status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
-  - Drop your PDF into the tray, or choose it from your device.
-  - Choose which way to turn the pages — right, left or upside down.
-  - Rotate every page, or enter just the pages to turn, such as 1, 4-6.
-  - Select Rotate PDF and download the saved file.
+  - Drop your PDF into the tray, or choose it from your device. The tool shows how many pages it has.
+  - Choose which way to turn the pages — right (90° clockwise), upside down (180°) or left (90° anticlockwise).
+  - Rotate every page, or choose "Only some pages" and enter the pages to turn, such as 1, 4-6.
+  - Select Rotate PDF and download the saved copy, named after the original with -rotated added.
 sections:
   - heading: What happens to your file
     body: |-
@@ -21,26 +21,59 @@ sections:
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
   - heading: How rotation works
     body: |-
-      A PDF page stores a rotation value that tells readers which way up to show it. This tool changes that value. Nothing on the page is redrawn, so text stays sharp and selectable and images keep their quality.
+      Every PDF page has a rotation setting, the /Rotate entry defined in the PDF standard (ISO 32000), that tells readers which way up to show it. It must be a multiple of 90 degrees. This tool changes that setting and saves the file with the open-source pdf-lib library. Nothing on the page is redrawn, so text stays sharp and selectable, images keep their quality, and links and comments turn with the page.
 
-      Rotation adds to whatever the page already has. A page that was already turned 90 degrees and is turned another 90 ends up at 180.
+      Rotation adds to whatever the page already has, including a rotation inherited from the document's page tree. A page that was already turned 90 degrees and is turned another 90 ends up at 180. Turning a page right and then left in two runs brings it back to where it started.
+
+      Because only the setting changes, the file size stays almost the same. The saved copy can come out a little smaller or larger than the original, because the whole file is written out again.
+  - heading: Which direction to choose
+    body: |-
+      Look at the page as it appears now. If the top of the text points left, turn it right (90° clockwise). If the top points right, turn it left (90° anticlockwise). If the page is upside down, choose 180°.
+
+      Scanners and phone scanning apps often get this wrong for a single landscape page, such as a wide table or a certificate, in an otherwise portrait document. In that case choose "Only some pages" and enter just that page. The direction applies to every page you list, so if some pages need turning left and others right, run the tool twice: once for each group.
+  - heading: Choosing pages
+    body: |-
+      Enter page numbers and ranges separated by commas, using the same rules as Split PDF. Page numbers count the pages in the file from 1, not the numbers printed on the pages.
+    formula:
+      - '3          →  page 3 only'
+      - '1, 4-6     →  pages 1, 4, 5 and 6'
+      - '10-        →  page 10 to the last page'
+      - '-2, last   →  the first two pages and the last page'
+    after: |-
+      Each page may be listed only once per run. If you list a page twice, or a page beyond the end of the file, the tool explains what to change, for example "Page 1 is listed more than once." or "Page 12 is out of range. This PDF has 10 pages." Pages you do not list are left exactly as they were.
+  - heading: Checking the result
+    body: |-
+      Before rotating, the tool checks your page list against the page count it read from the file, so a typo is caught before any work is done. The result names what changed, for example "Rotated 3 pages 90° clockwise" or "Rotated every page upside down", with the new file's size.
+
+      Open the downloaded copy and page through it before you send it on. Thumbnails in your reader's sidebar are the quickest way to spot a page still lying on its side. If one is wrong, load the rotated copy back into the tool and turn just that page; you do not need to start again from the original.
+  - heading: What stays the same
+    body: |-
+      Unlike merging or splitting, rotating keeps the document as one piece: bookmarks, links, form fields and document details such as the title stay in place. Only the rotation of the pages you chose changes.
+
+      A digital signature on the original will no longer verify on the rotated copy, because the file has changed. Rotate before signing, not after.
   - heading: Limits
     body: |-
-      Pages can only be turned in steps of 90 degrees. Straightening a slightly crooked scan needs a different tool.
+      Pages can only be turned in steps of 90 degrees. Straightening a slightly crooked scan (deskewing) needs a different tool, as does flipping a page into a mirror image.
 
-      Password-protected PDFs need to be unlocked with their password first.
+      Rotation changes how the page is shown, not the page's measured width and height. A portal that checks page orientation by reading the page box rather than the displayed view may still see the old orientation. If a portal insists on portrait A4 or US Letter pages, Resize PDF to A4 or US Letter puts every page on the paper size it expects.
+
+      Password-protected PDFs need to be unlocked with their password first. That includes files that open normally but block printing or editing, because those restrictions are stored as encryption. Unlock PDF removes them.
 faq:
   - q: How do I rotate only one page in a PDF?
     a: Choose "Only some pages", enter that page number, and pick a direction. Only the pages you list change.
+  - q: How do I rotate a PDF and save it permanently?
+    a: Rotate the pages here and download the copy. The new rotation is saved in the file, so it opens the right way up in every reader and on every device.
   - q: Will rotating a PDF reduce its quality?
     a: No. The tool changes the page's rotation setting and does not redraw anything, so text and images stay exactly as they were.
   - q: Why does my PDF open sideways again in another app?
-    a: Most readers respect the saved rotation. A few apps rotate the view on their own without saving it. Rotating here and downloading the file saves the change in the PDF itself.
+    a: Some readers rotate the view without saving it, so the change is lost when the file is closed. Rotating here and downloading the file saves the change in the PDF itself.
+  - q: Can I rotate some pages left and others right?
+    a: Yes, in two runs. Turn the first group, download the result, then load that copy and turn the second group the other way.
   - q: Can I rotate a scanned PDF?
     a: Yes. Scanned pages are images inside the PDF, and they turn the same way as any other page.
   - q: Is my file uploaded when I rotate it?
     a: No. The rotation runs in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Can I rotate pages by 45 degrees?
-    a: No. The PDF format only supports page rotation in steps of 90 degrees.
-related: [merge-pdf, split-pdf, compress-pdf]
+    a: No. The PDF format only supports page rotation in steps of 90 degrees, so a slightly crooked scan needs a deskewing tool instead.
+related: [merge-pdf, split-pdf, compress-pdf, resize-pdf-to-a4, resize-pdf-to-letter, unlock-pdf]
 aliases: [turn, flip, sideways, landscape, upside down, orientation]

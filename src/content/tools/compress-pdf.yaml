@@ -9,10 +9,10 @@ status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
-  - Drop your PDF into the tray, or choose it from your device.
-  - Pick a compression level, or choose the size you need, such as 1 MB, 2 MB or 0.5 MB.
+  - Drop one or more PDFs into the tray, or choose them from your device.
+  - Pick a compression level, or choose the size you need, such as under 1 MB, under 2 MB or another size.
   - Select Compress PDF and wait while the tool tries settings and measures the result.
-  - Compare the new size with the original, then download the file.
+  - Compare the new size with the original, then download the file and look over a page or two.
 sections:
   - heading: What happens to your file
     body: |-
@@ -21,30 +21,83 @@ sections:
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
   - heading: How the size comes down
     body: |-
-      First, a lossless pass rewrites the file's structure: it packs objects together, recompresses data streams and drops parts nothing refers to. Nothing you can see changes.
+      First, a lossless pass rewrites the file's structure with the open-source qpdf library. It packs small objects into compressed object streams, compresses data streams that were stored uncompressed, recompresses every Flate (zip-style) stream at the highest compression level (9), drops page resources nothing uses, and leaves out objects nothing refers to. Nothing you can see changes. The rewritten copy is used only if it is smaller.
 
-      Next, photos and scans inside the PDF are resized to a sensible resolution and saved again as JPEG. Text, fonts and drawings are left alone, so text stays sharp and selectable.
+      Next, photos and scans inside the PDF are resized to a set resolution and saved again as JPEG. Text, fonts and line drawings are left alone, so text stays sharp and selectable. A re-encoded image is kept only if it comes out at least 5% smaller than the image it replaces, and the finished file is never larger than the one you started with: if nothing helps, you get an unchanged copy and the tool tells you so.
+  - heading: Which images are changed
+    body: |-
+      The image pass works on colour and greyscale photos stored as JPEG, and on 8-bit colour or greyscale images stored with Flate compression, which is how most screenshots and exported charts are kept. Re-encoded images are saved as colour JPEGs.
 
-      When you enter a target size, the tool tries settings, from gentlest to strongest, and keeps the gentlest one that fits. It tells you the size it reached and whether it met your target.
+      It leaves alone images under 4 KB, transparency masks, black-and-white (1-bit) images, CMYK images, images with a limited colour palette, and images already stored as JPEG 2000, CCITT fax or JBIG2. Many office scanners save black-and-white pages as CCITT or JBIG2, which are already very compact, so those scans shrink little here.
+
+      Resolution is judged against the page. The tool works out the lowest resolution an image could be shown at, assuming it is stretched to fill the whole page, and scales it down only if that figure is above the level's limit. A small logo or a photo that covers a quarter of the page therefore keeps more pixels than the limit suggests, never fewer. An image used on several pages is judged against the largest of them.
+  - heading: The three levels
+    body: |-
+      Recommended resizes images to 150 DPI and saves them at JPEG quality 75 out of 100. This suits documents that will be read on screen or printed on an office printer.
+
+      Strong resizes images to 96 DPI at JPEG quality 50. Photos lose visible detail and small print inside scanned images can blur, so use it when the size limit matters more than the look.
+
+      Lossless runs only the first pass. Nothing you can see changes, but files made mostly of scans or photos usually shrink by only a few percent.
+
+      Here is what that means for one A4 page scanned in colour at 300 DPI, an image of 2,480 × 3,508 pixels:
+    formula:
+      - 'Lowest display resolution on A4  =  300 DPI'
+      - 'Recommended (150 DPI):  2,480 × 3,508  →  1,240 × 1,754 pixels, quality 75'
+      - 'Strong (96 DPI):        2,480 × 3,508  →    794 × 1,123 pixels, quality 50'
+    after: |-
+      Halving the resolution leaves a quarter of the pixels, before JPEG compression saves more. A 12-megapixel phone photo (4,000 × 3,000) placed to fill a US Letter page has a lowest display resolution of about 364 DPI, so Recommended resizes it to 1,650 × 1,238 pixels.
+  - heading: How a target size is reached
+    body: |-
+      When you choose a target, the Recommended or Strong choice is set aside and the tool searches for the gentlest settings that fit. With Lossless selected, a target runs only the lossless pass and reports whether that was enough. A target counts in decimal megabytes: under 1 MB means at most 1,000,000 bytes, which also meets a limit counted as 1,048,576 bytes. The smallest target you can enter is 0.02 MB (20 KB).
+
+      If the file already fits, it is returned unchanged. Otherwise the lossless pass runs first, and if that is enough the tool stops there. If not, it searches image settings on a scale from gentlest to strongest. Along that scale JPEG quality falls in a straight line from 85 to 35 and the resolution limit falls in equal ratios from 200 to 72 DPI:
+    formula:
+      - 'quality  =  0.85 − 0.50 × s'
+      - 'DPI      =  200 × (72 / 200)^s'
+      - 's = 0      →  quality 85, 200 DPI   (gentlest)'
+      - 's = 0.5    →  quality 60, 120 DPI'
+      - 's = 1      →  quality 35, 72 DPI    (strongest)'
+    after: |-
+      The tool tries the strongest setting first. If even that misses the target, searching is pointless and it moves on. Then it tries the gentlest; if that fits, it is used. Otherwise it runs a binary search: six times, it tries the point halfway between the gentlest setting known to fit and the strongest known to miss, and narrows the gap to whichever half holds the boundary. It keeps the gentlest setting that fitted. That is at most eight image attempts after the lossless pass.
+
+      For example, suppose a file meets the target at any strength from 0.6 upwards. The tool tries s = 1 (fits), s = 0 (too big), then 0.5 (too big), 0.75 (fits), 0.625 (fits), 0.5625 (too big), 0.59375 (too big) and 0.609375 (fits). It keeps the last one: quality 55 at 107 DPI. The A4 scan above would then be stored at 885 × 1,251 pixels.
+
+      The search assumes that stronger settings make smaller files, which is nearly always true but not guaranteed, so the result is the gentlest setting found rather than a proven optimum. When no setting meets the target, the tool says so and offers the smallest file it made, which you can still download.
+  - heading: Turning pages into images
+    body: |-
+      For scans, you can tick "Turn pages into images". Each page is rendered as a single JPEG and a new PDF is built from those pictures. Text, links, bookmarks and form fields do not survive: the result looks like the page but nothing in it can be selected, searched or clicked, and a screen reader cannot read it.
+
+      Without a target, pages are rendered at the level's resolution and quality (150 DPI at quality 75 for Recommended, 96 DPI at quality 50 for Strong), and the result is kept only if it is smaller than the original. With a target, rendering is used only as a last resort, when no image setting reaches the target. It then runs the same search from quality 85 at 150 DPI down to quality 35 at 50 DPI. The option is ignored with Lossless.
+  - heading: Reading the result
+    body: |-
+      The table shows each file's size before and after and the percentage saved. Sizes are shown in binary units (1 KB = 1,024 bytes), so a file just under a 1 MB target can appear as about 977 KB. You can add several PDFs at once; each is compressed separately, and Download all saves them as one ZIP.
+
+      Before you upload, open the compressed file and check a page with small print, a signature and any photo that matters. A portal's reviewer sees what you see.
   - heading: Limits
     body: |-
-      How much a PDF shrinks depends on what is inside it. Files made mostly of images and scans usually shrink a lot. Files that are mostly text are often already small and may only shrink by a few percent.
+      How much a PDF shrinks depends on what is inside it. Files made mostly of images and scans usually shrink a lot. Files that are mostly text are often already small and may only shrink by a few percent, because fonts and text are not resampled. Fonts embedded in full rather than as a subset are not trimmed.
 
       Some targets cannot be reached without making pages hard to read. If that happens the tool says so and offers the smallest file it made. For scanned documents you can allow it to turn every page into an image; this can reach smaller sizes, but the text is no longer selectable.
+
+      Password-protected PDFs, including files that open normally but block printing or copying, need to go through Unlock PDF first. A digital signature on the original will not verify on the compressed copy, because the file has changed.
 faq:
   - q: How do I compress a PDF to under 1 MB?
-    a: Enter 1 MB as the target size. The tool tries different image settings and keeps the gentlest one that brings the file under 1 MB, then shows you the final size before you download.
+    a: Choose "Under 1 MB" as the target size. The tool tries different image settings and keeps the gentlest one that brings the file to 1,000,000 bytes or less, then shows you the final size before you download.
   - q: Does compressing a PDF reduce quality?
     a: The first pass is lossless. If more is needed, images are resized and re-saved as JPEG, which lowers their detail. Text and line drawings are not affected.
+  - q: What is the difference between Recommended and Strong?
+    a: Recommended resizes images to 150 DPI at JPEG quality 75; Strong goes to 96 DPI at quality 50. Strong makes smaller files, but photos and scanned small print lose more detail.
   - q: Why did my PDF barely get smaller?
-    a: It is probably mostly text, which PDFs already store efficiently. Large savings come from reducing images, so a text-only file has little to remove.
+    a: It is probably mostly text, or its images are black-and-white scans already stored in a compact format. Large savings come from reducing colour and greyscale images, so a text-only file has little to remove.
   - q: Will the text still be searchable after compression?
-    a: Yes, in the normal modes. Only the optional "rasterise every page" mode for scans turns pages into images, and it is labelled clearly before you use it.
+    a: Yes, in the normal modes. Only the optional "Turn pages into images" mode for scans turns pages into pictures, and it is labelled clearly before you use it.
   - q: Is it safe to compress a confidential PDF here?
     a: The file never leaves your device. Compression runs in your browser in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Can I compress a password-protected PDF?
     a: Remove the password first with Unlock PDF, using the password you already know. Compress the unlocked copy, then add a password again with Protect PDF if you need one.
-related: [merge-pdf, split-pdf, pdf-inspector, pdf-to-jpg]
+  - q: Why does the result say 977 KB when I asked for under 1 MB?
+    a: The target counts 1 MB as 1,000,000 bytes, and the result table shows sizes in binary units where 1 KB is 1,024 bytes. 1,000,000 bytes is about 977 KB in those units, so the file meets the limit either way.
+related: [merge-pdf, split-pdf, pdf-to-jpg, resize-pdf-to-a4, unlock-pdf, pdf-inspector]
 variants:
   label: Common size limits
   otherLabel: Other size targets

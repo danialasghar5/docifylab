@@ -11,36 +11,74 @@ accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
   - Enter the password people will need to open the file, and enter it again to confirm.
-  - Optionally, restrict printing, copying or editing and set a separate owner password.
-  - Select Protect PDF and download the encrypted file. Keep the password somewhere safe.
+  - Optionally, clear Allow printing, Allow copying text or Allow editing, and set a separate owner password.
+  - Select Protect PDF and download the encrypted copy, named after the original with -protected added. Keep the password somewhere safe.
 sections:
   - heading: What happens to your file
     body: |-
       The file is encrypted by code running in this browser tab, using the open-source qpdf library. Your PDF and your password are not uploaded to DocifyLab or anyone else.
 
-      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document and password stay on your device.
-  - heading: Open password and permissions
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document and password stay on your device. The password is passed to the encryption step only; it is not shown in the result or written to any log.
+  - heading: The encryption used
     body: |-
-      The open password (sometimes called the user password) is needed to view the file. The PDF is encrypted with AES-256, the strongest method the PDF format offers.
+      The file is encrypted with 256-bit AES using the PDF standard security handler at revision 6, the method defined in PDF 2.0 (ISO 32000-2). It is the strongest of the password methods the PDF format defines. qpdf encrypts every page's content, the images and fonts, and the text strings in the file, so without the password a reader sees nothing but scrambled data.
 
-      Permissions, such as "no printing" or "no copying", are protected by a separate owner password. Well-behaved PDF readers honour them, but some software ignores them, so treat permissions as a request rather than a lock. The open password is the part that actually keeps people out.
+      What stays visible is the file itself: its name, its size and the fact that it is an encrypted PDF.
+
+      AES-256 is not the weak point; the password is. Anyone who has a copy of the file can try passwords on their own computer, as fast as their hardware allows, with no lockout. A short word or a name can be guessed. A long passphrase of four or more unrelated words, or a random password from a password manager, is far harder to guess.
+  - heading: Open password and owner password
+    body: |-
+      The open password (the PDF standard calls it the user password) is needed to view the file. This tool always sets one.
+
+      The owner password controls the permissions. Someone who opens the file with the owner password can change or remove the restrictions. If you leave every permission allowed, you can leave the owner password empty; the tool then uses the open password for both. If you clear any permission, an owner password is required and it must differ from the open password, otherwise anyone who can open the file could lift the restrictions.
+
+      Passwords are case-sensitive, and spaces count, including at the start and end.
+  - heading: What each permission does
+    body: |-
+      The three tick boxes map onto the permission flags the PDF standard defines. Clearing a box sets these flags:
+    formula:
+      - 'Allow printing      off  →  printing not allowed, at low or high resolution'
+      - 'Allow copying text  off  →  copying text and images not allowed'
+      - 'Allow editing       off  →  changing content, adding or changing comments,'
+      - '                           and inserting, deleting or rotating pages not allowed'
+      - 'Always allowed           →  filling in existing form fields,'
+      - '                           text extraction for accessibility (screen readers)'
+    after: |-
+      Filling in existing form fields stays allowed even when editing is off, so a protected application form can still be completed. Extraction for accessibility is always allowed by this encryption method, so screen-reader users can still read the document.
+
+      Permissions are instructions to the reading software, not a lock. Most mainstream readers honour them, but some programs ignore them, and anyone who can see a page can photograph or screenshot it. Treat restrictions as a clear request; the open password is the part that actually keeps people out.
+  - heading: Before you send a protected file
+    body: |-
+      Send the password by a different route from the file, for example the file by email and the password by text message or phone. A password in the same email as the attachment protects very little.
+
+      Some upload portals and email filters cannot scan or preview encrypted PDFs and may reject them. If a portal asks for a PDF without a password, send it unprotected through that channel instead.
+
+      Keep an unprotected original in a safe place, or store the password in a password manager.
+
+      The tool protects one file at a time. To send several documents under one password, combine them first with Merge PDF and protect the merged file, so the recipient enters the password once.
   - heading: Limits
     body: |-
-      If you forget the password, there is no way to recover the file. DocifyLab never sees your password, so we cannot reset it.
+      If you forget the password, there is no way to recover the file. DocifyLab never sees your password, so we cannot reset it, and this tool does not guess or recover passwords.
 
-      Very old PDF readers (from before about 2008) cannot open AES-256 files. A file that already has a password needs to be unlocked first.
+      Very old PDF readers that predate AES-256 encryption cannot open these files; current readers on Windows, macOS, iOS and Android can. A file that already has a password, or one that carries restrictions without a password, needs to be unlocked first; the tool refuses it rather than encrypting it twice.
+
+      Encrypting rewrites the file, so a digital signature on the original will no longer verify on the protected copy.
 faq:
   - q: How do I password-protect a PDF for free?
     a: Drop the PDF in, enter a password twice and select Protect PDF. The downloaded copy asks for that password whenever it is opened.
   - q: How strong is the encryption?
-    a: The file is encrypted with AES-256, the strongest encryption in the PDF standard. Its real strength depends on your password, so use a long one that is not used elsewhere.
+    a: The file is encrypted with AES-256 using the PDF 2.0 method, the strongest in the PDF standard. Its real strength depends on your password, so use a long one that is not used elsewhere.
+  - q: What is the difference between the open password and the owner password?
+    a: The open password is needed to view the file. The owner password is needed to change the permissions, such as no printing. If you restrict anything, the two must be different.
   - q: Can I stop people printing or copying my PDF?
     a: You can set those restrictions with an owner password. Most readers honour them, but some tools ignore them. If the content must stay private, rely on the open password instead.
   - q: What if I forget the password?
     a: The file cannot be opened without it, and DocifyLab cannot recover it because the password never leaves your device. Keep a copy of the original or store the password in a password manager.
   - q: Is my password sent anywhere?
     a: No. Encryption happens in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
-  - q: Will the protected PDF open on phones?
-    a: Yes. Current PDF readers on Android, iOS, Windows and macOS all open AES-256 encrypted PDFs.
-related: [unlock-pdf, compress-pdf, merge-pdf]
+  - q: How do I remove the password later?
+    a: Use Unlock PDF with the open password. It saves a copy without encryption and without any of the restrictions you set here.
+  - q: Can people still fill in a form in a protected PDF?
+    a: Yes. Filling in existing form fields stays allowed even when you turn editing off, as long as they have the open password.
+related: [unlock-pdf, compress-pdf, merge-pdf, split-pdf, check-pdf-redaction]
 aliases: [encrypt, lock, password, secure, aes, restrict printing]
