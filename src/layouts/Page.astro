@@ -1,0 +1,45 @@
+---
+/** Long-form site page (about, privacy, terms, contact): breadcrumb, one H1, lede and prose body. */
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  lede: string;
+  /** Shown under the lede as "Last updated". */
+  updated?: { iso: string; label: string };
+  jsonLd?: object[];
+}
+const { title, description, heading, lede, updated, jsonLd = [] } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: heading, item: `${site}${path}` },
+  ],
+};
+---
+<Base title={title} description={description} jsonLd={[breadcrumb, ...jsonLd]}>
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8">
+    <nav aria-label="Breadcrumb" class="pt-8 text-sm text-ink-2">
+      <ol class="flex flex-wrap gap-2">
+        <li><a href="/" class="text-ink-2 hover:text-ink">Home</a> <span aria-hidden="true">/</span></li>
+        <li aria-current="page" class="text-ink">{heading}</li>
+      </ol>
+    </nav>
+
+    <header class="mt-6 max-w-[60ch]">
+      <h1 class="display text-[clamp(2.2rem,5vw,var(--text-4xl))]">{heading}</h1>
+      <p class="mt-3 text-lg text-ink-2">{lede}</p>
+      {updated && <p class="mt-4 text-sm text-ink-2">Last updated <time datetime={updated.iso}>{updated.label}</time></p>}
+    </header>
+
+    <article class="prose-lab mt-10 text-ink">
+      <slot />
+    </article>
+  </div>
+</Base>

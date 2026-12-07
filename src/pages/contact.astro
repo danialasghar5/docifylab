@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+import { contactEmail } from '../lib/site';
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Contact DocifyLab',
+    url: `${site}/contact`,
+  },
+];
+---
+<Page
+  title="Contact DocifyLab"
+  description="Report a problem with a DocifyLab tool, ask a privacy question or suggest a new tool. Contact DocifyLab by email."
+  heading="Contact"
+  lede="Found a bug, a wrong result or a tool you wish existed? Get in touch by email."
+  jsonLd={jsonLd}
+>
+  <h2>Email</h2>
+  <p>Write to <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. There is no contact form, so nothing you send goes anywhere but that inbox.</p>
+
+  <h2>Reporting a problem</h2>
+  <p>Tell us which tool you used, what you expected and what happened instead. Your browser and device help too. Please don't attach the document itself unless you are happy to share it: a description, or a version with private details removed, is usually enough.</p>
+
+  <h2>Privacy and data requests</h2>
+  <p>For questions about how DocifyLab handles data, or to exercise your privacy rights, use the same address. The <a href="/privacy">privacy policy</a> explains what we do and don't collect.</p>
+
+  <h2>About DocifyLab</h2>
+  <p>Read <a href="/about">who builds DocifyLab and why</a>, or the <a href="/terms">terms of use</a>.</p>
+</Page>
