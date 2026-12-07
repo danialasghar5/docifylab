@@ -1,0 +1,65 @@
+name: Check PDF redaction
+title: Check a redacted PDF for text under black boxes | DocifyLab
+description: Find text that is still in a redacted PDF under black boxes, highlights or unapplied redaction marks, with a downloadable report. Nothing is uploaded.
+lede: Find out whether text is still in a redacted PDF under its black boxes, before you file, disclose or publish it. Nothing is uploaded.
+summary: Find text still hidden under black boxes and redaction marks
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop the redacted PDF into the tray, or choose it from your device. If it asks for a password to open, enter it.
+  - Select Check redaction. Every page is read in your browser.
+  - Read the result. It says how many boxes were found and under how many of them text is still in the file.
+  - Look at each finding. It gives the page, where the box is, the text that can still be recovered and why.
+  - Download the report to keep a record of the check, then fix the document and check it again.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. The document and anything in it are not uploaded to DocifyLab or anyone else.
+
+      The check runs inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+  - heading: Who it is for
+    body: |-
+      Lawyers, paralegals and litigation support staff checking a filing or a disclosure bundle. Records and FOIA officers releasing documents. HR teams and data protection officers answering UK subject access requests. Journalists checking a document before publishing it, or one that was released to them.
+
+      In each case the question is the same: does the text behind the boxes still exist in the file? This tool answers that for the PDF's text layer, page by page, and shows you the text it finds.
+  - heading: How the check works
+    body: |-
+      A PDF page is a list of drawing instructions: draw this text here, fill this rectangle there. The tool reads those instructions in order and works out where every character and every filled box lands on the page, following each page's rotation and any scaling or moved content.
+
+      A character counts as recoverable when an opaque box, image or drawn mark painted after it covers at least half of it. Order matters: a shaded table heading is drawn before its text, so it is not flagged; a redaction box drawn over text is. Text painted the same colour as the box behind it, which is what a black highlight does, is flagged too.
+
+      Redaction annotations that were marked but never applied are listed, with any text under them, as are square, ink and similar annotations sitting over text. Invisible text, such as an OCR layer, and text placed outside the visible page are noted separately.
+
+      The result states what was found, for example "Recoverable text found under 3 of 14 boxes on 2 pages". Each finding shows the page, where the box is, its colour, the recovered text with a Copy button and the reason. The downloadable report repeats all of it with the file name and the time of the check.
+  - heading: Why black boxes fail
+    body: |-
+      Drawing a black rectangle over text, or highlighting it in black, changes what the page looks like, not what the file contains. The words are still there, and anyone can select, copy or search them, or remove the box in a PDF editor. Marking text for redaction without applying the redaction leaves it in the file in the same way.
+
+      This keeps happening in public. A US federal court filing in 2019 had black boxes whose text could be copied out. US Department of Justice releases of case files in December 2025 had redactions that copy and paste undid. A 2023 study of redaction in US court records presented at the Privacy Enhancing Technologies Symposium found thousands of failed redactions, and two of the eleven redaction tools it tested left text recoverable.
+
+      The fix is to remove the text itself, with a redaction tool that deletes the underlying content, and then to check the result. In the UK, the ICO expects organisations to keep a record of what they redacted in a subject access request and why; the report from this tool can sit alongside that record.
+  - heading: Limits
+    body: |-
+      This checks the PDF's text layer only. Text that was already flattened into an image, as in a scan or a page saved as a picture, can't be assessed: there is no text to find, and the tool says so. A box that is part of an image, rather than a shape drawn on the page, can't be assessed either.
+
+      Shapes with partial transparency or a blend mode (such as a highlighter) are treated as not hiding the text, because the text shows through them. Hidden layers, form field values and comments are listed under other places information can remain, but the text in them is not checked against boxes.
+
+      A finding is a strong sign, not a ruling: open the page and look. And when the check finds nothing, that describes the text layer and the boxes it detected, not everything in the file.
+faq:
+  - q: How do I check if a PDF redaction worked?
+    a: Drop the redacted PDF in and select Check redaction. The tool reports how many boxes it found and under how many of them text is still in the file, with the text itself, so you can see exactly what a reader could copy out.
+  - q: Is my document uploaded anywhere?
+    a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: The result says no recoverable text was found. What does that cover?
+    a: It means that, in the PDF's text layer, no text sits under the boxes and marks the tool detected. It does not cover text inside images, such as a scanned page, or boxes that are part of an image. Look over the document as well before you release it.
+  - q: Why does it say the pages are images?
+    a: The PDF has no text layer, usually because it was scanned or every page was flattened to a picture. There is no text for the check to find under the boxes, so it can't tell you anything about them.
+  - q: Why is text under a white box flagged?
+    a: Covering text with a white box hides it the same way a black box does, and leaves it in the file the same way. The tool reports every opaque box over text and gives its colour, so you can tell a deliberate cover-up from a layout quirk.
+  - q: What should I do if text is found?
+    a: Go back to the original, remove the text with a redaction tool that deletes the content rather than covering it, save a new copy and check that copy again. Don't send the file with findings in it.
+related: [redact-pdf, pdf-to-text, pdf-inspector, protect-pdf]
+aliases: [check redaction, verify redaction pdf, redaction checker, find hidden text under black boxes, unredact test, redaction check, failed redaction, black box text, subject access request, foia, disclosure]

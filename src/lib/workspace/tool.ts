@@ -22,6 +22,8 @@ export interface ToolResult {
   zipName?: string;
   /** Extra content (text preview, notes) shown above the downloads. */
   extra?: Node;
+  /** Focused once the result shows (give it tabindex="-1"). Default: the primary download. */
+  focus?: HTMLElement;
 }
 
 export interface RunContext {
@@ -123,7 +125,7 @@ export function setupTool(setup: ToolSetup) {
       const out = await setup.run([...tray.files], { progress: setProgress, options: new FormData(form) });
       renderResult(result, out);
       result.hidden = false;
-      result.querySelector<HTMLElement>('[data-download-primary]')?.focus();
+      (out.focus ?? result.querySelector<HTMLElement>('[data-download-primary]'))?.focus();
     } catch (err) {
       tray.fail(describeError(err), err);
     } finally {

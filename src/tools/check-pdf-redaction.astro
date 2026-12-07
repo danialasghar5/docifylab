@@ -1,0 +1,202 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Check redaction" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the redacted PDF you want to check.">
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .rc-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--rc-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .rc-verdict[data-tone='found'] { --rc-tone: var(--danger); }
+  .rc-verdict[data-tone='none'] { --rc-tone: var(--warning); }
+  .rc-verdict[data-tone='clear'] { --rc-tone: var(--ink-2); }
+  .rc-headline { font-weight: 650; }
+  .rc-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .rc-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .rc-limit { color: var(--ink-2); }
+  .rc-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .rc-page-h { margin-top: 0.9rem; font-size: var(--text-sm); font-weight: 650; }
+  .rc-list { margin-top: 0.4rem; display: grid; gap: 0.6rem; }
+  .rc-item { padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
+  .rc-item[data-recoverable] { box-shadow: inset 4px 0 0 var(--danger), inset 0 0 0 1px var(--line); }
+  .rc-label { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-sm); font-weight: 600; }
+  .rc-swatch { flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px; box-shadow: 0 0 0 1px var(--ink-2); }
+  .rc-pos { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
+  .rc-reason { margin-top: 0.35rem; font-size: var(--text-sm); }
+  .rc-text-label { margin-top: 0.5rem; font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
+  .rc-text { margin-top: 0.2rem; max-height: 12rem; overflow: auto; padding: 0.5rem 0.7rem; border-radius: var(--radius-button); background: var(--surface); font: 0.8rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rc-text:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .rc-copy { margin-top: 0.5rem; }
+  .rc-other { margin-top: 0.4rem; display: grid; gap: 0.4rem; font-size: var(--text-sm); }
+  .rc-other dt { font-weight: 600; }
+  .rc-other dd { color: var(--ink-2); overflow-wrap: anywhere; }
+</style>
+
+<script>
+  import type { PageRedaction, RedactionFinding, RedactionReport } from '../lib/pdf';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { findingLabel, findingReason, LIMIT_NOTE, position, reportText, verdict } from '../lib/workspace/redaction-report';
+  import { rename, setupTool } from '../lib/workspace/tool';
+  import { note } from '../lib/workspace/ui';
+
+  let uid = 0;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function copyButton(text: string, label: string, pre: HTMLElement): HTMLElement {
+    const wrap = el('div', 'rc-copy');
+    const btn = el('button', 'btn-quiet', 'Copy');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', label);
+    const status = el('span', 'ml-3 text-xs text-ink-2');
+    status.setAttribute('role', 'status');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied.';
+      } catch {
+        // Clipboard blocked: select the text so Ctrl+C / Cmd+C works.
+        getSelection()?.selectAllChildren(pre);
+        pre.focus();
+        status.textContent = 'Text selected. Press Ctrl+C or Cmd+C to copy.';
+      }
+    });
+    wrap.append(btn, status);
+    return wrap;
+  }
+
+  function item(f: RedactionFinding, page: PageRedaction, n: number): HTMLLIElement {
+    const li = el('li', 'rc-item');
+    if (f.text !== '') li.dataset.recoverable = '';
+    const label = el('p', 'rc-label');
+    if (f.colour) {
+      const sw = el('span', 'rc-swatch');
+      sw.setAttribute('aria-hidden', 'true');
+      sw.style.backgroundColor = f.colour;
+      label.append(sw);
+    }
+    label.append(findingLabel(f));
+    li.append(label, el('p', 'rc-pos', position(f, page)), el('p', 'rc-reason', findingReason(f)));
+    if (f.text !== '') {
+      const id = `rc-text-${++uid}`;
+      const cap = el('p', 'rc-text-label', 'Recovered text');
+      cap.id = id;
+      const pre = el('pre', 'rc-text', f.text);
+      pre.tabIndex = 0;
+      pre.setAttribute('aria-labelledby', id);
+      li.append(cap, pre, copyButton(f.text, `Copy recovered text ${n} on page ${f.page}`, pre));
+    }
+    return li;
+  }
+
+  function verdictBox(r: RedactionReport): { box: HTMLElement; headline: HTMLElement } {
+    const v = verdict(r);
+    const box = el('section', 'rc-verdict');
+    box.dataset.tone = v.tone;
+    box.setAttribute('aria-label', 'Result of the redaction check');
+    const headline = el('p', 'rc-headline', v.headline);
+    headline.tabIndex = -1;
+    box.append(headline);
+    for (const d of v.details) box.append(el('p', '', d));
+    box.append(el('p', 'rc-limit', LIMIT_NOTE));
+    return { box, headline };
+  }
+
+  function findingsList(r: RedactionReport): HTMLElement | null {
+    const pages = r.pages.filter((p) => p.findings.length > 0);
+    if (pages.length === 0) return null;
+    const section = el('section');
+    const h = el('h3', 'rc-h', 'What the check found');
+    h.id = `rc-h-${++uid}`;
+    section.setAttribute('aria-labelledby', h.id);
+    section.append(h);
+    let n = 0;
+    for (const p of pages) {
+      const ph = el('h4', 'rc-page-h', `Page ${p.page}: ${p.findings.length === 1 ? '1 finding' : `${p.findings.length} findings`}`);
+      ph.id = `rc-page-${++uid}`;
+      const ol = el('ol', 'rc-list');
+      ol.setAttribute('aria-labelledby', ph.id);
+      for (const f of p.findings) ol.append(item(f, p, ++n));
+      section.append(ph, ol);
+    }
+    return section;
+  }
+
+  function hiddenNotes(r: RedactionReport): HTMLElement | null {
+    const pages = r.pages.filter((p) => p.invisibleChars > 0 || p.offPageChars > 0);
+    if (pages.length === 0) return null;
+    const section = el('section');
+    const h = el('h3', 'rc-h', 'Other hidden text on the pages');
+    h.id = `rc-h-${++uid}`;
+    section.setAttribute('aria-labelledby', h.id);
+    section.append(h);
+    const ul = el('ul', 'rc-other');
+    for (const p of pages) {
+      if (p.invisibleChars > 0)
+        ul.append(el('li', '', `Page ${p.page}: ${p.invisibleChars.toLocaleString('en')} characters of invisible text, starting “${p.invisibleSample}”. On a scan this is usually the OCR layer.`));
+      if (p.offPageChars > 0)
+        ul.append(el('li', '', `Page ${p.page}: ${p.offPageChars.toLocaleString('en')} characters outside the visible page, starting “${p.offPageSample}”.`));
+    }
+    section.append(ul);
+    return section;
+  }
+
+  function otherPlaces(r: RedactionReport): HTMLElement {
+    const section = el('section');
+    const h = el('h3', 'rc-h', 'Other places information can remain');
+    h.id = `rc-h-${++uid}`;
+    section.setAttribute('aria-labelledby', h.id);
+    section.append(h);
+    if (r.other.length === 0) {
+      section.append(note('None found: no document properties, XMP metadata, attachments, bookmarks, comments, filled form fields or hidden layers.'));
+      return section;
+    }
+    const dl = el('dl', 'rc-other');
+    for (const o of r.other) {
+      const div = el('div');
+      div.append(el('dt', '', o.label), el('dd', '', o.detail));
+      dl.append(div);
+    }
+    section.append(dl);
+    return section;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const r = await callEngine('checkRedaction', [await fileBytes(file!), password ? { password } : {}], progress);
+
+      const extra = el('div');
+      const { box, headline } = verdictBox(r);
+      extra.append(box);
+      for (const part of [findingsList(r), hiddenNotes(r), otherPlaces(r)]) if (part) extra.append(part);
+
+      const findings = r.pages.reduce((k, p) => k + p.findings.length, 0);
+      return {
+        title: 'Redaction check',
+        detail: `${pagesWord(r.pageCount)} checked · ${r.boxes.toLocaleString('en')} ${r.boxes === 1 ? 'box' : 'boxes'} and marks · ${findings.toLocaleString('en')} ${findings === 1 ? 'finding' : 'findings'}`,
+        files: [
+          {
+            name: rename(file!.name, '-redaction-check.txt'),
+            bytes: new TextEncoder().encode(reportText(r, file!.name, new Date())),
+            type: 'text/plain;charset=utf-8',
+          },
+        ],
+        extra,
+        focus: headline,
+      };
+    },
+  });
+</script>
