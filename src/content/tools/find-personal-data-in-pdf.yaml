@@ -1,0 +1,133 @@
+name: Find personal data in PDF
+title: Find personal data in a PDF before you share it | DocifyLab
+description: List emails, phone numbers, SSNs, NI and NHS numbers, card numbers, IBANs and more in a PDF, page by page, with checksums. Nothing is uploaded.
+lede: List the emails, phone numbers, ID numbers, card and bank details in a PDF, page by page, before you share or redact it. Nothing is uploaded.
+summary: List likely personal data in a PDF, page by page, with checksums
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop the PDF into the tray, or choose it from your device. If it asks for a password to open, enter it.
+  - Choose what to look for. All checks runs every detector; HIPAA Safe Harbor and UK GDPR subject access request run the detectors that matter for that job.
+  - Select Find personal data. Every page's text is read in your browser.
+  - Read the box listing what this check does not find, then the counts by type and the items page by page. Values are masked to their last four characters until you turn masking off.
+  - Download the CSV report or copy the list, redact the document, and check the redacted copy with Check PDF redaction.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. The document, and every number found in it, stays on your device: nothing is uploaded to DocifyLab or to anyone else.
+
+      The search runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files. It cannot contact any other site, so the text it reads has nowhere to go. That matters more here than for most tools, because the whole point of the file is that it contains information about people.
+  - heading: Who it is for
+    body: |-
+      Anyone about to release a document that may contain information about people, and who wants a list of the obvious identifiers before they start redacting.
+
+      Healthcare and research teams preparing records under the HIPAA Safe Harbor de-identification method, which lists 18 kinds of identifier that must be removed. Data protection officers and HR teams in the UK and EU answering a subject access request (SAR or DSAR), where third parties' details often need to come out before the response goes back. Records and FOIA officers releasing documents to the public. Lawyers and litigation support staff reviewing a production set in discovery or disclosure, where a stray card number or Social Security number in an exhibit is a familiar mistake.
+
+      In each case the tool is a first pass, not the review itself: it finds numbers and addresses that follow a known format, tells you where they are, and is explicit about what it cannot find.
+  - heading: How the search works
+    body: |-
+      The tool reads the PDF's text layer: each piece of text and where it sits on the page. Pieces on the same baseline are joined into lines from left to right, with a space at a word gap and a hard break at a gap wider than one and a half characters' height, such as the gutter between two columns. Numbers are never joined across a line break or a column gap, so the end of one table cell and the start of the next can't combine into a phone number.
+
+      Each detector then looks for one pattern, and checks every candidate against the rule for that kind of number. Where the number has a check digit, the check digit must be right, and the item is marked "Format + checksum valid". Where it has none (phone numbers, Social Security numbers, National Insurance numbers, email addresses), the item is marked "Format only", which means it fits the published format rules and nothing more.
+
+      Some numbers are too ambiguous to report on their own. A routing number, a sort code, a passport number or a date of birth is reported only when a label such as "Routing", "Sort code", "Passport" or "Date of birth" comes just before it. When two detectors match the same text, the one with a checksum or a label wins and the item notes the other format it also fits, for example an NHS number that also looks like a US phone number.
+
+      Every item shows the page, the matched text, its validation status, a one-line reason and an approximate position in points from the top-left of the page. Pages with no text layer, such as scans, are listed as not checked.
+  - heading: Phone numbers, email and IP addresses
+    body: |-
+      Email: a name, an @, and a domain of dot-separated parts ending in 2 to 24 letters. Phone numbers are written as groups of digits separated by single spaces, hyphens or dots, optionally with a bracketed area code. Commas and slashes never appear inside a match, which is what keeps dates like 15/01/2024 and amounts like 1,234,567.89 out. Apart from numbers that start with +, a run with no separators counts only shortly after a word such as Tel, Phone, Mobile or Fax.
+
+      UK numbers start 01 (10 or 11 digits), 02 or 03 (11 digits), or 07 (11 digits, not 070 personal numbers or 076 pagers, except 07624 on the Isle of Man), and may be written +44 with or without (0). US and Canadian (NANP) numbers have a 3-digit area code and a 3-digit exchange that both start 2 to 9 and are not N11 codes such as 911, an area code whose middle digit is not 9, and the 3-3-4 grouping. Other international numbers need the + and a real country code, with 8 to 15 digits in all, the international maximum.
+
+      IPv4 addresses are four numbers from 0 to 255 with no leading zeros; four single digits, such as clause 1.2.3.4, are skipped as a section number. IPv6 addresses follow the standard text form: eight groups of up to four hex digits, or fewer with one double colon.
+  - heading: SSN, National Insurance and NHS numbers
+    body: |-
+      US Social Security numbers are AAA-GG-SSSS (hyphens or spaces). The Social Security Administration never issues an area of 000, 666 or 900 to 999, a group of 00 or a serial of 0000, so those are skipped, as are two numbers it has declared void because they appeared in advertising. Nine digits with no separators count only after a label such as SSN.
+
+      UK National Insurance numbers are two letters, six digits and a final A, B, C or D. Following HMRC's published rules, the first letter is never D, F, I, Q, U or V, the second is never D, F, I, O, Q, U or V, and the prefixes BG, GB, KN, NK, NT, TN and ZZ are not allocated. HMRC's own example, QQ 12 34 56 C, fails on purpose and is not reported.
+
+      NHS numbers are ten digits with a mod-11 check digit. Each of the first nine digits is multiplied by a weight from 10 down to 2, the products are added, and the check digit is 11 minus the remainder after dividing by 11 (11 becomes 0; 10 means the number is invalid). The tool reports a ten-digit number as an NHS number only when the check digit is right and it is labelled NHS or written in the usual 3 3 4 groups.
+    formula:
+      - 'NHS number 943 476 5919'
+      - 'digits      9   4   3   4   7   6   5   9   1'
+      - 'weights    10   9   8   7   6   5   4   3   2'
+      - 'products   90  36  24  28  42  30  20  27   2'
+      - 'sum = 299      299 mod 11 = 2      11 − 2 = 9'
+      - 'check digit 9 = last digit 9   →  valid'
+    after: |-
+      Changing the last digit to 8 makes the number fail, so 943 476 5918 is not reported, even after the words "NHS number".
+  - heading: Payment card numbers and the Luhn check
+    body: |-
+      A card number is 13 to 19 digits, written solid or in groups of four (American Express uses 4-6-5). It is reported only when all three tests pass: the first digits are in a known range for Visa (4; 13, 16 or 19 digits), Mastercard (51 to 55 or 2221 to 2720; 16 digits), American Express (34 or 37; 15 digits) or Discover (6011, 644 to 649, 65, or 622126 to 622925), and the Luhn check digit is right. A 16-digit number that fails Luhn is never treated as a card, however much it looks like one.
+
+      Luhn works from the right: every second digit is doubled, 9 is subtracted from any result over 9, and all the digits are added. The total must end in 0.
+    formula:
+      - 'Visa test number 4111 1111 1111 1111'
+      - 'double every 2nd digit from the right:'
+      - '  4→8, and seven 1s→2'
+      - 'sum = 8 + 7×2 + 8×1 = 30'
+      - '30 mod 10 = 0   →  valid'
+      - ''
+      - '4111 1111 1111 1112: sum = 31   →  not a card'
+    after: |-
+      Only these four networks are recognised. Cards from other networks, such as JCB, UnionPay outside the Discover range, or store cards, are not found.
+  - heading: IBANs and the mod-97 check
+    body: |-
+      An IBAN is a two-letter country code, two check digits and the national account number, written solid or in groups of four. The tool knows the exact length for every EU and EEA country, the UK, Switzerland, the European microstates and 23 other countries that use IBANs, and the match must have exactly that length. It then runs the ISO 7064 mod-97 check: move the first four characters to the end, replace each letter with two digits (A = 10, B = 11 … Z = 35), and divide the resulting number by 97. The remainder must be 1.
+    formula:
+      - 'IBAN (registry example)  GB29 NWBK 6016 1331 9268 19'
+      - 'GB needs 22 characters   →  22 ✓'
+      - 'move first four to end   NWBK60161331926819GB29'
+      - 'letters to numbers       2332112060161331926819161129'
+      - 'mod 97, nine digits at a time:'
+      - '  233211206 mod 97 = 23'
+      - '  230161331 mod 97 = 22'
+      - '  229268191 mod 97 = 58'
+      - '  5861129   mod 97 = 1   →  valid'
+    after: |-
+      With the check digits changed to 28 the remainder is 0, so GB28 NWBK 6016 1331 9268 19 is not reported. A German IBAN with two extra digits is not reported either: DE needs exactly 22 characters.
+  - heading: Bank details, dates of birth, passports and addresses
+    body: |-
+      US routing numbers (ABA) are nine digits after a label such as Routing, ABA or RTN, starting 00 to 12, 21 to 32, 61 to 72 or 80, with the 3-7-1 checksum: three times the 1st, 4th and 7th digits, plus seven times the 2nd, 5th and 8th, plus the 3rd, 6th and 9th, must end in 0. For 021000021 that is 3×0 + 7×4 + 2 = 30.
+
+      UK sort codes are six digits (12-34-56 or 12 34 56) within 40 characters after the words "sort code"; an eight-digit number within 80 characters of a sort code is reported as the account number. Sort codes and account numbers have no public checksum, so both are format only.
+
+      Dates of birth are reported only within 40 characters after DOB, D.O.B., Date of birth, Birth date or Born, in the forms 04/07/1985, 04.07.1985, 1985-07-04, 4 July 1985 or July 4, 1985, and only when the date exists on the calendar. Passport numbers are 6 to 9 capital letters and digits, with at least one digit, within 30 characters after the word passport.
+
+      Partial addresses are off by default because they are the noisiest: UK postcodes follow the Royal Mail letter rules (SW1A 1AA), and US ZIP+4 codes are five digits, a hyphen and four digits. Five-digit ZIP codes alone are not matched; too many other numbers look the same.
+  - heading: The presets and what they leave out
+    body: |-
+      HIPAA Safe Harbor lists 18 identifiers. This tool finds telephone and fax numbers, email addresses, Social Security numbers and IP addresses; parts of dates (labelled dates of birth only), account numbers (cards, IBANs, routing numbers, UK account numbers by a sort code), certificate numbers (labelled passport numbers) and geographic data (ZIP+4 codes, with partial addresses on). It does not find names, street addresses, cities, other dates or ages over 89, medical record or health plan numbers, vehicle and device identifiers, URLs, biometrics, full-face photographs, or other unique codes. The result lists all of these.
+
+      UK GDPR subject access request runs the UK detectors (NI and NHS numbers, sort codes, postcodes with partial addresses on) with email, phone, card, IBAN, IP and labelled dates of birth and passports, and lists what it leaves to you: names, most of each postal address, special category data such as health or religion written in sentences, opinions about people, third parties mentioned in free text, staff and case references, photos and signatures. All checks runs every detector.
+
+      Whichever you choose, the "Not checked" box comes first in the result, before any counts. An empty list of findings says that none of the checked types were found, and the box says what was not checked.
+  - heading: Limits and false alarms
+    body: |-
+      Names and street addresses need a language model that understands sentences; this tool uses patterns and check digits only, so it finds neither. Scanned pages have no text to read, and OCR is not available here yet: they are listed as not checked. Text inside images, form fields, comments and attachments is not read.
+
+      A checksum reduces false alarms but does not remove them. About one in ten random numbers passes Luhn, so an order number or a test card number in a manual (Order number 4012888888881881 is reported as a card) can be flagged. One in eleven ten-digit numbers passes the NHS check. Product codes can fit a postcode, version numbers like 10.2.3.40 fit an IPv4 address, and a part number like AB123456C fits a National Insurance number. Read each item before you act on it.
+
+      Unusual layouts are missed: numbers split across two lines, written with unusual separators (slashes, double spaces), or broken into separate pieces with wide spacing. Phone formats from outside the UK and North America are checked only for a real country code and a plausible length.
+faq:
+  - q: Does an empty result mean the PDF is free of personal data?
+    a: No. It means none of the checked types were found in the text layer. Names, street addresses, photos, free-text descriptions of people and anything on a scanned page are not checked, and the result lists these every time.
+  - q: Is my document uploaded anywhere?
+    a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: What does "Format + checksum valid" mean?
+    a: The number fits the format and its check digit is right, using Luhn for card numbers, mod 11 for NHS numbers, mod 97 for IBANs and the 3-7-1 checksum for routing numbers. "Format only" means the type has no check digit, so the tool can only say the number follows the published format rules.
+  - q: Can it find names?
+    a: Not yet. Finding names reliably needs a language model that reads sentences, and this tool uses patterns and check digits only. Plan to read the document for names yourself.
+  - q: Why are the values masked?
+    a: So the result can sit on screen, or be shared as a CSV, without repeating the data you are trying to protect. Each value shows its last four characters. Untick the box to see full values on screen, or tick "Full values in the CSV report" before running to put them in the report.
+  - q: Is this enough for HIPAA de-identification?
+    a: It helps with the Safe Harbor method by finding some of the 18 identifiers, but not all of them, and Safe Harbor also requires that you have no actual knowledge the remaining data could identify someone. The tool lists which identifiers it does not detect so you can cover them another way.
+  - q: Does it work on scanned PDFs?
+    a: Not yet. A scanned page is a picture with no text layer, and reading it needs OCR. Those pages are listed as not checked so you know they still need a review.
+  - q: What should I do after redacting?
+    a: Run the redacted copy through Check PDF redaction to confirm no text is left under the boxes, then search it here again. A Redact PDF tool that starts from these findings is planned but not available yet.
+related: [check-pdf-redaction, redact-image, redact-pdf, pdf-to-text, pdf-inspector]
+aliases: [pii finder, find pii in pdf, personal data finder, detect personal information pdf, hipaa safe harbor, de-identification, subject access request, dsar, sar redaction, gdpr redaction, foia, find social security numbers, find credit card numbers pdf, nhs number, national insurance number, iban checker]

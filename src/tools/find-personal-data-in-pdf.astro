@@ -1,0 +1,245 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Find personal data" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF you want to check before sharing or redacting it.">
+  <fieldset>
+    <legend>What to look for</legend>
+    <label class="choice"><input type="radio" name="preset" value="all" checked /> All checks</label>
+    <label class="choice"><input type="radio" name="preset" value="hipaa" /> HIPAA Safe Harbor</label>
+    <label class="choice"><input type="radio" name="preset" value="uk-gdpr" /> UK GDPR subject access request</label>
+    <span class="help">Each choice lists, with the result, the identifiers it can’t find.</span>
+  </fieldset>
+  <div class="grid gap-1">
+    <label class="choice">
+      <input type="checkbox" name="addresses" aria-describedby="addresses-help" />
+      Include partial addresses
+    </label>
+    <span class="help" id="addresses-help">UK postcodes and US ZIP+4 codes. These are format matches only and catch some product and reference codes too.</span>
+  </div>
+  <div class="grid gap-1">
+    <label class="choice">
+      <input type="checkbox" name="full" aria-describedby="full-help" />
+      Full values in the CSV report
+    </label>
+    <span class="help" id="full-help">Off: the report shows only the last 4 characters of each item, so the report doesn’t repeat the data it lists.</span>
+  </div>
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+<p data-copy-status class="sr-only" aria-live="polite"></p>
+
+<style is:global>
+  .pd-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--pd-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .pd-verdict[data-tone='found'] { --pd-tone: var(--danger); }
+  .pd-verdict[data-tone='empty'] { --pd-tone: var(--warning); }
+  .pd-verdict[data-tone='none'] { --pd-tone: var(--ink-2); }
+  .pd-headline { font-weight: 650; }
+  .pd-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .pd-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .pd-limit { color: var(--ink-2); }
+  .pd-gaps { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--warning), 0 0 0 1px var(--line); background: var(--bg); font-size: var(--text-sm); }
+  .pd-gaps h3 { font-size: var(--text-base); font-weight: 650; }
+  .pd-gaps h4 { margin-top: 0.6rem; font-weight: 600; }
+  .pd-gaps ul { margin-top: 0.3rem; padding-left: 1.1rem; list-style: disc; display: grid; gap: 0.2rem; }
+  .pd-gaps .pd-note { color: var(--ink-2); }
+  .pd-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .pd-counts { margin-top: 0.5rem; width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .pd-counts th, .pd-counts td { padding: 0.35rem 0.5rem 0.35rem 0; text-align: left; border-top: 1px solid var(--line); }
+  .pd-counts td.num { font-family: var(--font-mono); font-size: 0.8rem; }
+  .pd-tools { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: var(--text-sm); }
+  .pd-tools label { display: flex; align-items: center; gap: 0.5rem; }
+  .pd-tools input[type='checkbox'] { accent-color: var(--action); width: 1rem; height: 1rem; }
+  .pd-page-h { margin-top: 0.9rem; font-size: var(--text-sm); font-weight: 650; }
+  .pd-list { margin-top: 0.4rem; display: grid; gap: 0.5rem; }
+  .pd-item { padding: 0.6rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
+  .pd-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .pd-label { font-size: var(--text-sm); font-weight: 600; }
+  .pd-value { font: 500 0.85rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+  .pd-badge { font-size: var(--text-xs); padding: 0.05rem 0.45rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
+  .pd-badge[data-checksum] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .pd-reason { margin-top: 0.25rem; font-size: var(--text-sm); }
+  .pd-pos { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
+  .pd-next { margin-top: 1.25rem; font-size: var(--text-sm); }
+  .pd-next a { color: var(--ink); text-decoration: underline; }
+</style>
+
+<script>
+  import { bindCopy } from '../lib/workspace/calc-ui';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { csvReport, findingsText, gaps, headline, LIMIT_NOTE, mask, position, validationLabel } from '../lib/workspace/pii-report';
+  import { PRESETS, presetDetectors, type PresetId } from '../lib/pii/presets';
+  import { scanPages, type ScanReport } from '../lib/pii/scan';
+  import { rename, setupTool } from '../lib/workspace/tool';
+
+  /** Items drawn on screen; the CSV always has all of them. */
+  const SHOW_LIMIT = 1000;
+  let uid = 0;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function section(title: string): HTMLElement {
+    const s = el('section');
+    const h = el('h3', 'pd-h', title);
+    h.id = `pd-h-${++uid}`;
+    s.setAttribute('aria-labelledby', h.id);
+    s.append(h);
+    return s;
+  }
+
+  function gapsBox(preset: PresetId, addresses: boolean): HTMLElement {
+    const g = gaps(preset, addresses);
+    const box = el('section', 'pd-gaps');
+    const h = el('h3', '', `Not checked by ${PRESETS[preset].name}`);
+    h.id = `pd-h-${++uid}`;
+    box.setAttribute('aria-labelledby', h.id);
+    box.append(h, el('p', 'pd-note', 'These are not found by this tool, so a short list or an empty result does not mean they are absent.'));
+    const list = (items: typeof g.notDetected, withNote: boolean) => {
+      const ul = el('ul');
+      for (const c of items) ul.append(el('li', '', withNote && c.note ? `${c.identifier}: ${c.note}` : c.identifier));
+      return ul;
+    };
+    box.append(el('h4', '', 'Not detected'), list(g.notDetected, false));
+    if (g.partial.length > 0) box.append(el('h4', '', 'Only partly detected'), list(g.partial, true));
+    return box;
+  }
+
+  function countsTable(r: ScanReport): HTMLElement {
+    const s = section('Summary by type');
+    const table = el('table', 'pd-counts');
+    const head = el('tr');
+    for (const t of ['Type', 'Items', 'Checksum valid']) {
+      const th = el('th', '', t);
+      th.scope = 'col';
+      head.append(th);
+    }
+    const thead = el('thead');
+    thead.append(head);
+    const tbody = el('tbody');
+    for (const c of r.byLabel) {
+      const tr = el('tr');
+      const th = el('th', '', c.label);
+      th.scope = 'row';
+      tr.append(th, el('td', 'num', String(c.count)), el('td', 'num', c.checksum > 0 ? String(c.checksum) : '–'));
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    s.append(table);
+    return s;
+  }
+
+  function findingsSection(r: ScanReport, valueEls: { el: HTMLElement; value: string }[]): HTMLElement {
+    const s = section('Items by page');
+    let shown = 0;
+    for (const p of r.pages) {
+      if (p.findings.length === 0 || shown >= SHOW_LIMIT) continue;
+      const ph = el('h4', 'pd-page-h', `Page ${p.page}: ${p.findings.length === 1 ? '1 item' : `${p.findings.length} items`}`);
+      ph.id = `pd-page-${++uid}`;
+      const ol = el('ol', 'pd-list');
+      ol.setAttribute('aria-labelledby', ph.id);
+      for (const f of p.findings) {
+        if (shown++ >= SHOW_LIMIT) break;
+        const li = el('li', 'pd-item');
+        const row = el('p', 'pd-row');
+        const value = el('span', 'pd-value', mask(f.value));
+        valueEls.push({ el: value, value: f.value });
+        const badge = el('span', 'pd-badge', validationLabel(f.validation));
+        if (f.validation === 'checksum') badge.dataset.checksum = '';
+        row.append(el('span', 'pd-label', f.label), value, badge);
+        li.append(row, el('p', 'pd-reason', f.reason));
+        if (f.alsoFits?.length) li.append(el('p', 'pd-reason', `Also fits the format of: ${f.alsoFits.join(', ')}.`));
+        li.append(el('p', 'pd-pos', position(f, p)));
+        ol.append(li);
+      }
+      s.append(ph, ol);
+    }
+    if (r.total > SHOW_LIMIT) {
+      s.append(el('p', 'result-note', `Showing the first ${SHOW_LIMIT.toLocaleString('en')} of ${r.total.toLocaleString('en')} items. The CSV report has all of them.`));
+    }
+    return s;
+  }
+
+  function nextSteps(): HTMLElement {
+    const p = el('p', 'pd-next');
+    const a = el('a', '', 'Check PDF redaction');
+    a.setAttribute('href', '/check-pdf-redaction');
+    a.setAttribute('target', '_top');
+    p.append(
+      'Next: redact what should not be shared, then run the redacted copy through ',
+      a,
+      ' to confirm no text is left under the boxes. A Redact PDF tool that takes these findings as its starting list is planned; it is not available yet.',
+    );
+    return p;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const raw = options.get('preset');
+      const preset: PresetId = raw === 'hipaa' || raw === 'uk-gdpr' ? raw : 'all';
+      const addresses = options.get('addresses') === 'on';
+      const full = options.get('full') === 'on';
+
+      const { pages } = await callEngine('extractTextItems', [await fileBytes(file!), password ? { password } : {}], progress);
+      progress(1, 1, 'Looking for personal data');
+      const r = scanPages(pages, presetDetectors(preset, addresses));
+
+      const extra = el('div');
+      const h = headline(r);
+      const box = el('section', 'pd-verdict');
+      box.dataset.tone = h.tone;
+      box.setAttribute('aria-label', 'Result');
+      const head = el('p', 'pd-headline', h.text);
+      head.tabIndex = -1;
+      box.append(head);
+      for (const d of h.details) box.append(el('p', '', d));
+      box.append(el('p', 'pd-limit', LIMIT_NOTE));
+      extra.append(box, gapsBox(preset, addresses));
+
+      const valueEls: { el: HTMLElement; value: string }[] = [];
+      if (r.total > 0) {
+        extra.append(countsTable(r));
+        const tools = el('div', 'pd-tools');
+        const toggleLabel = el('label');
+        const toggle = el('input');
+        toggle.type = 'checkbox';
+        toggle.checked = true;
+        toggleLabel.append(toggle, 'Mask values on screen (show last 4 characters)');
+        const copy = el('button', 'btn-quiet', 'Copy list');
+        copy.type = 'button';
+        bindCopy(copy, () => findingsText(r, preset, addresses, toggle.checked));
+        toggle.addEventListener('change', () => {
+          for (const v of valueEls) v.el.textContent = toggle.checked ? mask(v.value) : v.value;
+        });
+        tools.append(toggleLabel, copy);
+        extra.append(tools, findingsSection(r, valueEls));
+      }
+      extra.append(nextSteps());
+
+      return {
+        title: 'Personal data check',
+        detail: `${PRESETS[preset].name} · ${pagesWord(r.pageCount)} · ${r.total.toLocaleString('en')} ${r.total === 1 ? 'item' : 'items'}${r.scannedPages.length ? ` · ${r.scannedPages.length} not checked (no text)` : ''}`,
+        files: [
+          {
+            name: rename(file!.name, full ? '-personal-data-FULL.csv' : '-personal-data.csv'),
+            bytes: new TextEncoder().encode(csvReport(r, { full })),
+            type: 'text/csv;charset=utf-8',
+          },
+        ],
+        extra,
+        focus: head,
+      };
+    },
+  });
+</script>
