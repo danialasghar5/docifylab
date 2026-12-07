@@ -6,26 +6,14 @@
  * a document anywhere. /workspace/* also gets frame-ancestors via _headers.
  */
 import '../styles/global.css';
-import { serviceOrigins } from '../lib/site';
+import { workspaceMetaCsp } from '../lib/security-headers';
 
 interface Props {
   title: string;
   services?: string[];
 }
 const { title, services = [] } = Astro.props;
-const connect = ["'self'", ...services.map((s) => serviceOrigins[s]).filter(Boolean)].join(' ');
-const csp = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self' data:",
-  `connect-src ${connect}`,
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-].join('; ');
+const csp = workspaceMetaCsp(services);
 ---
 <!doctype html>
 <html lang="en">

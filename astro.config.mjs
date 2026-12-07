@@ -3,7 +3,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { execSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { headersFile } from './src/lib/security-headers.ts';
 
 // Short git commit, written into verification receipts as tool_version ("dev" without git).
 function buildVersion() {
@@ -22,6 +24,11 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({ filter: (page) => !page.includes('/workspace/') && !/\/saved\/?$/.test(page) }),
+    {
+      // Security headers for Cloudflare static assets, generated from src/lib/security-headers.ts.
+      name: 'docifylab-headers',
+      hooks: { 'astro:build:done': ({ dir }) => writeFileSync(new URL('_headers', dir), headersFile()) },
+    },
   ],
   vite: {
     plugins: [tailwindcss()],

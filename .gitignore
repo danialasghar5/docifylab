@@ -5,5 +5,5 @@ test-results/
 playwright-report/
 .DS_Store
 .env*
-.claude/worktrees/
+.claude/
 public/vendor/

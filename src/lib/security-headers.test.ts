@@ -1,0 +1,74 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { contentCsp, headersFile, workspaceHeaderCsp, workspaceMetaCsp } from './security-headers';
+import { serviceOrigins } from './site';
+
+const directive = (csp: string, name: string) =>
+  csp.split('; ').find((d) => d === name || d.startsWith(`${name} `));
+
+describe('workspace CSP', () => {
+  it("a sealed tool can only connect to DocifyLab's own origin", () => {
+    expect(directive(workspaceMetaCsp(), 'connect-src')).toBe("connect-src 'self'");
+  });
+
+  it('a reference tool adds only the services it declares', () => {
+    expect(directive(workspaceMetaCsp(['Crossref', 'OpenAlex']), 'connect-src')).toBe(
+      "connect-src 'self' https://api.crossref.org https://api.openalex.org",
+    );
+    expect(directive(workspaceMetaCsp(['Unknown']), 'connect-src')).toBe("connect-src 'self'");
+  });
+
+  it('the header ceiling allows nothing beyond the declared services and only our own framing', () => {
+    expect(directive(workspaceHeaderCsp, 'connect-src')).toBe(
+      `connect-src 'self' ${Object.values(serviceOrigins).join(' ')}`,
+    );
+    expect(directive(workspaceHeaderCsp, 'frame-ancestors')).toBe("frame-ancestors 'self'");
+    expect(directive(workspaceHeaderCsp, 'form-action')).toBe("form-action 'none'");
+    expect(workspaceHeaderCsp).not.toContain('cloudflareinsights');
+    expect(workspaceHeaderCsp).not.toMatch(/\*|'unsafe-eval'/);
+  });
+});
+
+describe('content page CSP', () => {
+  it('allows Cloudflare Web Analytics and nothing else from outside', () => {
+    const external = [...contentCsp.matchAll(/https:\/\/[^\s;]+/g)].map((m) => m[0]);
+    expect(external.sort()).toEqual(['https://cloudflareinsights.com', 'https://static.cloudflareinsights.com']);
+    expect(directive(contentCsp, 'frame-ancestors')).toBe("frame-ancestors 'none'");
+    expect(directive(contentCsp, 'object-src')).toBe("object-src 'none'");
+    expect(contentCsp).not.toMatch(/'unsafe-eval'|script-src[^;]*'unsafe-inline'/);
+  });
+});
+
+describe('_headers file', () => {
+  const file = headersFile();
+  it('detaches the page CSP and frame denial on workspaces before setting their own', () => {
+    const ws = file.slice(file.indexOf('/workspace/*'));
+    expect(ws.indexOf('! Content-Security-Policy')).toBeLessThan(ws.indexOf('Content-Security-Policy:'));
+    expect(ws.indexOf('! X-Frame-Options')).toBeLessThan(ws.indexOf('X-Frame-Options:'));
+    expect(ws).toContain('X-Frame-Options: SAMEORIGIN');
+    expect(file.indexOf('/*\n')).toBeLessThan(file.indexOf('/workspace/*'));
+  });
+  it('sets the baseline headers on every route', () => {
+    for (const h of [
+      'X-Content-Type-Options: nosniff',
+      'Referrer-Policy: strict-origin-when-cross-origin',
+      'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      'X-Frame-Options: DENY',
+      'Strict-Transport-Security: max-age=31536000',
+    ])
+      expect(file).toContain(h);
+  });
+});
+
+describe('analytics never reaches a workspace', () => {
+  it('the workspace layout and pages do not use the analytics token or the content layout', () => {
+    const files = [
+      'src/layouts/Workspace.astro',
+      ...readdirSync('src/pages/workspace').map((f) => `src/pages/workspace/${f}`),
+    ];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/PUBLIC_CF_ANALYTICS_TOKEN|cloudflareinsights|layouts\/Base/);
+    }
+  });
+});
