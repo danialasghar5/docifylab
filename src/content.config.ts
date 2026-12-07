@@ -66,7 +66,8 @@ const tools = defineCollection({
      * On a tool with landing pages: a compact list of them under the workspace, also shown on each
      * landing page (minus itself). Every page listed must set `workspace:` to this tool.
      */
-    variants: z.object({ label: z.string(), pages: z.array(z.string()).min(1) }).optional(),
+    /** label heads the row on the base tool; otherLabel heads it on landing pages, where the first chip links back to the base tool (baseLabel, default its name). */
+    variants: z.object({ label: z.string(), otherLabel: z.string().optional(), baseLabel: z.string().optional(), pages: z.array(z.string()).min(1) }).optional(),
     /** Search aliases for the ⌘K filter, e.g. ["shrink", "reduce size"]. */
     aliases: z.array(z.string()).default([]),
   }),

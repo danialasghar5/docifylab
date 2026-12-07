@@ -45,7 +45,9 @@ if (Object.keys(t.preset).length && !t.workspace) {
 
 // Landing pages on the same workspace, listed compactly under it (the base tool's `variants`).
 const base = all.find((x) => x.id === island);
-const variantsLabel = base?.data.variants?.label;
+const onVariant = !!base && base.id !== tool.id;
+// On a landing page the row reads "Other size targets" and leads back to the base tool.
+const variantsLabel = onVariant ? (base!.data.variants?.otherLabel ?? base!.data.variants?.label) : base?.data.variants?.label;
 const variants = (base?.data.variants?.pages ?? []).map((slug) => {
   const v = all.find((x) => x.id === slug);
   if (!v || islandOf(v.id, v.data) !== island) {
@@ -142,11 +144,11 @@ if (t.faq.length) {
     }
 
     {
-      variantsLabel && variants.length > 0 && (
+      variantsLabel && (variants.length > 0 || onVariant) && (
         <nav aria-labelledby="variants" class="mt-6">
           <h2 id="variants" class="text-sm font-semibold text-ink-2">{variantsLabel}</h2>
           <ul class="mt-2 flex flex-wrap gap-2">
-            {variants.map((v) => (
+            {[...(onVariant ? [{ id: base!.id, data: { name: base!.data.variants?.baseLabel ?? base!.data.name } }] : []), ...variants].map((v) => (
               <li><a href={`/${v.id}`} class="inline-block rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink no-underline shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--ink-2)]">{v.data.name}</a></li>
             ))}
           </ul>
