@@ -33,7 +33,7 @@ const marks = [capacityMb, capacityMb / 2, 0];
         </svg>
         <span class="tray-prompt" data-idle={`Drop ${kind} here`}>Drop {kind} here</span>
         <span class="tray-choose">or <u>choose {multiple ? 'files' : 'a file'}</u></span>
-        <input id={inputId} type="file" class="sr-only" accept={accept || undefined} multiple={multiple} />
+        <input id={inputId} type="file" class="sr-only" accept={accept || undefined} multiple={multiple || undefined} />
       </label>
       <div class="tray-error" role="alert" hidden>
         <p class="tray-error-text"></p>
