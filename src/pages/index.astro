@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import ToolCard from '../components/ToolCard.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { getCatalog } from '../lib/catalog';
 import { creator } from '../lib/site';
 
@@ -19,10 +20,9 @@ const filters = [
   ['security', 'Security & checks'],
   ['portal', 'Portal & ID'],
   ['research', 'Research Lab'],
-  ['ai', 'AI Intelligence'],
 ] as const;
 // A pill appears only once its category has a tool (live or planned).
-const pillOf = (c: string) => (c === 'methods' ? 'research' : c === 'verify' ? 'security' : c);
+const pillOf = (c: string) => (c === 'methods' || c === 'ai' ? 'research' : c === 'verify' ? 'security' : c);
 const shownFilters = filters.filter(([k]) => k === 'all' || cards.some((c) => pillOf(c.category) === k));
 
 const site = Astro.site!.toString().replace(/\/$/, '');
@@ -72,6 +72,8 @@ const jsonLd = [
       {liveCards.map((c) => <ToolCard {...c} />)}
     </ul>
     <p id="filter-empty" class="mt-8 text-ink-2" hidden>No working tool matches that yet. Try a shorter word, like “pdf” or “cite”.</p>
+
+    <AdSlot name="home-after-tools" shape="banner" class="mt-12" />
 
     <div data-soon-section class="mt-14">
       <h3 class="text-lg font-bold tracking-[-0.01em]">Coming next</h3>
@@ -159,11 +161,15 @@ const jsonLd = [
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--action) 40%, transparent);
   }
   .chain-step {
-    padding: 0.3rem 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
     border-radius: 999px;
     background: var(--raised);
-    box-shadow: inset 3px 0 0 var(--cat), 0 0 0 1px var(--line);
+    box-shadow: 0 0 0 1px var(--line);
   }
+  .chain-step::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--cat); }
 </style>
 
 <script>

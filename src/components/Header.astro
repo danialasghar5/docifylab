@@ -31,9 +31,9 @@ const groups: { title: string; cats: Category[] }[] = [
 const all = groups.map((g) => ({ ...g, tools: catalog.filter((t) => g.cats.includes(t.category)) })).filter((g) => g.tools.length);
 
 const menus = [
-  { id: 'convert', label: 'Convert PDF', columns: [{ title: 'Convert to PDF', tools: convertTo }, { title: 'Convert from PDF', tools: convertFrom }], wide: false },
-  { id: 'research', label: 'Research Lab', columns: [{ title: 'References and manuscripts', tools: references }, { title: 'Research calculators', tools: calculators }], wide: false },
-  { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true },
+  { id: 'convert', label: 'Convert PDF', columns: [{ title: 'Convert to PDF', tools: convertTo }, { title: 'Convert from PDF', tools: convertFrom }], wide: false, hubs: [['/pdf-tools', 'All PDF tools']] },
+  { id: 'research', label: 'Research Lab', columns: [{ title: 'References and manuscripts', tools: references }, { title: 'Research calculators', tools: calculators }], wide: false, hubs: [['/research-lab', 'All Research Lab tools']] },
+  { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true, hubs: [['/pdf-tools', 'PDF tools'], ['/research-lab', 'Research Lab'], ['/portal-tools', 'Portal & ID tools']] },
 ];
 ---
 <header class="site-header relative z-30 border-b border-line bg-bg">
@@ -64,6 +64,7 @@ const menus = [
                   </div>
                 ))}
               </div>
+              <p class="nav-panel-hubs">{m.hubs.map(([href, label]) => <a href={href}>{label}</a>)}</p>
             </div>
           </li>
         ))}
@@ -101,6 +102,8 @@ const menus = [
 </header>
 
 <style is:global>
+  .nav-panel-hubs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--line); font-size: var(--text-sm); font-weight: 600; }
+  .nav-panel-hubs a { color: var(--action); text-decoration: underline; text-underline-offset: 0.2em; }
   .nav-top {
     display: inline-flex;
     align-items: center;
