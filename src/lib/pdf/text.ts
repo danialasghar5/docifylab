@@ -55,17 +55,11 @@ function median(values: number[]): number {
   return s[Math.floor((s.length - 1) / 2)] as number;
 }
 
-/**
- * Orders runs into lines (by baseline, then x) and lines into paragraphs. A new paragraph starts
- * where the gap between baselines is clearly larger than the page's usual line spacing.
- * Pure function, so it is unit-tested without pdf.js.
- */
-export function layoutText(items: PositionedText[]): string {
-  const runs = items.filter((i) => i.str.length > 0);
-  if (runs.length === 0) return '';
-  runs.sort((a, b) => a.y - b.y || a.x - b.x);
+type Line = { y: number; size: number; runs: PositionedText[] };
 
-  type Line = { y: number; size: number; runs: PositionedText[] };
+/** Groups runs into lines by baseline, top to bottom. */
+function groupLines(items: PositionedText[]): Line[] {
+  const runs = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
   const lines: Line[] = [];
   for (const run of runs) {
     const last = lines[lines.length - 1];
@@ -77,6 +71,119 @@ export function layoutText(items: PositionedText[]): string {
       lines.push({ y: run.y, size: run.size, runs: [run] });
     }
   }
+  return lines;
+}
+
+const runEnd = (r: PositionedText) => r.x + r.width;
+
+/**
+ * Finds the gutter of a two-column page, as the x where a vertical line splits the text into two
+ * columns. Returns null for single-column pages. Deliberately strict so tables are not split:
+ * - the gutter lies in the middle 30–70% of the text width, is at least about one em wide, and at
+ *   most 20% of lines cross it (titles, headers, footers, full-width figures);
+ * - each column is at least 30% of the text width, has 3+ lines, and its lines are mostly prose
+ *   (letters, not numbers) that fill at least 60% of the column width (a table's short cells don't);
+ * - the columns sit side by side and together run at least half the text height.
+ */
+function findGutter(runs: PositionedText[]): number | null {
+  const all = groupLines(runs);
+  if (all.length < 6) return null;
+  const minX = Math.min(...runs.map((r) => r.x));
+  const maxX = Math.max(...runs.map(runEnd));
+  const width = maxX - minX;
+  const size = median(runs.map((r) => r.size || 1));
+  if (width < 20 * size) return null;
+
+  // Lines crossing each 1pt slice of the middle of the page; the gutter is the widest stretch of
+  // slices that few lines cross.
+  const allowed = Math.floor(0.2 * all.length);
+  const from = Math.floor(minX + 0.3 * width);
+  const to = Math.ceil(minX + 0.7 * width);
+  let best: [number, number] | null = null;
+  let start: number | null = null;
+  for (let x = from; x <= to + 1; x++) {
+    const crossing = x > to ? Infinity : runs.filter((r) => r.x < x + 1 && runEnd(r) > x).length;
+    if (crossing <= allowed) {
+      start ??= x;
+    } else if (start !== null) {
+      if (!best || x - start > best[1] - best[0]) best = [start, x];
+      start = null;
+    }
+  }
+  if (!best || best[1] - best[0] < 0.8 * size) return null;
+  const gutter = (best[0] + best[1]) / 2;
+
+  const left = groupLines(runs.filter((r) => runEnd(r) <= gutter));
+  const right = groupLines(runs.filter((r) => r.x >= gutter));
+  const isColumn = (lines: Line[], colStart: number, colEnd: number) => {
+    const colWidth = colEnd - colStart;
+    if (lines.length < 3 || colWidth < 0.3 * width) return false;
+    const fill = median(
+      lines.map(
+        (l) => (Math.max(...l.runs.map(runEnd)) - Math.min(...l.runs.map((r) => r.x))) / colWidth,
+      ),
+    );
+    const prose = lines.filter((l) => /\p{L}{3}/u.test(l.runs.map((r) => r.str).join(' '))).length;
+    return fill >= 0.6 && prose >= 0.5 * lines.length;
+  };
+  const leftEnd = Math.max(...left.flatMap((l) => l.runs.map(runEnd)), minX);
+  const rightStart = Math.min(...right.flatMap((l) => l.runs.map((r) => r.x)), maxX);
+  if (!isColumn(left, minX, leftEnd) || !isColumn(right, rightStart, maxX)) return null;
+
+  const top = (all[0] as Line).y;
+  const height = (all[all.length - 1] as Line).y - top;
+  const leftTop = (left[0] as Line).y;
+  const leftBottom = (left[left.length - 1] as Line).y;
+  const rightTop = (right[0] as Line).y;
+  const rightBottom = (right[right.length - 1] as Line).y;
+  if (rightTop >= leftBottom || leftTop >= rightBottom) return null;
+  const band = Math.max(leftBottom, rightBottom) - Math.min(leftTop, rightTop);
+  if (band < 0.5 * height) return null;
+  return gutter;
+}
+
+/**
+ * Lines in reading order. On a two-column page, text between full-width lines is read as the left
+ * column top to bottom, then the right; full-width lines (titles, headers, footers) stay in place.
+ */
+function orderLines(runs: PositionedText[]): Line[] {
+  const gutter = findGutter(runs);
+  if (gutter === null) return groupLines(runs);
+  const spanning = groupLines(runs.filter((r) => r.x < gutter && runEnd(r) > gutter));
+  const side: PositionedText[] = [];
+  for (const r of runs) {
+    if (r.x < gutter && runEnd(r) > gutter) continue;
+    // A side run on a full-width line's baseline belongs to that line.
+    const on = spanning.find((l) => Math.abs(l.y - r.y) <= Math.max(1, 0.5 * (r.size || 1)));
+    if (on) {
+      on.runs.push(r);
+      on.size = Math.max(on.size, r.size);
+    } else side.push(r);
+  }
+  const out: Line[] = [];
+  let above = -Infinity;
+  for (const stop of [...spanning, null]) {
+    const below = stop ? stop.y : Infinity;
+    const block = side.filter((r) => r.y > above && r.y <= below);
+    out.push(...groupLines(block.filter((r) => r.x < gutter)));
+    out.push(...groupLines(block.filter((r) => r.x >= gutter)));
+    if (stop) {
+      out.push(stop);
+      above = stop.y;
+    }
+  }
+  return out;
+}
+
+/**
+ * Orders runs into lines (by baseline, then x) and lines into paragraphs, reading two-column
+ * pages column by column. A new paragraph starts where the gap between baselines is clearly larger
+ * than the page's usual line spacing. Pure function, so it is unit-tested without pdf.js.
+ */
+export function layoutText(items: PositionedText[]): string {
+  const runs = items.filter((i) => i.str.length > 0);
+  if (runs.length === 0) return '';
+  const lines = orderLines(runs);
 
   const lineTexts = lines.map((line) => {
     line.runs.sort((a, b) => a.x - b.x);

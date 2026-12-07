@@ -113,6 +113,38 @@ export const openAlexWalker = {
   biblio: { volume: null, issue: null, first_page: null, last_page: null },
 };
 
+/**
+ * Two invented papers by the same first author in the same year with overlapping titles: a text
+ * search for the first can return the second.
+ */
+export const crossrefSameAuthorYearA = {
+  DOI: '10.5555/sleep.older.2016',
+  type: 'journal-article',
+  title: ['Sleep and memory consolidation in older adults'],
+  author: [
+    { given: 'Rita', family: 'Okafor', sequence: 'first' },
+    { given: 'Lena', family: 'Brandt', sequence: 'additional' },
+  ],
+  'container-title': ['Journal of Sleep Research'],
+  issued: { 'date-parts': [[2016, 3, 1]] },
+  volume: '25',
+  issue: '2',
+  page: '140-151',
+};
+
+export const crossrefSameAuthorYearB = {
+  ...crossrefSameAuthorYearA,
+  DOI: '10.5555/sleep.adolescents.2016',
+  title: ['Sleep and memory consolidation in adolescents'],
+  author: [
+    { given: 'Rita', family: 'Okafor', sequence: 'first' },
+    { given: 'Tom', family: 'Weiss', sequence: 'additional' },
+  ],
+  volume: '25',
+  issue: '5',
+  page: '512-520',
+};
+
 export interface MockResponse {
   status?: number;
   body?: unknown;

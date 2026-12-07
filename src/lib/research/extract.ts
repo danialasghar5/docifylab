@@ -147,8 +147,154 @@ function looksComplete(entry: string): boolean {
   return /[.)\]]$/.test(t) || /(https?:\/\/\S+|10\.\d{4,9}\/\S+)$/.test(t);
 }
 
-/** Join wrapped lines, removing soft hyphenation but keeping hyphens inside DOIs/URLs. */
-export function joinLines(lines: string[]): string {
+/**
+ * First parts of compounds that keep their hyphen when a line breaks after them ("self-" +
+ * "report" -> "self-report"). Left out on purpose: prefixes that are also ordinary word-break
+ * points in common words, where keeping the hyphen would be wrong far more often than right:
+ * re- (re-search), pre- (pre-diction), pro- (pro-cess), co- (co-efficient), ex- (ex-ample),
+ * inter- (inter-esting), de-, dis-, un-, in-, sub-.
+ */
+const COMPOUND_PREFIXES = new Set([
+  'self',
+  'non',
+  'cross',
+  'well',
+  'long',
+  'short',
+  'high',
+  'low',
+  'multi',
+  'semi',
+  'anti',
+  'quasi',
+  'meta',
+  'post',
+  'all',
+  'half',
+  'cost',
+  'time',
+  'data',
+  'evidence',
+  'mixed',
+  'peer',
+  'small',
+  'large',
+  'real',
+  'part',
+  'full',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'first',
+  'second',
+  'third',
+  'state',
+  'age',
+  'gender',
+  'risk',
+  'school',
+  'community',
+  'family',
+  'health',
+  'patient',
+  'user',
+  'model',
+  'theory',
+  'context',
+  'task',
+  'goal',
+  'rule',
+  'open',
+  'closed',
+  'double',
+  'single',
+  'mid',
+  'pseudo',
+  'socio',
+  'end',
+  'face',
+  'case',
+]);
+
+/** Closed words that start with a compound prefix and are commonly broken right after it. */
+const CLOSED_WORDS = new Set([
+  'database',
+  'databases',
+  'dataset',
+  'datasets',
+  'metadata',
+  'highlight',
+  'highlights',
+  'highlighted',
+  'highlighting',
+  'multiplied',
+  'multiplication',
+  'multiplicative',
+  'multiplexing',
+  'partners',
+  'partnership',
+  'partnerships',
+  'antibody',
+  'antibodies',
+  'antibiotic',
+  'antibiotics',
+  'metabolic',
+  'metabolism',
+  'metabolite',
+  'metabolites',
+  'metaphor',
+  'metaphors',
+  'postpone',
+  'postponed',
+  'seminars',
+  'wellness',
+  'lowering',
+  'lowered',
+  'timeliness',
+  'statement',
+  'statements',
+  'agencies',
+  'openness',
+  'modelling',
+  'modeling',
+  'endpoint',
+  'endpoints',
+  'casework',
+]);
+
+/** Short linking words inside multi-part compounds ("state-of-the-art", "end-to-end"). */
+const LINK_WORDS = new Set(['of', 'the', 'to', 'and', 'in', 'on', 'by', 'for', 'at', 'a', 'or']);
+
+/**
+ * Should a hyphen at a line break be kept? `left` is the token ending in "-", `next` the start of
+ * the following line, `context` the surrounding text for spellings used elsewhere.
+ */
+function keepHyphen(left: string, next: string, context: string): boolean {
+  if (/^[\p{Lu}\d]/u.test(next)) return true;
+  const token = left.slice(0, -1).replace(/^[^\p{L}\d]+/u, '');
+  const part = token.slice(token.lastIndexOf('-') + 1).toLowerCase();
+  const rest = /^\p{L}+/u.exec(next)?.[0].toLowerCase() ?? '';
+  const joined = part + rest;
+  if (context) {
+    const lower = context.toLowerCase();
+    const find = (w: string) =>
+      new RegExp(`(?<![\\p{L}-])${escapeRe(w)}(?![\\p{L}])`, 'u').test(lower);
+    if (find(`${part}-${rest}`)) return true;
+    if (find(joined)) return false;
+  }
+  if (token.includes('-') && LINK_WORDS.has(part)) return true;
+  if (CLOSED_WORDS.has(joined)) return false;
+  return COMPOUND_PREFIXES.has(part) && rest.length >= 4;
+}
+
+/**
+ * Join wrapped lines, removing soft hyphenation but keeping hyphens inside DOIs/URLs and compound
+ * words (see keepHyphen). `context` is other text from the document, used to see how a word split
+ * at a line break is spelled where it is not split.
+ */
+export function joinLines(lines: string[], context = ''): string {
   let out = '';
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -162,12 +308,14 @@ export function joinLines(lines: string[]): string {
     if (urlish && /[/\-._?=&#%]$/.test(lastToken) && !/^(and|in|pp?\.|vol\.)\b/i.test(line)) {
       // URL or DOI broken across lines: join without a space, keep its characters.
       out += line;
-    } else if (/\p{Ll}-$/u.test(out) && /^\p{Ll}/u.test(line)) {
-      // Soft hyphenation: "experi-\nment" -> "experiment".
-      out = out.slice(0, -1) + line;
-    } else if (/[\p{L}\d]-$/u.test(out) && /^\p{L}/u.test(line)) {
-      // Hyphenated compound split after the hyphen: "Smith-\nJones" -> "Smith-Jones".
-      out += line;
+    } else if (/[\p{L}\d]-$/u.test(out) && /^[\p{L}\d]/u.test(line)) {
+      if (/\p{Ll}-$/u.test(out) && !keepHyphen(lastToken, line, context)) {
+        // Soft hyphenation: "experi-\nment" -> "experiment".
+        out = out.slice(0, -1) + line;
+      } else {
+        // Compound split after its hyphen: "Smith-\nJones", "self-\nreport", "COVID-\n19".
+        out += line;
+      }
     } else {
       out += ` ${line}`;
     }
@@ -268,7 +416,11 @@ function splitAuthorYear(lines: string[]): { lines: string[] }[] {
 }
 
 /** Split reference-section lines into entries. */
-export function splitEntries(rawLines: string[]): {
+export function splitEntries(
+  rawLines: string[],
+  /** Other text from the document, to see how words split at line ends are spelled elsewhere. */
+  context = rawLines.join('\n'),
+): {
   entries: ExtractedReference[];
   layout: Layout;
 } {
@@ -278,7 +430,7 @@ export function splitEntries(rawLines: string[]): {
   const groups = layout === 'author-year' ? splitAuthorYear(lines) : splitNumbered(lines, layout);
   const entries: ExtractedReference[] = [];
   for (const g of groups) {
-    const text = joinLines(g.lines);
+    const text = joinLines(g.lines, context);
     if (text.length < 10) continue;
     const label = 'label' in g ? (g as { label?: string }).label : undefined;
     entries.push({ index: entries.length, ...(label ? { label } : {}), text });
@@ -296,6 +448,6 @@ export function extractReferences(
 ): ExtractResult {
   const { lines, heading } = locateReferenceSection(pages);
   if (!heading && opts.requireHeading) return { entries: [], layout: 'empty' };
-  const { entries, layout } = splitEntries(lines);
+  const { entries, layout } = splitEntries(lines, Array.isArray(pages) ? pages.join('\n') : pages);
   return { entries, layout, ...(heading ? { heading } : {}) };
 }

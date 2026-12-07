@@ -6,18 +6,21 @@ import {
   crossrefNotice,
   crossrefOk,
   crossrefRetracted,
+  crossrefSameAuthorYearA,
+  crossrefSameAuthorYearB,
   mockFetch,
   openAlexList,
   openAlexWalker,
 } from './fixtures';
-import { ReferenceChecker } from './index';
 import { resultToCsl, trustsRecord } from './format';
+import { ReferenceChecker } from './index';
 import { parseReference } from './parse';
 import {
   containerSimilarity,
   createLimiter,
   createResolver,
   dice,
+  fromCrossref,
   NOT_FOUND_MESSAGE,
   type ResolveConfig,
   scoreCandidate,
@@ -138,6 +141,70 @@ describe('resolve verdicts', () => {
     // The record is a different work: exports must keep the cited reference, not LeCun's paper.
     expect(trustsRecord(r)).toBe(false);
     expect(resultToCsl(r).title).toMatch(/memory function of sleep/i);
+  });
+
+  it('a text-search record whose title only partly matches is never Matched, nor exported', async () => {
+    const { fetch } = mockFetch([
+      ['query.bibliographic=', crossrefList([crossrefSameAuthorYearB])],
+      ['api.openalex.org/works?search=', openAlexList([])],
+    ]);
+    const ref = parseReference(
+      'Okafor, R., & Brandt, L. (2016). Sleep and memory consolidation in older adults. Journal of Sleep Research, 25(2), 140–151.',
+    );
+    const s = scoreCandidate(ref, fromCrossref(crossrefSameAuthorYearB));
+    expect(s.title).toBeGreaterThanOrEqual(0.6);
+    expect(s.title).toBeLessThan(0.85);
+    expect(s.firstAuthor).toBe(1);
+    expect(s.year).toBe(1);
+
+    const r = await createResolver(cfg(fetch)).resolve(ref);
+    expect(r.verdict).toBe('mismatch');
+    expect(r.diffs.find((d) => d.field === 'title')).toMatchObject({
+      severity: 'major',
+      found: 'Sleep and memory consolidation in adolescents',
+      note: 'The title only partly matches; this may be a different work by the same author.',
+    });
+    expect(trustsRecord(r)).toBe(false);
+    expect(resultToCsl(r).title).toBe('Sleep and memory consolidation in older adults');
+    expect(resultToCsl(r).DOI).toBeUndefined();
+  });
+
+  it('prefers the paper whose title matches over a same-author, same-year neighbour', async () => {
+    const { fetch } = mockFetch([
+      ['query.bibliographic=', crossrefList([crossrefSameAuthorYearB, crossrefSameAuthorYearA])],
+    ]);
+    const r = await createResolver(cfg(fetch)).resolve(
+      parseReference(
+        'Okafor, R., & Brandt, L. (2016). Sleep and memory consolidation in older adults. Journal of Sleep Research, 25(2), 140–151.',
+      ),
+    );
+    expect(r.verdict).toBe('matched');
+    expect(r.record?.doi).toBe('10.5555/sleep.older.2016');
+  });
+
+  it('a partial title needs both the first author and the year to be considered', async () => {
+    const { fetch } = mockFetch([
+      ['query.bibliographic=', crossrefList([crossrefSameAuthorYearB])],
+      ['api.openalex.org/works?search=', openAlexList([])],
+    ]);
+    const r = await createResolver(cfg(fetch)).resolve(
+      parseReference(
+        'Okafor, R., & Brandt, L. (2014). Sleep and memory consolidation in older adults. Journal of Sleep Research, 25(2), 140–151.',
+      ),
+    );
+    expect(r.verdict).toBe('not-found');
+  });
+
+  it('a subtitle or punctuation difference still matches by text search', async () => {
+    const { fetch } = mockFetch([['query.bibliographic=', crossrefList([crossrefDiekelmann])]]);
+    const r = await createResolver(cfg(fetch)).resolve(
+      parseReference(
+        'Diekelmann, S., & Born, J. (2010). The memory function of sleep: A review. Nature Reviews Neuroscience, 11(2), 114–126.',
+      ),
+    );
+    expect(r.scores?.title).toBeGreaterThanOrEqual(0.85);
+    expect(r.verdict).toBe('matched');
+    expect(trustsRecord(r)).toBe(true);
   });
 
   it('not-found: fabricated title gets the neutral message, never "fake"', async () => {
@@ -398,7 +465,10 @@ describe('scoreCandidate: journal-name records', () => {
     const ref = parseReference(
       'Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. Advances in Neural Information Processing Systems. 2019;30.',
     );
-    const s = scoreCandidate(ref, rec('Advances in Neural Information Processing Systems 35', 2022) as never);
+    const s = scoreCandidate(
+      ref,
+      rec('Advances in Neural Information Processing Systems 35', 2022) as never,
+    );
     expect(s.title).toBeLessThan(0.6);
   });
 });

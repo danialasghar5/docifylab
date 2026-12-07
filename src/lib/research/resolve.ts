@@ -405,7 +405,8 @@ export function scoreCandidate(ref: ParsedReference, c: CandidateRecord): MatchS
     // (Crossref returns some issue and volume records titled "The Lancet"): those words are in
     // the raw string because the reference cites the journal, not because the titles match.
     const isContainerName =
-      tokens(c.title).length < 3 || (ref.container ? containment(c.title, ref.container) >= 0.75 : false);
+      tokens(c.title).length < 3 ||
+      (ref.container ? containment(c.title, ref.container) >= 0.75 : false);
     if (!isContainerName) {
       title = Math.max(title, containment(c.title, ref.raw) * (ref.title ? 0.95 : 0.9));
     }
@@ -438,6 +439,11 @@ export function scoreCandidate(ref: ParsedReference, c: CandidateRecord): MatchS
   return { title, year, firstAuthor, container, overall: w ? sum / w : 0 };
 }
 
+/** Title score at or above which titles agree. */
+export const TITLE_MATCH = 0.85;
+/** Title score below which titles are clearly different. */
+export const TITLE_PARTIAL = 0.6;
+
 const fmtAuthors = (ps: PersonName[]) =>
   ps
     .slice(0, 3)
@@ -463,15 +469,21 @@ export function diffFields(
       note: 'The record has a different DOI.',
     });
   }
-  if (c.title && s.title < 0.85) {
+  if (c.title && s.title < TITLE_MATCH) {
+    // Through a DOI, a title that still mostly agrees is a minor difference. Found by text search,
+    // a partial title is a major one: it is often another paper by the same author and year.
+    const major = s.title < TITLE_PARTIAL || !viaDoi;
+    let note: string | undefined;
+    if (viaDoi && s.title < TITLE_PARTIAL)
+      note = 'The DOI belongs to a work with a different title.';
+    else if (!viaDoi)
+      note = 'The title only partly matches; this may be a different work by the same author.';
     diffs.push({
       field: 'title',
       cited: ref.title ?? ref.raw,
       found: c.title,
-      severity: s.title < 0.6 ? 'major' : 'minor',
-      ...(viaDoi && s.title < 0.6
-        ? { note: 'The DOI belongs to a work with a different title.' }
-        : {}),
+      severity: major ? 'major' : 'minor',
+      ...(note ? { note } : {}),
     });
   }
   if (ref.year && c.year && ref.year !== c.year) {
@@ -515,12 +527,15 @@ export function diffFields(
 
 // ---------------------------------------------------------------- verdict
 
-/** Is the candidate the same work, possibly with wrong details? */
+/**
+ * Is the candidate the same work, possibly with wrong details? A text-search candidate with a
+ * partial title (TITLE_PARTIAL to TITLE_MATCH) needs the same first author and year, and even then
+ * its title difference is major (see diffFields), so it can only come back as Details differ.
+ */
 function isSameWork(s: MatchScores, viaDoi: boolean): boolean {
   if (viaDoi) return true; // a resolving DOI identifies a record; differences become diffs.
-  if (s.title >= 0.85) return true;
-  if (s.title >= 0.6 && (s.firstAuthor === 1 || s.year === 1)) return true;
-  return false;
+  if (s.title >= TITLE_MATCH) return true;
+  return s.title >= TITLE_PARTIAL && s.firstAuthor === 1 && s.year === 1;
 }
 
 const BOOKISH_HINT =
@@ -629,11 +644,11 @@ export function createResolver(config: ResolveConfig): Resolver {
         }
       }
       // A DOI that resolves to a clearly different work: also search by text for the intended record.
-      if (best && best.s.title < 0.6 && ref.title) {
+      if (best && best.s.title < TITLE_PARTIAL && ref.title) {
         const viaDoiBest = best;
         best = undefined;
         await searchByText();
-        if (!best || (best as { s: MatchScores }).s.title < 0.85) best = viaDoiBest;
+        if (!best || (best as { s: MatchScores }).s.title < TITLE_MATCH) best = viaDoiBest;
       }
     }
 
@@ -641,7 +656,7 @@ export function createResolver(config: ResolveConfig): Resolver {
       const q = bibliographicQuery(ref);
       const crs = await tryCall('crossref', () => crossrefSearch(q));
       for (const c of crs ?? []) consider(c, false);
-      const good = best && best.s.title >= 0.85 && best.s.overall >= 0.8;
+      const good = best && best.s.title >= TITLE_MATCH && best.s.overall >= 0.8;
       if (!good) {
         const oas = await tryCall('openalex', () => openAlexSearch(ref.title ?? q));
         for (const c of oas ?? []) consider(c, false);

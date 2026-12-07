@@ -62,9 +62,9 @@ sections:
       With the lookup off, no entries are marked, because every entry was read from the text. Treat the whole file as a draft and check authors, journal names and pages before you use it.
   - heading: Limits
     body: |
-      Scanned PDFs without a text layer have no text to read; run OCR first. The reference section must have a heading such as References or Bibliography on its own line. Two-column reference lists can join lines from both columns, and unusual reference styles can split or join entries wrongly, so check the list in the box before you make the file.
+      Scanned PDFs without a text layer have no text to read; run OCR first. The reference section must have a heading such as References or Bibliography on its own line. Two-column reference lists are read one column at a time, but a layout that isn't recognised as two columns, such as three columns, can join lines from different columns, and unusual reference styles can split or join entries wrongly, so check the list in the box before you make the file.
 
-      A lookup can return a record whose details differ from the reference, for example a different year. The file then uses the record's details, which are usually right. The exception is a record whose title clearly disagrees with the reference, usually reached through a DOI cited by mistake: that entry is built from the reference text instead, so a different work never takes its place. Run the list through Check references if you need to see every difference.
+      A lookup can return a record whose details differ from the reference, for example a different year. The file then uses the record's details, which are usually right. The exceptions are a record whose title clearly disagrees with the reference, usually reached through a DOI cited by mistake, and a record found by searching whose title only partly matches, which may be another paper by the same author in the same year: those entries are built from the reference text instead, so a different work never takes its place. Run the list through Check references if you need to see every difference.
 
       The file holds references only. It does not include abstracts, keywords or links to full text, and it doesn't know which entries you cite in your own document.
   - heading: What leaves your device

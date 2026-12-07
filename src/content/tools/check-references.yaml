@@ -20,7 +20,7 @@ sections:
     body: |
       Matched means Crossref or OpenAlex has a record that we accept as the same work, and nothing important disagrees with your reference. We show the record's title, authors, year, journal and DOI, and a confidence score. Small differences, such as a year that is off by one or a different page number, are listed under the record but do not change the result.
 
-      Details differ means we found the work, but at least one important detail disagrees with the record: a different DOI, a title that is clearly different, a year that is off by two or more, a first author who is not on the record at all, or a different journal. We show your version next to the record so you can see what to fix.
+      Details differ means we found the work, but at least one important detail disagrees with the record: a different DOI, a title that is clearly different (or, for a record found by searching rather than through your DOI, a title that only partly matches), a year that is off by two or more, a first author who is not on the record at all, or a different journal. We show your version next to the record so you can see what to fix.
 
       Not found means no record in Crossref or OpenAlex passed the matching rules below. That does not prove the reference is invented. It is a prompt to look it up yourself, and the result comes with suggestions on where.
 
@@ -44,7 +44,7 @@ sections:
 
       Journal: the higher of the Dice coefficient and an abbreviation check, so "Nat. Rev. Neurosci." counts as a full match for Nature Reviews Neuroscience.
 
-      A record is accepted as the same work when it was found through your DOI, when its title score is 0.85 or more, or when its title score is 0.6 or more and either the first author or the year matches exactly. The overall score is a weighted average of the scores that could be calculated; a field missing from your entry or the record is left out and the remaining weights are rescaled.
+      A record is accepted as the same work when it was found through your DOI, when its title score is 0.85 or more, or when its title score is 0.6 or more and both the first author and the year match exactly. A record found by searching needs a title score of 0.85 or more to be Matched: with a title score from 0.6 up to 0.85, the title difference counts as important and the result is Details differ, with the note "The title only partly matches; this may be a different work by the same author." Through your DOI, a title score from 0.6 up to 0.85 is listed as a small difference. The overall score is a weighted average of the scores that could be calculated; a field missing from your entry or the record is left out and the remaining weights are rescaled.
     formula:
       - overall = (0.55 × title + 0.20 × first author + 0.15 × year + 0.10 × journal) ÷ (sum of the weights used)
       - confidence = overall, plus 0.10 when found through your DOI with no important difference, capped at 100%
@@ -72,9 +72,9 @@ sections:
       For books, theses, chapters, reports and web pages, the result suggests a library catalogue such as WorldCat or the publisher's site. Other common causes are a typo in the title, an entry that was split or joined wrongly when read from the PDF, and an entry whose title could not be read, in which case the search used the whole text.
   - heading: Accuracy and limits
     body: |
-      The scores compare words, not meaning. Two different papers by the same first author in the same year, with titles that share most of their words, can be accepted as the same work. A Matched result that lists a title difference deserves a look.
+      The scores compare words, not meaning. Two different papers by the same first author in the same year, with titles that share most of their words, can still be confused: when such a record is found by searching and its title only partly matches, the result is Details differ, not Matched, so check which paper you meant. Titles that share almost all their words (a score of 0.85 or more) are accepted as the same work.
 
-      The exported list uses the record's details for Matched entries and for Details differ entries whose title still agrees with the record. When the title clearly disagrees (a title score below 0.6, usually a DOI that belongs to a different work), the export keeps the details read from your text instead, so the other work never replaces your reference; correct the DOI before you use the export. Entries that were not found are exported from the details read from your text, and in BibTeX they carry a "% check" comment.
+      The exported list uses the record's details for Matched entries and for Details differ entries whose title still agrees with the record. When the title clearly disagrees (a title score below 0.6, usually a DOI that belongs to a different work), or a record found by searching has a title that only partly matches (a score from 0.6 up to 0.85), the export keeps the details read from your text instead, so the other work never replaces your reference; correct the DOI before you use the export. Entries that were not found are exported from the details read from your text, and in BibTeX they carry a "% check" comment.
 
       The tool checks that a reference points to a real record and that its details agree. It cannot tell whether the source supports the sentence it is cited for, and it is not a plagiarism or AI-writing detector.
   - heading: Speed and rate limits
