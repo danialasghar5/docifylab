@@ -24,16 +24,42 @@ sections:
       Documents gathered from different places often mix sizes: a US Letter bank statement, an A4 certificate, a Legal-size contract and a phone scan that is a size of its own. Some application portals and e-filing systems check page size and reject or flag files that are not all A4 or all Letter. Even when a portal accepts the file, the person reviewing it sees pages jump in size, and printers scale or crop odd pages unpredictably.
 
       Putting every page on one size fixes that. Use A4 for most of the world and US Letter for the United States and Canada, or whatever the form you are filling in asks for.
+  - heading: The sizes, in points
+    body: |-
+      PDF measures pages in points, 72 to the inch. A4 is defined by ISO 216 as 210 × 297 mm, which is 595.28 × 841.89 points. US Letter is 8.5 × 11 inches, exactly 612 × 792 points. Letter is about 6 mm wider and 18 mm shorter than A4, so the two never swap without some scaling or white space. US Legal, common for contracts, is 612 × 1008 points (8.5 × 14 inches).
+
+      A page counts as already the right size when both sides are within 1 point (about 0.35 mm) of the target, so an A4 page stored as a rounded 595 × 842 points is left alone. Such pages are not touched at all, links and all, provided their visible area (the crop box) is the whole page.
   - heading: How resizing works
     body: |-
-      Each page that is not already the chosen size is placed on a new sheet of that size. In Fit mode it is scaled up or down until the whole page fits, keeping its proportions, and centred, so nothing is cut off. In Fill mode it is scaled to cover the whole sheet and whatever sticks out is trimmed. A margin of 5 or 10 mm keeps resized content away from the edges.
+      Each page that is not already the chosen size is placed on a new sheet of that size. In Fit mode it is scaled up or down until the whole page fits, keeping its proportions, and centred, so nothing is cut off. In Fill mode it is scaled to cover the whole sheet and whatever sticks out is trimmed. A margin of 5 or 10 mm (14.17 or 28.35 points) keeps resized content away from the edges; in Fill mode the margin becomes a white border and content is trimmed at its inner edge.
+    formula:
+      - 'available width  = sheet width  − 2 × margin'
+      - 'available height = sheet height − 2 × margin'
+      - 'Fit:   scale = min(available width ÷ page width, available height ÷ page height)'
+      - 'Fill:  scale = max(available width ÷ page width, available height ÷ page height)'
+      - 'offset left   = (sheet width  − page width  × scale) ÷ 2'
+      - 'offset bottom = (sheet height − page height × scale) ÷ 2'
+    after: |-
+      The page is placed as it is, not redrawn as a picture: text stays sharp and selectable and drawings stay vector. Pages that are already the chosen size and orientation are left exactly as they were. With "Keep each page's own" orientation, a page wider than it is tall goes on a landscape sheet, and any other page on a portrait one; content is never turned. A page that a viewer shows rotated keeps its rotation setting, and the sheet is laid out so it still displays the right way.
+  - heading: Worked examples
+    body: |-
+      US Letter to A4, Fit, no margin. The width limits the scale: 595.28 ÷ 612 = 0.9727, against 841.89 ÷ 792 = 1.0630 for the height. The page shrinks to 595.28 × 770.36 points and is centred with 35.76 points (12.6 mm) of white above and below. Everything shrinks by the same 2.7%, so 10-point text becomes about 9.7 points.
 
-      The page is placed as it is, not redrawn as a picture: text stays sharp and selectable and drawings stay vector. Pages that are already the chosen size and orientation are left exactly as they were. With "Keep each page's own" orientation, landscape pages go on a landscape sheet; content is never turned.
+      The same page with a 10 mm margin: the available area is 538.59 × 785.20 points, the scale is 0.8800, the page is drawn 538.59 × 697.00 points, and it sits 28.35 points from the sides and 72.45 points from the top and bottom.
+
+      US Letter to A4, Fill, no margin. Now the larger ratio wins, 1.0630. The page becomes 650.55 × 841.89 points, so 27.64 points (9.75 mm) is trimmed from the left and right edges. Letter documents usually have side margins wider than that, so text is rarely lost, but check full-bleed headers and page numbers in the corners.
+
+      US Legal to A4, Fit: scale 0.8352, drawn 511.15 × 841.89 points with 42.07 points (14.8 mm) of white on each side. Fill would scale to 0.9727 and trim 69.29 points (24.4 mm) from the top and bottom, which can cut off headers and footers, so Fit is the safer choice for Legal pages. An A5 page going onto A4 with Fit is enlarged by 1.4143, the √2 step between ISO sizes.
+  - heading: Fit or fill
+    body: |-
+      Use Fit for anything you submit or archive: nothing can be lost, and the only cost is a white band where the shapes differ. Use Fill when a page must cover the sheet edge to edge, such as a slide or a poster, and you have checked that nothing important sits near the edges that will be trimmed. The result panel reminds you to check the edges after a Fill.
   - heading: Limits
     body: |-
       Links, comments and form fields on a resized page are moved and scaled along with it, and form fields keep working. Links that jump to a spot inside the document may land slightly off on resized pages, because the spot they point to was measured on the old page. Accessibility tags of a tagged PDF may no longer line up with resized pages.
 
-      Fill mode crops: anything outside the visible area is gone from view, including links or fields there. Scaling a small page up does not add detail to scanned images in it. Password-protected PDFs need to be unlocked first with Unlock PDF.
+      Fill mode crops: anything outside the visible area is gone from view, including links or fields there. Resizing uses the page's visible area (the crop box), so content outside it stays out of view, and printer marks such as bleed and trim boxes are removed from resized pages. Scaling a small page up does not add detail to scanned images in it, and scaling a large page down makes small print smaller still.
+
+      Password-protected PDFs need to be unlocked first with Unlock PDF. Several PDFs can be resized at once; each comes back as its own file, named with -a4 or -letter added, or together in a ZIP.
 faq:
   - q: Does resizing lower the quality?
     a: No. The page is placed on the new sheet as it is, not turned into an image, so text and drawings stay sharp at any zoom. Only the scale changes.
@@ -42,8 +68,12 @@ faq:
   - q: Will a landscape page be turned sideways?
     a: No. With "Keep each page's own", a landscape page goes on a landscape sheet. If you choose All portrait, it is scaled down to fit a portrait sheet, still the right way up.
   - q: Why didn't some pages change?
-    a: Pages that are already the chosen size and orientation are left exactly as they were, links and all. The result tells you how many pages were resized.
-related: [resize-pdf-to-letter, compress-pdf-to-1mb, merge-pdf, rotate-pdf]
+    a: Pages that are already the chosen size and orientation, within 1 point, are left exactly as they were, links and all. The result tells you how many pages were resized.
+  - q: Will the text get smaller?
+    a: In Fit mode, by the same factor as the page. Letter to A4 shrinks everything by about 2.7%, which is hard to notice; Legal to A4 shrinks it by about 16.5%.
+  - q: How do I convert an A4 PDF to US Letter?
+    a: Choose US Letter instead of A4 and select Resize PDF. With Fit, an A4 page is scaled by 0.9407 so its height fits Letter's 792 points, leaving a narrow white band on each side.
+related: [resize-pdf-to-letter, compress-pdf-to-1mb, merge-pdf, rotate-pdf, unlock-pdf]
 variants:
   label: Other page sizes
   pages: [resize-pdf-to-letter]

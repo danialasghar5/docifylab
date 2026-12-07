@@ -21,14 +21,38 @@ sections:
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive a document, so your file stays on your device.
   - heading: How the text is put in order
     body: |-
-      A PDF stores text as positioned pieces, not as paragraphs. The tool groups pieces into lines from top to bottom and left to right, and starts a new paragraph where the gap between lines is larger than usual.
+      A PDF stores text as positioned pieces, not as paragraphs. A piece can be a whole line, one word or a single letter, and the file can list them in any order. The tool reads every piece with its position and font size using pdf.js, the open-source PDF engine used in Firefox, and rebuilds the reading order in three steps.
 
-      Pages that contain no text at all are usually scans or photos. They are listed separately, so you know which pages need OCR (optical character recognition). OCR for scanned pages is coming to this tool soon.
+      Lines: pieces are sorted from top to bottom, then left to right. A piece joins the current line when its baseline is within half the font size of the line's baseline (and never less than 1 point), so superscripts and slightly uneven text stay on their line. Within a line, a space is added between two pieces when the gap between them is more than 0.15 of the font size, so words don't run together even when the PDF stores no space characters.
+
+      Paragraphs: the tool measures the distance between each pair of baselines and takes the typical line spacing for the page, the lower median of those distances. A blank line, meaning a new paragraph, goes in where the gap is clearly larger than that.
+    formula:
+      - 'new line       if baseline gap > max(1 pt, ½ × smaller font size)'
+      - 'space          if horizontal gap > 0.15 × font size'
+      - 'new paragraph  if baseline gap > max(1.4 × typical gap, 1.9 × font size)'
+    after: |-
+      Worked example: body text set at 11 points with 13.2-point line spacing, and 24 points between the last line of one paragraph and the first line of the next. The typical gap is 13.2 points, so the paragraph threshold is the larger of 1.4 × 13.2 = 18.48 and 1.9 × 11 = 20.9 points. Ordinary lines (13.2) stay together, and the 24-point gap starts a new paragraph. Both parts of the rule matter: the font-size part stops loose line spacing from splitting every line into its own paragraph.
+
+      Pages with a rotation setting are read in the orientation a viewer shows them, so a landscape page reads across its long side.
+  - heading: What you get
+    body: |-
+      The preview and the download hold the same text. Each page starts with a line such as "--- Page 3 ---", so you can find your place and cite page numbers. A page with no text layer says "[No text layer on this page]" instead of being skipped, so nothing goes missing silently.
+
+      The download is a plain .txt file in UTF-8, named after your PDF, which opens in any text editor and keeps accented letters, symbols and non-Latin scripts. Copy all text puts the same text on your clipboard; if the browser blocks clipboard access, the tool selects the text so you can press Ctrl+C or Cmd+C.
+  - heading: Scanned pages and OCR
+    body: |-
+      Pages that contain no text at all are usually scans or photos. Their words are pictures, so there is nothing to extract. Those pages are listed separately, so you know which pages need OCR (optical character recognition). OCR for scanned pages is coming to this tool soon.
+
+      A page counts as having text if it holds at least one character other than a space, whether it is visible or not. So a scanned page with a typed page number or a stamp added later will show only that, and isn't flagged as a scan. Scans that were already run through OCR, as many scanner apps and office copiers do, carry an invisible text layer behind the image; this tool extracts that layer like any other text, with whatever recognition mistakes it contains.
   - heading: Limits
     body: |-
-      Pages with two or more columns may come out with lines from different columns mixed together. Tables become lines of text separated by spaces, not a spreadsheet.
+      Pages with two or more columns may come out with lines from different columns mixed together, because lines are read across the whole page. Tables become lines of text separated by spaces, not a spreadsheet; use PDF table to CSV for those. Sideways text on an upright page, such as a rotated table, may come out one fragment per line.
 
-      Scanned pages have no text to extract yet. Until OCR arrives, those pages are marked in the output so nothing is silently missing.
+      Running headers, footers, page numbers and footnotes are kept, in the position they sit on the page. Words hyphenated at the end of a line keep their hyphen and line break.
+
+      Some PDFs map their characters to the wrong letters, usually because a font was embedded without a table saying which glyph is which letter (the ToUnicode map in ISO 32000, the PDF standard). The text then comes out as symbols or nonsense even though the page looks fine. No extractor can fix that from the text layer; the page needs OCR instead.
+
+      Text that is hidden on the page, such as text under a black redaction box or in white on white, is still in the file and is extracted too. If you are checking whether a redaction worked, use Check PDF redaction, which reports exactly that.
 faq:
   - q: How do I copy text from a PDF?
     a: Drop the PDF in and select Extract text. The text appears page by page; select Copy all text, or download it as a plain text file.
@@ -36,9 +60,13 @@ faq:
     a: The pages are probably scanned images. Their words are pictures, not text. The tool lists those pages; OCR to turn them into text is coming soon.
   - q: Why is the text from my two-column paper out of order?
     a: The tool reads lines from top to bottom across the whole page, so side-by-side columns can be interleaved. Copy one column at a time from a PDF reader if the order matters.
+  - q: Why does the extracted text look like gibberish?
+    a: The PDF's fonts don't say which letter each shape stands for, so the characters come out wrong. The page looks normal because the shapes are right. Only OCR, which reads the shapes, can recover such text.
+  - q: Can I extract text from a password-protected PDF?
+    a: Yes, if you know the password. Enter it in the password field before you select Extract text.
+  - q: Does it keep the formatting?
+    a: No. The result is plain text with line breaks and blank lines between paragraphs. Fonts, bold, sizes, columns and tables are not kept.
   - q: Is my PDF uploaded?
     a: No. The text is extracted in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
-  - q: Can I extract text from a password-protected PDF?
-    a: Yes, if you know the password. The tool asks for it before reading the file.
-related: [pdf-inspector, pdf-to-jpg, split-pdf, compress-pdf]
+related: [pdf-table-to-csv, check-pdf-redaction, pdf-to-jpg, split-pdf, compress-pdf]
 aliases: [extract text, copy text, pdf to txt, ocr, scanned pdf to text, text layer]
