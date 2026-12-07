@@ -1,13 +1,16 @@
 import { unzlibSync } from 'fflate';
 import {
+  decodePDFRawStream,
   PDFArray,
   PDFDict,
   PDFDocument,
+  PDFHexString,
   PDFName,
   PDFNumber,
   PDFRawStream,
   PDFRef,
   PDFStream,
+  PDFString,
 } from 'pdf-lib';
 import { PdfEngineError, type ProgressFn } from './errors.ts';
 import { loadPdf } from './load.ts';
@@ -32,13 +35,19 @@ export interface CodecTarget {
   height: number;
   /** JPEG quality, 0..1. */
   quality: number;
+  /**
+   * The source colour space has one component (DeviceGray, 1-component ICCBased, Indexed over
+   * grey): the codec must return a 1-channel JPEG. When false, the codec still returns 1 channel
+   * if every decoded pixel is neutral (see grayJpegFromRgba).
+   */
+  grayscale: boolean;
 }
 
 export interface EncodedJpeg {
   bytes: Uint8Array;
   width: number;
   height: number;
-  /** 1 = grayscale JPEG, 3 = colour. Browser canvases always produce 3. */
+  /** 1 = greyscale JPEG (written by gray-jpeg.ts; canvases cannot), 3 = colour. */
   channels: 1 | 3;
 }
 
@@ -139,10 +148,48 @@ type Candidate = {
   height: number;
   /** Output colour space when the codec returns 3 channels (keeps ICCBased RGB). */
   rgbSpace: unknown;
+  /** The source colour space has one component. */
+  gray: boolean;
   source: () => CodecSource;
 };
 
-/** Returns null for images we leave alone (masks, 1-bit, indexed, JPX, CCITT, JBIG2, Decode arrays …). */
+/** Component count of a colour space, or null for spaces we do not re-encode. */
+function components(ctx: PDFDocument['context'], cs: unknown): number | null {
+  if (cs instanceof PDFName) {
+    const n = cs.decodeText();
+    return n === 'DeviceRGB' ? 3 : n === 'DeviceGray' ? 1 : n === 'DeviceCMYK' ? 4 : null;
+  }
+  if (cs instanceof PDFArray && ctx.lookup(cs.get(0))?.toString() === '/ICCBased') {
+    const profile = ctx.lookup(cs.get(1));
+    if (profile instanceof PDFStream) return num(ctx, profile.dict.get(PDFName.of('N')), 0) || null;
+  }
+  return null;
+}
+
+/** Palette bytes of an [/Indexed base hival lookup] space whose base has one component, else null. */
+function greyPalette(ctx: PDFDocument['context'], cs: unknown): Uint8Array | null {
+  if (!(cs instanceof PDFArray) || cs.size() !== 4) return null;
+  if (ctx.lookup(cs.get(0))?.toString() !== '/Indexed') return null;
+  if (components(ctx, ctx.lookup(cs.get(1))) !== 1) return null;
+  const hival = num(ctx, cs.get(2), -1);
+  const lookup = ctx.lookup(cs.get(3));
+  let table: Uint8Array | null = null;
+  if (lookup instanceof PDFString || lookup instanceof PDFHexString) table = lookup.asBytes();
+  else if (lookup instanceof PDFRawStream) {
+    try {
+      table = decodePDFRawStream(lookup).decode();
+    } catch {
+      return null;
+    }
+  }
+  if (!table || hival < 0 || hival > 255 || table.length < hival + 1) return null;
+  const palette = new Uint8Array(256);
+  palette.set(table.subarray(0, hival + 1));
+  for (let i = hival + 1; i < 256; i++) palette[i] = table[hival] as number; // out-of-range: clamp
+  return palette;
+}
+
+/** Returns null for images we leave alone (masks, 1-bit, colour Indexed, JPX, CCITT, JBIG2, Decode arrays …). */
 function asCandidate(doc: PDFDocument, ref: PDFRef, stream: PDFRawStream): Candidate | null {
   const ctx = doc.context;
   const d = stream.dict;
@@ -160,29 +207,26 @@ function asCandidate(doc: PDFDocument, ref: PDFRef, stream: PDFRawStream): Candi
   const filterName = filter instanceof PDFName ? filter.decodeText() : null;
 
   const cs = ctx.lookup(d.get(PDFName.of('ColorSpace')));
-  let colors: number | null = null;
-  let rgbSpace: unknown = PDFName.of('DeviceRGB');
-  if (cs instanceof PDFName) {
-    const n = cs.decodeText();
-    colors = n === 'DeviceRGB' ? 3 : n === 'DeviceGray' ? 1 : n === 'DeviceCMYK' ? 4 : null;
-  } else if (cs instanceof PDFArray && ctx.lookup(cs.get(0))?.toString() === '/ICCBased') {
-    const profile = ctx.lookup(cs.get(1));
-    if (profile instanceof PDFStream) {
-      colors = num(ctx, profile.dict.get(PDFName.of('N')), 0) || null;
-      if (colors === 3) rgbSpace = d.get(PDFName.of('ColorSpace'));
-    }
-  }
+  const palette = greyPalette(ctx, cs);
+  const colors = palette ? 1 : components(ctx, cs);
   if (colors === null) return null;
+  // Keep an ICCBased RGB space when the codec returns colour.
+  const rgbSpace: unknown =
+    cs instanceof PDFArray && colors === 3
+      ? d.get(PDFName.of('ColorSpace'))
+      : PDFName.of('DeviceRGB');
+  const gray = colors === 1;
 
   if (filterName === 'DCTDecode') {
     // CMYK JPEGs decode to RGB in the browser; Adobe-inverted CMYK is common, so skip CMYK.
-    if (colors === 4) return null;
+    if (colors === 4 || palette) return null;
     return {
       ref,
       stream,
       width,
       height,
       rgbSpace,
+      gray,
       source: () => ({ kind: 'jpeg', bytes: stream.getContents(), width, height }),
     };
   }
@@ -199,13 +243,15 @@ function asCandidate(doc: PDFDocument, ref: PDFRef, stream: PDFRawStream): Candi
       width,
       height,
       rgbSpace,
+      gray,
       source: () => {
         const inflated = unzlibSync(stream.getContents());
-        const data = unpredict(inflated, predictor, width, channels).subarray(
+        let data = unpredict(inflated, predictor, width, channels).subarray(
           0,
           width * height * channels,
         );
         if (data.length < width * height * channels) throw new Error('short image data');
+        if (palette) data = data.map((i) => palette[i] as number);
         return { kind: 'raw', image: { width, height, channels, data } };
       },
     };
@@ -313,6 +359,7 @@ export async function recompressImages(
       width: Math.max(1, Math.round(cand.width * scale)),
       height: Math.max(1, Math.round(cand.height * scale)),
       quality,
+      grayscale: cand.gray,
     };
     let encoded: EncodedJpeg;
     try {

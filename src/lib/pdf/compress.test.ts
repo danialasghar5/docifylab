@@ -13,7 +13,8 @@ import {
   settingsFor,
   unpredict,
 } from './compress.ts';
-import { fakeJpeg, makePng, markerPdf, scannedPdf } from './test-fixtures.ts';
+import { encodeGrayJpeg, grayJpegFromRgba } from './gray-jpeg.ts';
+import { fakeJpeg, makePng, markerPdf, pdfJsJpegDecoder, scannedPdf } from './test-fixtures.ts';
 
 /**
  * Stub codec: output size is proportional to pixels × quality, like a real JPEG encoder, and the
@@ -105,7 +106,7 @@ describe('recompressImages', () => {
     expect(r.imagesFound).toBe(2);
     expect(r.imagesReplaced).toBe(2);
     expect(calls[0]?.src.kind).toBe('jpeg');
-    expect(calls[0]?.target).toEqual({ width: 1240, height: 1754, quality: 0.6 });
+    expect(calls[0]?.target).toEqual({ width: 1240, height: 1754, quality: 0.6, grayscale: false });
     const streams = await imageStreams(r.bytes);
     expect(
       streams.every((s) => s.filter === '/DCTDecode' && s.width === 1240 && s.height === 1754),
@@ -305,5 +306,224 @@ describe('compressToTarget', () => {
     await expect(compressToTarget(await markerPdf(1), 0)).rejects.toMatchObject({
       code: 'INVALID_OPTION',
     });
+  });
+});
+
+// ---- greyscale ----
+
+const jpegDecoder = pdfJsJpegDecoder;
+
+/**
+ * A Node stand-in for the browser codec: decodes and resizes (pdf.js for JPEG, nearest-neighbour
+ * for raw), then makes the same grey-or-colour decision as browserImageCodec. Colour output is a
+ * stub JPEG sized like a 3-component encode, which is all the colour path needs here.
+ */
+async function nodeCodec() {
+  const decodeJpeg = await jpegDecoder();
+  const calls: CodecTarget[] = [];
+  const codec: ImageCodec = {
+    async transcode(src, target) {
+      calls.push(target);
+      const { width: w, height: h } = target;
+      const rgba = new Uint8Array(w * h * 4);
+      if (src.kind === 'jpeg') {
+        const rgb = decodeJpeg(src.bytes).getData({ width: w, height: h, forceRGB: true });
+        for (let i = 0; i < w * h; i++) {
+          rgba.set(rgb.subarray(i * 3, i * 3 + 3), i * 4);
+          rgba[i * 4 + 3] = 255;
+        }
+      } else {
+        const { image } = src;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const sx = Math.floor((x * image.width) / w);
+            const sy = Math.floor((y * image.height) / h);
+            const j = (sy * image.width + sx) * image.channels;
+            const o = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++)
+              rgba[o + c] = image.data[image.channels === 1 ? j : j + c] as number;
+            rgba[o + 3] = 255;
+          }
+        }
+      }
+      const grey = grayJpegFromRgba(rgba, w, h, target.quality, target.grayscale);
+      if (grey) return { bytes: grey, width: w, height: h, channels: 1 };
+      return {
+        bytes: fakeJpeg(w, h, { padBytes: Math.round(w * h * target.quality * 0.3) }),
+        width: w,
+        height: h,
+        channels: 3,
+      };
+    },
+  };
+  return { codec, calls };
+}
+
+/** Paper-like texture: light background, darker "text" bands, some noise. */
+function scanPixels(w: number, h: number): Uint8Array {
+  let seed = 11;
+  return new Uint8Array(w * h).map((_, i) => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    const y = Math.floor(i / w);
+    return (y % 24 < 6 && (i % w) % 9 < 6 ? 40 : 235) + (seed % 12);
+  });
+}
+
+async function singleImagePdf(
+  dict: Record<string, unknown>,
+  data: Uint8Array,
+  pagePt: [number, number],
+  extra?: (doc: PDFDocument) => Record<string, unknown>,
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const stream = doc.context.stream(data, {
+    Type: 'XObject',
+    Subtype: 'Image',
+    BitsPerComponent: 8,
+    ...dict,
+    ...(extra ? extra(doc) : {}),
+  });
+  const ref = doc.context.register(stream);
+  doc.addPage(pagePt).node.newXObject('Im', ref);
+  return doc.save();
+}
+
+async function onlyImage(bytes: Uint8Array) {
+  const doc = await PDFDocument.load(bytes);
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+    if (
+      obj instanceof PDFRawStream &&
+      obj.dict.get(PDFName.of('Subtype'))?.toString() === '/Image'
+    ) {
+      return {
+        colorSpace: String(obj.dict.get(PDFName.of('ColorSpace'))),
+        filter: String(obj.dict.get(PDFName.of('Filter'))),
+        bytes: obj.getContents(),
+      };
+    }
+  }
+  throw new Error('no image');
+}
+
+describe('greyscale images', () => {
+  it('keeps a greyscale JPEG scan greyscale: DeviceGray, 1 component, smaller', async () => {
+    const w = 1200;
+    const h = 1600;
+    const scan = encodeGrayJpeg(scanPixels(w, h), w, h, 0.97);
+    const doc = await PDFDocument.create();
+    const img = await doc.embedJpg(scan); // pdf-lib marks 1-component JPEGs DeviceGray
+    doc.addPage([288, 384]).drawImage(img, { x: 0, y: 0, width: 288, height: 384 }); // 300 DPI
+    const src = await doc.save();
+    expect((await onlyImage(src)).colorSpace).toBe('/DeviceGray');
+
+    const { codec, calls } = await nodeCodec();
+    const r = await compressPdf(src, { codec });
+    expect(calls[0]).toMatchObject({ grayscale: true, width: 600, height: 800 });
+    expect(r.mode).toBe('images');
+    expect(r.size).toBeLessThan(src.byteLength);
+    const out = await onlyImage(r.bytes);
+    expect(out).toMatchObject({ colorSpace: '/DeviceGray', filter: '/DCTDecode' });
+    const decoded = (await jpegDecoder())(out.bytes);
+    expect(decoded).toMatchObject({ width: 600, height: 800, numComponents: 1 });
+  });
+
+  it('re-encodes Flate DeviceGray and 1-component ICCBased images as grey JPEGs', async () => {
+    const w = 400;
+    const h = 400;
+    const px = scanPixels(w, h);
+    const flateGray = await singleImagePdf(
+      { Width: w, Height: h, ColorSpace: 'DeviceGray', Filter: 'FlateDecode' },
+      zlibSync(px, { level: 1 }),
+      [144, 144],
+    );
+    const iccGray = await singleImagePdf(
+      { Width: w, Height: h, Filter: 'FlateDecode' },
+      zlibSync(px, { level: 1 }),
+      [144, 144],
+      (doc) => ({
+        ColorSpace: [
+          PDFName.of('ICCBased'),
+          doc.context.register(doc.context.stream(new Uint8Array(16), { N: 1 })),
+        ],
+      }),
+    );
+    for (const src of [flateGray, iccGray]) {
+      const { codec, calls } = await nodeCodec();
+      const r = await recompressImages(src, { codec, maxDpi: 300 });
+      expect(r.imagesReplaced).toBe(1);
+      expect(calls[0]?.grayscale).toBe(true);
+      const out = await onlyImage(r.bytes);
+      expect(out.colorSpace).toBe('/DeviceGray');
+      expect((await jpegDecoder())(out.bytes).numComponents).toBe(1);
+      expect(r.bytes.byteLength).toBeLessThan(src.byteLength);
+    }
+  });
+
+  it('expands Indexed images over a grey base to grey pixels', async () => {
+    const w = 300;
+    const h = 300;
+    // Palette of 4 greys, stored in reverse so a wrong lookup is visible.
+    const palette = new Uint8Array([250, 170, 90, 10]);
+    const idx = new Uint8Array(w * h).map((_, i) => i % 4);
+    const src = await singleImagePdf(
+      { Width: w, Height: h, Filter: 'FlateDecode' },
+      zlibSync(idx, { level: 0 }),
+      [72, 72],
+      (doc) => ({
+        ColorSpace: [
+          PDFName.of('Indexed'),
+          PDFName.of('DeviceGray'),
+          3,
+          doc.context.register(doc.context.stream(palette)),
+        ],
+      }),
+    );
+    const { codec, calls } = await nodeCodec();
+    const seen: CodecSource[] = [];
+    const spy: ImageCodec = {
+      transcode: (s, t) => {
+        seen.push(s);
+        return codec.transcode(s, t);
+      },
+    };
+    const r = await recompressImages(src, { codec: spy, maxDpi: 300, minBytes: 0 });
+    expect(calls[0]?.grayscale).toBe(true);
+    const s = seen[0];
+    expect(s?.kind === 'raw' && s.image.channels).toBe(1);
+    if (s?.kind === 'raw') expect([...s.image.data.subarray(0, 3)]).toEqual([250, 170, 90]);
+    expect(r.imagesReplaced).toBe(1);
+    expect((await onlyImage(r.bytes)).colorSpace).toBe('/DeviceGray');
+  });
+
+  it('keeps colour images on the colour path', async () => {
+    const doc = await PDFDocument.create();
+    const png = await doc.embedPng(makePng(500, 500, (x, y) => [x % 256, y % 256, 120]));
+    doc.addPage([120, 120]).drawImage(png, { x: 0, y: 0, width: 120, height: 120 });
+    const { codec, calls } = await nodeCodec();
+    const r = await recompressImages(await doc.save(), { codec, maxDpi: 300, minBytes: 0 });
+    expect(calls[0]?.grayscale).toBe(false);
+    expect(r.imagesReplaced).toBe(1);
+    expect((await onlyImage(r.bytes)).colorSpace).toBe('/DeviceRGB');
+  });
+
+  it('turns an RGB image whose pixels are all neutral into a grey JPEG', async () => {
+    const doc = await PDFDocument.create();
+    const grey = scanPixels(500, 500);
+    const png = await doc.embedPng(
+      makePng(500, 500, (x, y) => {
+        const g = grey[y * 500 + x] as number;
+        return [g, Math.min(255, g + 2), g]; // within the tolerance
+      }),
+    );
+    doc.addPage([120, 120]).drawImage(png, { x: 0, y: 0, width: 120, height: 120 });
+    const src = await doc.save();
+    expect((await onlyImage(src)).colorSpace).toBe('/DeviceRGB');
+    const { codec, calls } = await nodeCodec();
+    const r = await recompressImages(src, { codec, maxDpi: 300, minBytes: 0 });
+    expect(calls[0]?.grayscale).toBe(false);
+    expect(r.imagesReplaced).toBe(1);
+    const out = await onlyImage(r.bytes);
+    expect(out.colorSpace).toBe('/DeviceGray');
+    expect((await jpegDecoder())(out.bytes).numComponents).toBe(1);
   });
 });

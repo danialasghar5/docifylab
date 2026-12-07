@@ -26,9 +26,11 @@ sections:
       Next, photos and scans inside the PDF are resized to a set resolution and saved again as JPEG. Text, fonts and line drawings are left alone, so text stays sharp and selectable. A re-encoded image is kept only if it comes out at least 5% smaller than the image it replaces, and the finished file is never larger than the one you started with: if nothing helps, you get an unchanged copy and the tool tells you so.
   - heading: Which images are changed
     body: |-
-      The image pass works on colour and greyscale photos stored as JPEG, and on 8-bit colour or greyscale images stored with Flate compression, which is how most screenshots and exported charts are kept. Re-encoded images are saved as colour JPEGs.
+      The image pass works on colour and greyscale photos stored as JPEG, and on 8-bit colour or greyscale images stored with Flate compression, which is how most screenshots and exported charts are kept. It also handles 8-bit palette images whose palette is made of greys.
 
-      It leaves alone images under 4 KB, transparency masks, black-and-white (1-bit) images, CMYK images, images with a limited colour palette, and images already stored as JPEG 2000, CCITT fax or JBIG2. Many office scanners save black-and-white pages as CCITT or JBIG2, which are already very compact, so those scans shrink little here.
+      Greyscale stays greyscale. An image stored in grey, or a colour image whose pixels are all grey (red, green and blue within 6 levels of each other, as in a scan saved in colour mode by mistake), is saved as a one-channel greyscale JPEG, which carries one set of brightness values instead of three colour channels and so comes out smaller. Everything else is saved as a colour JPEG.
+
+      It leaves alone images under 4 KB, transparency masks, black-and-white (1-bit) images, CMYK images, palette images whose palette holds colours or that use fewer than 8 bits per pixel, and images already stored as JPEG 2000, CCITT fax or JBIG2. Many office scanners save black-and-white pages as CCITT or JBIG2, which are already very compact, so those scans shrink little here.
 
       Resolution is judged against the page. The tool works out the lowest resolution an image could be shown at, assuming it is stretched to fill the whole page, and scales it down only if that figure is above the level's limit. A small logo or a photo that covers a quarter of the page therefore keeps more pixels than the limit suggests, never fewer. An image used on several pages is judged against the largest of them.
   - heading: The three levels
@@ -65,7 +67,7 @@ sections:
       The search assumes that stronger settings make smaller files, which is nearly always true but not guaranteed, so the result is the gentlest setting found rather than a proven optimum. When no setting meets the target, the tool says so and offers the smallest file it made, which you can still download.
   - heading: Turning pages into images
     body: |-
-      For scans, you can tick "Turn pages into images". Each page is rendered as a single JPEG and a new PDF is built from those pictures. Text, links, bookmarks and form fields do not survive: the result looks like the page but nothing in it can be selected, searched or clicked, and a screen reader cannot read it.
+      For scans, you can tick "Turn pages into images". Each page is rendered as a single JPEG and a new PDF is built from those pictures. A page with no colour on it, by the same test as above, is saved as a greyscale JPEG. Text, links, bookmarks and form fields do not survive: the result looks like the page but nothing in it can be selected, searched or clicked, and a screen reader cannot read it.
 
       Without a target, pages are rendered at the level's resolution and quality (150 DPI at quality 75 for Recommended, 96 DPI at quality 50 for Strong), and the result is kept only if it is smaller than the original. With a target, rendering is used only as a last resort, when no image setting reaches the target. It then runs the same search from quality 85 at 150 DPI down to quality 35 at 50 DPI. The option is ignored with Lossless.
   - heading: Reading the result

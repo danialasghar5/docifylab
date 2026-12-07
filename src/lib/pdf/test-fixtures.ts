@@ -177,3 +177,23 @@ export async function pageTexts(bytes: Uint8Array): Promise<string[]> {
   const { extractText } = await import('./text.ts');
   return (await extractText(bytes)).pages.map((p) => p.text);
 }
+
+export interface DecodedJpeg {
+  width: number;
+  height: number;
+  numComponents: number;
+  getData(o: { width: number; height: number; forceRGB: boolean }): Uint8Array;
+}
+
+/** pdf.js's own JPEG decoder (the one that draws DCTDecode images), for checking our output. */
+export async function pdfJsJpegDecoder(): Promise<(bytes: Uint8Array) => DecodedJpeg> {
+  const { JpegImage } = (await import(
+    // @ts-expect-error untyped build file
+    'pdfjs-dist/image_decoders/pdf.image_decoders.mjs'
+  )) as { JpegImage: new () => DecodedJpeg & { parse(b: Uint8Array): void } };
+  return (bytes) => {
+    const img = new JpegImage();
+    img.parse(bytes);
+    return img;
+  };
+}
