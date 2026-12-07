@@ -1,0 +1,271 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Find tables" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF whose tables you want.">
+  <p class="help" data-page-count aria-live="polite"></p>
+  <fieldset>
+    <legend>Pages</legend>
+    <label class="choice"><input type="radio" name="pages" value="all" checked /> All pages</label>
+    <label class="choice"><input type="radio" name="pages" value="some" /> Only some pages</label>
+  </fieldset>
+  <label class="field" data-show-when="pages=some">
+    Pages to read
+    <input type="text" name="range" placeholder="1-3, 5, 8-" autocomplete="off" spellcheck="false" />
+    <span class="help">Use commas between items. 8- means page 8 to the end.</span>
+  </label>
+  <label class="field">
+    First row is a header
+    <select name="header">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="yes">Yes</option>
+      <option value="no">No</option>
+    </select>
+    <span class="help">Auto-detect treats a first row of words above numbers as column headings.</span>
+  </label>
+  <div class="grid gap-1">
+    <label class="choice">
+      <input type="checkbox" name="join" checked aria-describedby="join-help" />
+      Join tables across pages
+    </label>
+    <span class="help" id="join-help">A table that carries on at the top of the next page, often under a repeated header, becomes one table.</span>
+  </div>
+  <fieldset>
+    <legend>Numbers in the CSV</legend>
+    <label class="choice"><input type="radio" name="numbers" value="keep" checked /> Keep as printed</label>
+    <label class="choice"><input type="radio" name="numbers" value="normalise" /> Plain 1234.56 for spreadsheets</label>
+  </fieldset>
+  <label class="field" data-show-when="numbers=normalise">
+    Numbers in the PDF are written as
+    <select name="decimal">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="point">1,234.56 (US, UK and most English)</option>
+      <option value="comma">1.234,56 (most of Europe)</option>
+    </select>
+    <span class="help">Only cells that are numbers change. Words, dates and codes stay as printed.</span>
+  </label>
+  <div class="grid gap-1">
+    <label class="choice">
+      <input type="checkbox" name="bom" checked aria-describedby="bom-help" />
+      Excel-friendly (UTF-8 with BOM)
+    </label>
+    <span class="help" id="bom-help">Helps Excel show £, € and accented letters. Turn off if an import rejects the file.</span>
+  </div>
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+  <p class="help">Bank or card statement? <a href="/statement-to-csv" target="_top">Statement to CSV</a> reads dates and amounts and checks every running balance.</p>
+</ToolShell>
+<ToolResultStyles />
+<p data-copy-status class="sr-only" aria-live="polite"></p>
+
+<style is:global>
+  .tbl-list { margin-top: 1rem; display: grid; gap: 1.25rem; }
+  .tbl-item { padding-top: 1rem; border-top: 1px solid var(--line); }
+  .tbl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+  .tbl-title { font-size: var(--text-base); font-weight: 650; }
+  .tbl-meta { font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
+  .tbl-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tbl-wrap { margin-top: 0.6rem; max-height: 24rem; overflow: auto; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); }
+  .tbl-wrap:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+  .tbl caption { text-align: left; padding: 0.5rem 0.6rem; font-size: var(--text-xs); color: var(--ink-2); }
+  .tbl th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 600; }
+  .tbl th, .tbl td { padding: 0.35rem 0.6rem; border-top: 1px solid var(--line); vertical-align: top; }
+  .tbl .num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+  .options .help a { color: var(--ink); }
+</style>
+
+<script>
+  import type { CsvCell } from '../lib/statements/csv';
+  import {
+    cellText,
+    detectDecimal,
+    pagesLabel,
+    tableCells,
+    tableCsv,
+    tableFileName,
+    tableHtml,
+    tableTsv,
+    type NumberStyle,
+  } from '../lib/tables/output';
+  import { extractTables, type HeaderOption, type Table } from '../lib/tables/tables';
+  import type { DecimalMark } from '../lib/tables/numbers';
+  import { bindCopy } from '../lib/workspace/calc-ui';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pageSelection, pagesWord } from '../lib/workspace/pdf-options';
+  import { download, type OutputFile, setupTool, ToolInputError } from '../lib/workspace/tool';
+  import { bindReveal, note, watchPageCount } from '../lib/workspace/ui';
+
+  const PREVIEW_LIMIT = 500;
+  const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+
+  function pick<T extends string>(value: FormDataEntryValue | null, allowed: readonly T[], fallback: T): T {
+    return allowed.includes(value as T) ? (value as T) : fallback;
+  }
+
+  function preview(table: Table, cells: CsvCell[][], label: string): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'tbl-wrap';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', `${label}, scrollable`);
+    const t = document.createElement('table');
+    t.className = 'tbl';
+    const body = table.header ? cells.slice(1) : cells;
+    const caption = document.createElement('caption');
+    caption.textContent =
+      body.length > PREVIEW_LIMIT
+        ? `${label}: first ${PREVIEW_LIMIT.toLocaleString('en')} of ${plural(body.length, 'row')} shown (the CSV has them all)`
+        : `${label}: ${plural(body.length, 'row')}`;
+    t.append(caption);
+    const cls = (j: number) => (table.numeric[j] ? 'num' : '');
+    if (table.header) {
+      const thead = document.createElement('thead');
+      const tr = document.createElement('tr');
+      (cells[0] ?? []).forEach((cell, j) => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.className = cls(j);
+        th.textContent = cellText(cell);
+        tr.append(th);
+      });
+      thead.append(tr);
+      t.append(thead);
+    }
+    const tbody = document.createElement('tbody');
+    for (const row of body.slice(0, PREVIEW_LIMIT)) {
+      const tr = document.createElement('tr');
+      row.forEach((cell, j) => {
+        const td = document.createElement('td');
+        td.className = cls(j);
+        td.textContent = cellText(cell);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    }
+    t.append(tbody);
+    wrap.append(t);
+    return wrap;
+  }
+
+  function section(table: Table, index: number, cells: CsvCell[][], file: OutputFile): HTMLElement {
+    const label = `Table ${index + 1}`;
+    const box = document.createElement('section');
+    box.className = 'tbl-item';
+    box.setAttribute('aria-label', label);
+    const head = document.createElement('div');
+    head.className = 'tbl-head';
+    const titles = document.createElement('div');
+    const h = document.createElement('h3');
+    h.className = 'tbl-title';
+    h.textContent = `${label} · ${pagesLabel(table.pages)}`;
+    const meta = document.createElement('p');
+    meta.className = 'tbl-meta';
+    meta.textContent = `${plural(table.rows.length, 'row')} × ${plural(table.numeric.length, 'column')}${table.header ? ' · header row' : ' · no header row'}`;
+    titles.append(h, meta);
+    const actions = document.createElement('div');
+    actions.className = 'tbl-actions';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn-quiet';
+    copy.textContent = 'Copy table';
+    copy.setAttribute('aria-label', `Copy ${label.toLowerCase()}`);
+    bindCopy(copy, () => ({ text: tableTsv(cells), html: tableHtml(cells, !!table.header) }));
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn-quiet';
+    save.textContent = 'Download CSV';
+    save.setAttribute('aria-label', `Download ${file.name}`);
+    save.addEventListener('click', () => download(file));
+    actions.append(copy, save);
+    head.append(titles, actions);
+    box.append(head, preview(table, cells, label));
+    return box;
+  }
+
+  bindReveal();
+  watchPageCount(document.querySelector('[data-page-count]'));
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const pages = pageSelection(options, 'pages to read');
+      const header = pick<HeaderOption>(options.get('header'), ['auto', 'yes', 'no'], 'auto');
+      const join = options.get('join') === 'on';
+      const numbers = pick<NumberStyle>(options.get('numbers'), ['keep', 'normalise'], 'keep');
+      const decimalChoice = pick(options.get('decimal'), ['auto', 'point', 'comma'] as const, 'auto');
+      const bom = options.get('bom') === 'on';
+
+      const engineOpts: { password?: string; pages?: string } = {};
+      if (password) engineOpts.password = password;
+      if (pages) engineOpts.pages = pages;
+      const result = await callEngine('extractTextItems', [await fileBytes(file!), engineOpts], progress);
+      progress(1, 1, 'Finding tables');
+      const r = extractTables(result.pages, { header, join });
+      if (r.status === 'scanned') {
+        throw new ToolInputError(
+          'This PDF has no text layer: it looks like a scan or a photo of pages. Finding tables in a scan needs OCR (text recognition), which is not available here yet, so nothing was converted.',
+        );
+      }
+      if (r.status === 'no-table') {
+        throw new ToolInputError(
+          `No table was found on the ${pagesWord(r.pageCount)} read. The tool looks for rows of text that line up in two or more columns; this PDF may have none, or its tables may be pictures. To get all the text instead, use PDF to Text.`,
+        );
+      }
+
+      const extra = document.createElement('div');
+      if (r.emptyPages.length > 0) {
+        const n = note(
+          `${r.emptyPages.length === 1 ? 'Page' : 'Pages'} ${r.emptyPages.join(', ')} ${r.emptyPages.length === 1 ? 'has' : 'have'} no text layer (likely scanned), so any tables there were not read. OCR is not available yet.`,
+        );
+        n.dataset.tone = 'warn';
+        extra.append(n);
+      }
+      let decimal: DecimalMark = '.';
+      if (numbers === 'normalise') {
+        if (decimalChoice === 'auto') {
+          const found = detectDecimal(r.tables);
+          decimal = found ?? '.';
+          extra.append(
+            note(
+              found === ','
+                ? 'Numbers were read as 1.234,56 (comma for decimals) and written as 1234.56.'
+                : found === '.'
+                  ? 'Numbers were read as 1,234.56 (point for decimals) and written as 1234.56.'
+                  : 'The numbers could be read either way (like 1,234 or 1.234), so they were read as 1,234.56. If that is wrong, choose 1.234,56 and convert again.',
+            ),
+          );
+        } else {
+          decimal = decimalChoice === 'comma' ? ',' : '.';
+        }
+      }
+
+      const list = document.createElement('div');
+      list.className = 'tbl-list';
+      const files: OutputFile[] = [];
+      r.tables.forEach((table, i) => {
+        const cells = tableCells(table, { numbers, decimal });
+        const f: OutputFile = {
+          name: tableFileName(file!.name, i, table),
+          bytes: new TextEncoder().encode(tableCsv(table, { numbers, decimal, bom })),
+          type: 'text/csv;charset=utf-8',
+        };
+        files.push(f);
+        list.append(section(table, i, cells, f));
+      });
+      extra.append(list);
+
+      return {
+        title: `Found ${plural(r.tables.length, 'table')}`,
+        detail: `${pagesWord(r.pageCount)} read`,
+        files,
+        zipName: `${file!.name.replace(/\.[^.]+$/, '') || 'tables'}-tables.zip`,
+        extra,
+      };
+    },
+  });
+</script>

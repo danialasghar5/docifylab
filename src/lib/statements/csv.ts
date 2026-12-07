@@ -9,12 +9,17 @@ export type CsvCell = string | { number: string } | null;
 
 const FORMULA_START = /^[=+\-@\t\r]/;
 
+/** Text a spreadsheet could run as a formula gets a leading apostrophe. Also used for TSV. */
+export function guardFormula(text: string): string {
+  return FORMULA_START.test(text) ? `'${text}` : text;
+}
+
 /** One field: quoted when it holds a comma, quote, line break or edge space. */
 export function csvField(cell: CsvCell): string {
   if (cell === null) return '';
   let s: string;
   if (typeof cell === 'string') {
-    s = FORMULA_START.test(cell) ? `'${cell}` : cell;
+    s = guardFormula(cell);
   } else {
     s = cell.number;
   }

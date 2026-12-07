@@ -1,0 +1,52 @@
+name: PDF table to CSV
+title: Extract tables from a PDF to CSV or Excel | DocifyLab
+description: Pull tables out of reports, papers, invoices and price lists into CSV for Excel or Google Sheets. Preview each table first. Nothing is uploaded.
+lede: Find the tables in a PDF and download each one as a CSV for your spreadsheet. Nothing is uploaded.
+summary: Extract tables from PDF reports, papers and price lists to CSV
+category: convert
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device.
+  - Choose the pages to read, or leave All pages. If the PDF asks for a password to open, enter it.
+  - Leave the header and join options as they are, or change them. To get numbers a spreadsheet can sum, choose Plain 1234.56.
+  - Select Find tables. Each table is previewed with its page, rows and columns.
+  - Copy a table straight into a spreadsheet or document, download it as a CSV, or download every table at once as a ZIP.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. The file and the tables in it are not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+  - heading: How tables are found
+    body: |-
+      A PDF has no idea it holds a table: it only stores pieces of text and where each one sits on the page. The tool groups the pieces into lines, then looks for runs of lines whose text falls into two or more columns with clear gaps between them. Prose, captions and wide gaps end a table, so a page can hold several.
+
+      Columns come from where the text actually sits, so left-aligned words and right-aligned figures both line up. A long entry that spills under the next column is kept in its own column. Lines that hold only words under an entry above, such as a wrapped description, are joined into that cell.
+
+      With Auto-detect, a first row of words (or years) above columns of figures is treated as the header, as is a first row that fills every column of a table of words. Choose Yes or No if the guess is wrong. When a table carries on at the top of the next page, with the header repeated or with its columns in the same places, the two parts are joined into one table and the repeated header is dropped.
+  - heading: Numbers
+    body: |-
+      Keep as printed copies every cell exactly as it appears. Plain 1234.56 rewrites the numbers in columns of figures without thousands separators and with a point for decimals, which every spreadsheet reads the same way. Negatives written as (1,200) or 12.50- become -1200 and -12.50, and currency symbols are dropped. Words, dates and codes are never changed, and no digits are added or rounded away.
+
+      Auto-detect works out from the figures whether the PDF writes 1,234.56 or 1.234,56, and says which it used. Choose it yourself when every figure could be read either way. Text cells that start with =, +, - or @ get a leading apostrophe so a spreadsheet can't run them as formulas.
+  - heading: Limits
+    body: |-
+      The PDF needs a text layer, like files exported from Word, Excel, LaTeX or a reporting system. Scanned or photographed pages, and tables pasted into a PDF as pictures, have no text to read; the tool tells you so, as OCR is not available yet.
+
+      Merged cells that span several columns are put in the first column they cover. Rotated (sideways) tables, tables split into side-by-side halves, and dense tables with no lines and very narrow gaps between columns may come out with columns joined or split. A wrapped line in the first column with no blank cell to give it away can become a row of its own. Always look over the preview before you rely on the file.
+faq:
+  - q: How do I convert a PDF table to Excel?
+    a: Drop the PDF in, select Find tables, then either select Copy table and paste into Excel, or download the CSV and open it in Excel, Google Sheets or Numbers. Keep Excel-friendly ticked so accents and currency symbols show correctly, and save as .xlsx from there if you need to.
+  - q: Is my PDF uploaded anywhere?
+    a: No. The tables are found in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: Why are two columns joined, or one column split?
+    a: Columns are worked out from gaps in the text. When the gaps are very narrow, or a heading or entry runs across two columns, the guess can be off. Check the preview against the PDF, and fix the column in your spreadsheet if needed.
+  - q: Can it read tables from a scanned PDF?
+    a: Not yet. A scan is a picture of the page with no text in it, and this tool does not have OCR. If you can get the original file, export it to PDF again; that PDF will usually contain real text.
+  - q: Is this the right tool for a bank statement?
+    a: It will find the transactions table, but Statement to CSV is built for statements. It reads dates and amounts in US, UK and EU formats and checks every running balance, so you know no row was misread.
+related: [statement-to-csv, pdf-to-text, split-pdf, pdf-to-jpg]
+aliases: [pdf to excel, pdf to csv, extract table from pdf, pdf table to excel, pdf table extractor, pdf to spreadsheet, table from pdf, pdf to google sheets, convert pdf table, data from pdf, pdf report to excel, invoice table to csv]

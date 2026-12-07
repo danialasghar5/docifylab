@@ -9,7 +9,6 @@ export const upcoming: { slug: string; name: string; summary: string; category: 
   { slug: 'organize-pdf', name: 'Organize PDF', summary: 'Reorder, delete and add pages in one view', category: 'organize' },
   { slug: 'scan-to-pdf', name: 'Scan to PDF', summary: 'Turn phone photos of pages into a clean, small PDF', category: 'convert' },
   { slug: 'ocr-pdf', name: 'OCR PDF', summary: 'Make scanned PDFs searchable and selectable', category: 'convert' },
-  { slug: 'pdf-table-to-csv', name: 'PDF table to CSV', summary: 'Pull tables from statements and papers into a spreadsheet', category: 'convert' },
   { slug: 'pdf-to-markdown', name: 'PDF to Markdown', summary: 'Clean Markdown for notes, docs and AI assistants', category: 'convert' },
   { slug: 'pdf-to-pdfa', name: 'PDF to PDF/A', summary: 'Archive-ready PDFs for thesis repositories', category: 'optimize' },
   { slug: 'add-page-numbers', name: 'Add page numbers', summary: 'Number pages with your position, start and format', category: 'edit' },
