@@ -6,6 +6,9 @@ import { getCatalog } from '../lib/catalog';
 import { creator } from '../lib/site';
 
 const cards = await getCatalog();
+// Working tools first; the roadmap sits in its own section below them.
+const liveCards = cards.filter((c) => c.live);
+const soonCards = cards.filter((c) => !c.live);
 
 const filters = [
   ['all', 'All'],
@@ -34,7 +37,7 @@ const jsonLd = [
     <p class="mx-auto mt-4 max-w-[52ch] text-lg text-ink-2">PDF and research tools that run in your browser. Drop a file to see what you can do, or pick a tool below.</p>
     <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-sm font-medium">
       <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
-      0 bytes uploaded · 100% browser-based
+      <span>0 bytes uploaded<span class="hidden sm:inline"> · 100% browser-based</span></span>
       <a href="#privacy" class="text-action">How?</a>
     </p>
     <div class="mx-auto mt-8 max-w-[760px] text-left">
@@ -60,7 +63,15 @@ const jsonLd = [
     <p id="filter-count" class="sr-only" role="status"></p>
 
     <ul id="pdf-tools" class="tool-grid mt-4 grid scroll-mt-24 gap-3">
-      {cards.map((c) => <ToolCard {...c} />)}
+      {liveCards.map((c) => <ToolCard {...c} />)}
+    </ul>
+    <p id="filter-empty" class="mt-8 text-ink-2" hidden>No working tool matches that yet. Try a shorter word, like “pdf” or “cite”.</p>
+
+    <div data-soon-section class="mt-14">
+      <h3 class="text-lg font-bold tracking-[-0.01em]">Coming next</h3>
+      <p class="mt-1 max-w-[60ch] text-sm text-ink-2">Tools we are building now. They open here when they pass the same checks as the ones above.</p>
+      <ul class="tool-grid mt-4 grid gap-3">
+      {soonCards.map((c) => <ToolCard {...c} />)}
       <li data-tool-card data-filter="workflow" data-search="workflow recipe chain automate batch" class="workflow-card sm:col-span-2">
         <div class="flex h-full flex-col justify-between gap-5 rounded-[var(--radius-panel)] p-5">
           <div>
@@ -79,8 +90,8 @@ const jsonLd = [
           </ol>
         </div>
       </li>
-    </ul>
-    <p id="filter-empty" class="mt-8 text-ink-2" hidden>No tool matches that yet. Try a shorter word, like “pdf” or “cite”.</p>
+      </ul>
+    </div>
     <span id="research-lab" class="sr-only"></span>
   </section>
 
@@ -158,6 +169,7 @@ const jsonLd = [
   const count = document.querySelector<HTMLElement>('#filter-count')!;
   const pills = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-pill]')];
   const cardEls = [...document.querySelectorAll<HTMLElement>('[data-tool-card]')];
+  const soonSection = document.querySelector<HTMLElement>('[data-soon-section]')!;
   let active = 'all';
 
   function apply() {
@@ -171,7 +183,10 @@ const jsonLd = [
       card.hidden = !hit;
       if (hit && f !== 'workflow') shown++;
     }
-    empty.hidden = shown > 0;
+    // Live tools decide the empty message; the roadmap section hides when none of it matches.
+    const liveShown = cardEls.some((c) => !c.hidden && !c.closest('[data-soon-section]'));
+    empty.hidden = liveShown;
+    soonSection.hidden = !cardEls.some((c) => !c.hidden && c.closest('[data-soon-section]') && c.dataset.filter !== 'workflow') && !(active === 'all' && !q);
     count.textContent = `${shown} ${shown === 1 ? 'tool' : 'tools'} shown`;
   }
 

@@ -18,7 +18,7 @@ interface Props {
 const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro.props;
 ---
 <div data-tool-shell class="grid gap-6 lg:grid-cols-[1fr_20rem]">
-  <div class="min-w-0">
+  <div class="tool-main min-w-0">
     <SpecimenTray accept={accept} kind={kind} multiple={multiple} capacityMb={capacityMb} />
     <div data-progress class="mt-4" hidden>
       <div class="h-2 overflow-hidden rounded-full bg-surface"><div data-bar class="h-full w-0 rounded-full bg-[var(--cat,var(--action))] transition-[width] duration-300"></div></div>
@@ -38,6 +38,12 @@ const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro
 </div>
 
 <style is:global>
+  /* On wide screens the tray fills the column beside the options, so there is no dead gap under it. */
+  @media (min-width: 64rem) {
+    [data-tool-shell] > .tool-main { display: flex; flex-direction: column; }
+    [data-tool-shell] > .tool-main > specimen-tray { flex: 1; display: flex; flex-direction: column; }
+    [data-tool-shell] > .tool-main > specimen-tray > .tray-well { flex: 1; }
+  }
   .options label.field { display: grid; gap: 0.35rem; font-size: var(--text-sm); font-weight: 500; }
   .options .help { font-size: var(--text-xs); font-weight: 400; color: var(--ink-2); }
   .options input[type='text'], .options input[type='password'], .options input[type='number'], .options select {
