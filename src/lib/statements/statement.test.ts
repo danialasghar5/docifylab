@@ -447,3 +447,69 @@ describe('layout details', () => {
     expect(prose.status).toBe('no-table');
   });
 });
+
+describe('format auto-detection', () => {
+  const rows = (dates: string[], amounts = ['1.00', '2.00', '3.00']) =>
+    dates.map((d, i) => [d, `Purchase ${i + 1}`, amounts[i] ?? '1.00', null, null]);
+
+  it('reads day-first month names ("3 Mar") as UK/IE/AU/CA without a £ sign', async () => {
+    const r = await convert([{ columns: US_COLS, rows: rows(['3 Mar', '03 Mar 2026', '3rd March']) }]);
+    expect(r.format).toBe('uk');
+    expect(r.formatNote).toMatch(
+      /^Detected UK\/IE\/AU\/CA format: dates are written day first \(3 Mar\)/,
+    );
+  });
+
+  it('reads month-first month names ("Mar 3") as US without a $ sign', async () => {
+    const r = await convert([{ columns: US_COLS, rows: rows(['Mar 3', 'Mar 4, 2026', 'March 5th']) }]);
+    expect(r.format).toBe('us');
+    expect(r.formatNote).toMatch(/^Detected US format: dates are written month first \(Mar 3\)/);
+  });
+
+  it('uses month-name dates to settle ambiguous numeric dates', async () => {
+    const r = await convert([
+      { columns: US_COLS, rows: rows(['03/04/2026', '5 Apr 2026', '06/04/2026']) },
+    ]);
+    expect(r.format).toBe('uk');
+    expect(r.formatNote).toMatch(/dates are written day first \(5 Apr 2026\)/);
+    expect(r.transactions.map((t) => t.iso)).toEqual(['2026-04-03', '2026-04-05', '2026-04-06']);
+  });
+
+  it('lets a numeric day over 12 decide, and says when month names disagree', async () => {
+    const r = await convert([
+      { columns: US_COLS, rows: rows(['Mar 2', '14/03/2026', '15/03/2026']) },
+    ]);
+    expect(r.format).toBe('uk');
+    expect(r.formatNote).toMatch(/dates are day first \(14\/03\/2026\)/);
+    expect(r.formatNote).toMatch(/points the other way: dates are written month first \(Mar 2\)/);
+  });
+
+  it('reads 1.234,56 amounts with day-first month names as EU', async () => {
+    const r = await convert([
+      {
+        columns: US_COLS,
+        rows: rows(['03 Nov 2026', '10 Nov 2026', '12 Nov 2026'], ['84,15', '1.250,00', '3,20']),
+      },
+    ]);
+    expect(r.format).toBe('eu');
+    expect(r.formatNote).toMatch(
+      /^Detected EU format: amounts use a decimal comma \(1\.234,56\) and dates are written day first \(03 Nov 2026\)/,
+    );
+    expect(r.transactions.map((t) => t.debit)).toEqual([8415, 125000, 320]);
+  });
+
+  it('says so when the dates give no order', async () => {
+    const r = await convert([
+      { columns: US_COLS, rows: rows(['2026-03-03', '2026-03-04', '2026-03-05']) },
+    ]);
+    expect(r.format).toBe('us');
+    expect(r.formatNote).toMatch(/^Assumed US format: no date shows whether the day or the month/);
+  });
+
+  it('says so when month names are written both ways', async () => {
+    const r = await convert([{ columns: US_COLS, rows: rows(['3 Mar', 'Mar 4', '5 Mar']) }]);
+    expect(r.formatNote).toMatch(/conflict/);
+    expect(r.formatNote).toMatch(/3 Mar/);
+    expect(r.formatNote).toMatch(/Mar 4/);
+  });
+});

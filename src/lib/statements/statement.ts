@@ -347,6 +347,11 @@ function keywordAmounts(
 // ---------------------------------------------------------------------------------------------
 // Format detection
 
+interface OrderClue {
+  order: DateOrder;
+  why: string;
+}
+
 function detectFormat(
   dates: string[],
   amounts: string[],
@@ -354,51 +359,78 @@ function detectFormat(
 ): { format: StatementFormat; note: string } {
   const decimal = detectDecimalMark(amounts);
   const ev = dateOrderEvidence(dates);
+  const ex = ev.examples;
   const numeric = dates.filter((d) => /^\d{1,2}[./-]\d{1,2}/.test(d.trim()));
-  const example = (pred: (d: string) => boolean) => dates.find(pred) ?? dates[0] ?? '';
-  let order: DateOrder | null = null;
-  let why = '';
-  if (ev.dmy > ev.mdy) {
-    order = 'DMY';
-    why = `dates are day first (${example((d) => Number(d.split(/[./-]/)[0]) > 12)})`;
-  } else if (ev.mdy > ev.dmy) {
-    order = 'MDY';
-    why = `dates are month first (${example((d) => Number(d.split(/[./-]/)[1]) > 12)})`;
-  } else if (numeric.length > 0 && ev.dots > numeric.length / 2) {
-    order = 'DMY';
-    why = 'dates are written with dots, day first';
-  } else if (numeric.length > 0) {
-    const mdy = chronologyScore(numeric.map((d) => parseDate(d, 'MDY')));
-    const dmy = chronologyScore(numeric.map((d) => parseDate(d, 'DMY')));
-    if (mdy !== dmy) {
-      order = mdy > dmy ? 'MDY' : 'DMY';
-      why = `the dates only run in order when read ${order === 'MDY' ? 'month' : 'day'} first`;
+  // Direct evidence, strongest first: numeric dates with a day over 12, then month-name dates.
+  const clues: OrderClue[] = [];
+  const conflicts: string[] = [];
+  const weigh = (dayFirst: number, monthFirst: number, verb: string, d?: string, m?: string) => {
+    if (dayFirst > monthFirst) clues.push({ order: 'DMY', why: `dates ${verb} day first (${d})` });
+    else if (monthFirst > dayFirst)
+      clues.push({ order: 'MDY', why: `dates ${verb} month first (${m})` });
+    if (dayFirst > 0 && monthFirst > 0) conflicts.push(`${d} is day first but ${m} is month first`);
+  };
+  weigh(ev.dmy, ev.mdy, 'are', ex.dmy, ex.mdy);
+  weigh(ev.dayName, ev.nameDay, 'are written', ex.dayName, ex.nameDay);
+  // Weaker, indirect evidence, used only when nothing above decides.
+  if (clues.length === 0 && numeric.length > 0) {
+    if (ev.dots > numeric.length / 2) {
+      clues.push({ order: 'DMY', why: 'dates are written with dots, day first' });
+    } else {
+      const mdy = chronologyScore(numeric.map((d) => parseDate(d, 'MDY')));
+      const dmy = chronologyScore(numeric.map((d) => parseDate(d, 'DMY')));
+      if (mdy !== dmy) {
+        const order: DateOrder = mdy > dmy ? 'MDY' : 'DMY';
+        clues.push({
+          order,
+          why: `the dates only run in order when read ${order === 'MDY' ? 'month' : 'day'} first`,
+        });
+      }
     }
   }
   const amountWhy =
     decimal === ','
       ? 'amounts use a decimal comma (1.234,56)'
       : 'amounts use a decimal point (1,234.56)';
+  const caveat = (order: DateOrder) => {
+    const parts: string[] = [];
+    const against = clues.filter((c) => c.order !== order).map((c) => c.why);
+    if (against.length > 0) parts.push(`Some evidence points the other way: ${against.join('; ')}.`);
+    if (conflicts.length > 0) parts.push(`The dates conflict: ${conflicts.join('; ')}.`);
+    if (parts.length === 0) return '';
+    return ` ${parts.join(' ')} If dates come out wrong, choose the other statement format and convert again.`;
+  };
+  const chosen = clues[0];
   if (decimal === ',') {
-    return { format: 'eu', note: `Detected EU format: ${amountWhy}${why ? ` and ${why}` : ''}.` };
+    const why = chosen?.order === 'DMY' ? ` and ${chosen.why}` : '';
+    return { format: 'eu', note: `Detected EU format: ${amountWhy}${why}.${caveat('DMY')}` };
   }
-  if (order === 'DMY')
-    return { format: 'uk', note: `Detected UK/IE/AU/CA format: ${why}, and ${amountWhy}.` };
-  if (order === 'MDY')
-    return { format: 'us', note: `Detected US format: ${why}, and ${amountWhy}.` };
-  const dayFirstCurrency = /£|€|\b(?:GBP|EUR|AUD|NZD)\b/.test(text);
-  const format: StatementFormat = dayFirstCurrency ? 'uk' : 'us';
-  if (numeric.length === 0) {
+  if (chosen) {
+    const format: StatementFormat = chosen.order === 'DMY' ? 'uk' : 'us';
     return {
       format,
-      note: `Detected ${FORMATS[format].label} format: dates use month names, so their order is not in doubt, and ${amountWhy}.`,
+      note: `Detected ${FORMATS[format].label} format: ${chosen.why}, and ${amountWhy}.${caveat(chosen.order)}`,
     };
   }
+  // No date settles the order: fall back on the currency.
+  const currency = /£|€|\b(?:GBP|EUR|AUD|NZD)\b/.exec(text);
+  const format: StatementFormat = currency ? 'uk' : 'us';
+  const noOrder =
+    conflicts.length > 0
+      ? `the dates conflict (${conflicts.join('; ')})`
+      : numeric.length > 0
+        ? `every date could be read either way (e.g. ${numeric[0]})`
+        : 'no date shows whether the day or the month comes first';
+  const fallback = currency
+    ? `the statement shows ${currency[0]}, so day first was assumed`
+    : 'the statement shows no £, €, GBP, EUR, AUD or NZD, so month first was assumed';
+  const effect =
+    numeric.length > 0
+      ? 'If that is wrong, choose the other statement format and convert again.'
+      : 'No date is written in numbers alone, so this does not change how the dates are read.';
   return {
     format,
-    note: `Assumed ${FORMATS[format].label} format: every date could be read either way (e.g. ${numeric[0]}), so ${
-      format === 'us' ? 'month' : 'day'
-    } first was assumed. If that is wrong, choose the other statement format and convert again.`,
+    note: `Assumed ${FORMATS[format].label} format: ${noOrder}, and ${fallback}. ${effect}`,
   };
 }
 
