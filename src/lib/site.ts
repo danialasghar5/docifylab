@@ -13,9 +13,8 @@ export const serviceOrigins: Record<string, string> = {
 
 /**
  * Public contact address shown on /contact, /privacy and /terms.
- * TODO(owner): confirm this inbox exists and is monitored before launch. The code already sends this
- * address to Crossref and OpenAlex as the polite-pool contact (DEFAULT_MAILTO in
- * src/lib/research/resolve.ts); that alone does not make it a monitored inbox.
+ * Forwarded to the owner by Cloudflare Email Routing. Also sent to Crossref and OpenAlex as the
+ * polite-pool contact (DEFAULT_MAILTO in src/lib/research/resolve.ts).
  */
 export const contactEmail = 'contact@docifylab.org';
 

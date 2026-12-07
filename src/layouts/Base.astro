@@ -11,6 +11,7 @@ interface Props {
 const { title, description, jsonLd = [] } = Astro.props;
 // build.format 'file' makes the build-time path end in .html; canonical URLs are extensionless.
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/', Astro.site);
+const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 <!doctype html>
 <html lang="en">
@@ -34,6 +35,9 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/i
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Set theme before first paint: saved choice, else system preference. -->
     <script is:inline src="/theme-init.js"></script>
+    {/* Cloudflare Web Analytics (cookieless). Set PUBLIC_CF_ANALYTICS_TOKEN as a build variable to enable.
+        Content pages only: Workspace.astro never loads it, so it can't see files (see /privacy). */}
+    {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })} />}
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
     <slot name="head" />
   </head>
