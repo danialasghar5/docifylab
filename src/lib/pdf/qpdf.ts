@@ -151,8 +151,9 @@ export function isEncrypted(bytes: Uint8Array): boolean {
 export type PasswordCheck = 'not-encrypted' | 'correct' | 'incorrect';
 
 /**
- * qpdf --requires-password exits 3 when the given password opens an encrypted file, and 2 on an
- * invalid password (or an unencrypted file, which isEncrypted rules out first).
+ * qpdf --requires-password exits 3 when the given password opens an encrypted file, 0 when a
+ * password is still required (the given one is wrong), and 2 for an unencrypted file (which
+ * isEncrypted rules out first). Anything other than 3 is treated as a wrong password.
  */
 export async function checkPassword(bytes: Uint8Array, password: string): Promise<PasswordCheck> {
   if (!isEncrypted(bytes)) return 'not-encrypted';
