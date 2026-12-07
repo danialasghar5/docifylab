@@ -1,0 +1,133 @@
+name: Verify PDF signature
+title: Verify a PDF digital signature in your browser | DocifyLab
+description: Check each digital signature in a PDF, whether the signed bytes are intact, who the certificate names and what changed after signing. Nothing is uploaded.
+lede: Check whether each digital signature in a PDF is intact, who its certificate names, and whether the document was changed after signing. Nothing is uploaded.
+summary: Check PDF signatures, their certificates and changes after signing
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop the signed PDF into the tray, or choose it from your device. If it has an open password you can leave the password empty, because the signature data isn't encrypted; enter it if you also want to see the name, reason and location written in each signature field.
+  - Select Verify signatures. Every signature and document timestamp in the file is checked in your browser.
+  - Read the status line at the top of each signature card. It says whether the signature is intact, broken, or couldn't be verified, and why.
+  - Read the coverage lines. They say whether the signature covers the whole file and, if the file was saved again after signing, what each later revision changed. A change to page content is the one to look at closely.
+  - Open the certificate chain to see who the certificate names, who issued it, its serial number, its validity on the signing date and its SHA-256 fingerprint. Then check trust as described below, and download the report to keep a record of the check.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read and checked by code running in this browser tab. Nothing is uploaded to DocifyLab or anyone else: the hashing and the signature checks use the cryptography built into your browser.
+
+      The check runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files. It cannot contact any other site. That is also why it doesn't ask a certificate authority whether a certificate was revoked: doing so would mean sending details of the certificate across the internet.
+  - heading: What the statuses mean
+    body: |-
+      Each signature gets one of three status lines, and every result also carries this line: "Trust not evaluated: we don't check whether the certificate was issued by an authority your organisation trusts, or whether it was revoked."
+
+      "Signature intact: the signed bytes match the signature" means the parts of the file the signature covers hash to the value inside the signature, and the signature over that value checks out with the public key in the signer's certificate. Nobody has changed a byte of the signed range since it was signed.
+
+      "Signature broken: the signed bytes have changed" means the hash of the signed parts of the file no longer matches the hash recorded in the signature, so something in the signed range was altered after signing. "Signature broken: the signature doesn't match the signer's certificate" means the recorded hash matches but the signature over it doesn't verify with the certificate's key: the signed data inside the signature was altered, or it was signed with a different key.
+
+      "Couldn't verify" comes with a reason, such as a byte range that doesn't point at the signature, signature data that is cut short or unreadable, a certificate missing from the signature, or a format or algorithm this browser can't check. It is not a finding against the document; it means this tool can't say either way.
+  - heading: How the check works
+    body: |-
+      A signed PDF keeps its signature in a dictionary with two key entries. /ByteRange lists two stretches of the file, from the start to just before the signature and from just after it to the end of that save. /Contents holds the signature itself, a CMS (PKCS #7) SignedData structure written as hexadecimal and padded with zeros. The tool reads both straight from the raw bytes of the file, then runs these steps in order. If the byte range fails, nothing else is checked.
+    formula:
+      - '1  byte range   starts at 0; the gap between the two ranges is exactly'
+      - '                the /Contents hex string, < and > included; the'
+      - '                ranges don''t overlap or run past the file; a note'
+      - '                if the second range doesn''t end at a %%EOF'
+      - '2  digest       hash of both ranges, with the SignerInfo''s'
+      - '                algorithm: SHA-1, SHA-256, SHA-384 or SHA-512'
+      - '3  compare      digest = messageDigest in the signed attributes'
+      - '                adbe.pkcs7.sha1: the content = SHA-1 of the ranges'
+      - '                ETSI.RFC3161: the token''s imprint = hash of the ranges'
+      - '4  signature    verify the DER of the signed attributes (as a SET)'
+      - '                with the signer certificate''s key: RSA PKCS #1 v1.5,'
+      - '                RSA-PSS, ECDSA P-256, P-384 or P-521, Ed25519 where'
+      - '                the browser supports it'
+      - '5  chain        each certificate checked with the key of the'
+      - '                certificate whose subject is its issuer'
+      - '6  timestamp    imprint = hash of the signature value; the timestamp'
+      - '                authority''s own signature checked the same way'
+      - ''
+      - 'intact           steps 1 to 4 pass'
+      - 'broken           step 3 or step 4 fails'
+      - 'couldn''t verify  step 1 fails, /Contents can''t be read, the signer''s'
+      - '                 certificate is missing, or the format or algorithm'
+      - '                 isn''t supported'
+      - 'steps 5 and 6 and the coverage are reported beside the status;'
+      - 'they never change it'
+    after: |-
+      The signer's certificate is found by the issuer and serial number, or the key identifier, that the signature names. The signing time comes from the signature's signed signingTime attribute; if there is none, from the /M date the signing software wrote, which is the signer's computer clock and is labelled as such. That time is compared with each certificate's validity period. The steps and their results are listed under Checks in the downloadable report, with the hash of the signed bytes.
+  - heading: Worked example
+    body: |-
+      We built a one-page offer letter with a signature field and a salary field. It is signed with an RSA 2048-bit key whose certificate names Jane Example and was issued by a test authority called Example Test CA, with a signing time of 30 November 2026 at 14:05:09 UTC. Then the file was saved twice more: once with a new value in the salary field, and once with the page's text replaced. The tool reports these lines, in this order:
+    formula:
+      - 'Signature intact: the signed bytes match the signature'
+      - 'Signing time: 30 Nov 2026, 14:05:09 UTC (from the signed attributes).'
+      - 'Covers revision 1 of 3: the file was changed after signing.'
+      - 'Revision 2: 1 form field changed. No page content changed.'
+      - 'Revision 3: page content changed (Page 1: content stream replaced).'
+      - 'Certificate chain: Jane Example → Example Test CA (self-signed).'
+      - 'Byte range (ok): Signed bytes 0–548 and 12551–13121; the gap is exactly the /Contents value (12,002 bytes).'
+    after: |-
+      The signature is intact, because the first revision hasn't been touched: the 1,120 signed bytes still hash to the value in the signature. But it covers only the first of three revisions, and the third one replaced what the page says. A reader who only looks at the signature panel could miss that. The salary change is a form fill, which signed forms are often meant to allow; the page change is not.
+
+      Changing a single letter of the signed page text instead, without saving a new revision, gives "Signature broken: the signed bytes have changed". Our tests build both files and check these lines word for word.
+  - heading: Why Adobe says "validity unknown"
+    body: |-
+      Adobe Acrobat and Reader answer two questions about a signature. The first is integrity: is the document unchanged since it was signed? The second is identity: was the certificate issued by an authority Acrobat trusts, and was it still good when it was used? "Signature validity is unknown" almost always means Acrobat couldn't answer the second question, usually because the certificate's issuer isn't in its trust lists, or because it couldn't check revocation. It is not, on its own, a sign that the document was changed.
+
+      This tool answers the first question and shows you the facts you need for the second. Trust not evaluated: we don't check whether the certificate was issued by an authority your organisation trusts, or whether it was revoked. To check trust, open the file in Adobe Acrobat or Reader, which checks certificates against the Adobe Approved Trust List (AATL) and the EU Trusted Lists (EUTL); use the validation service of the authority that issued the certificate; or, for an EU qualified signature, look the issuer up in the EU trusted list browser. The SHA-256 fingerprint in the report lets you compare a certificate with one the issuer publishes.
+  - heading: Electronic signatures and digital signatures
+    body: |-
+      An electronic signature is any electronic sign of agreement: a typed name, a ticked box, a drawn squiggle, an image of a handwritten signature. Laws such as the US ESIGN Act and the EU eIDAS regulation recognise these for many purposes, but there is nothing in them a tool can verify. A picture of a signature on a page can be copied onto any document.
+
+      A digital signature is cryptographic. The signer's software hashes the document and signs the hash with a private key, and attaches a certificate that binds the matching public key to a name. Anyone can then check that the signed bytes are unchanged. Many e-signature services combine the two: the person draws or types a signature, and the service seals the finished PDF with a digital signature in the service's own name. In that case the certificate names the service, not the person, and the service's audit trail is what links the person to the document.
+  - heading: Certification and approval signatures
+    body: |-
+      A certification signature (an author signature) is the first signature in a document and states which changes are allowed after it, with a permission level P. P=1 allows no changes. P=2 allows filling in forms and signing. P=3 also allows comments and other annotations. Every level allows validation data and document timestamps to be added. The tool reports the level and whether the later revisions it found fit it, for example "Certification level P=1: allows no changes after certifying. Later changes go beyond them: form field values."
+
+      Approval signatures are the ordinary kind: each signer signs the document as it stands, and the next signer's software saves a new revision on top. A contract signed by two people therefore has two signatures, and only the last one covers the whole file. That is normal, and each card says what came after it.
+
+      A document timestamp (ETSI.RFC3161) is a signature by a timestamp authority over the bytes, with no person behind it; it is often added for long-term validation together with a document security store (DSS) of certificates, CRLs and OCSP responses. The tool counts what the DSS holds but doesn't use it to check revocation.
+  - heading: Changes after signing
+    body: |-
+      PDFs are saved incrementally: each save appends a new revision ending in %%EOF and leaves earlier bytes in place. That is why a signature can stay intact while the document you see has changed. When a signature's range ends before the end of the file, the tool lists each later revision and sorts what it changed into new signatures, document timestamps, validation data, form fields, comments and annotations, pages added, and page content: a replaced content stream, a replaced image, changed page settings or resources, or pages added, removed or reordered.
+
+      This is a basic sort, meant to tell routine updates from the kind that change what a reader sees. For a fuller account of how a PDF was edited, revision by revision, use Check if PDF was edited.
+  - heading: Limits
+    body: |-
+      No trust or revocation checks: the tool has no trust list, doesn't fetch CRLs or OCSP responses, and doesn't decide whether a certificate is qualified under eIDAS. Algorithms outside the list above, such as DSA, GOST, SM2 and brainpool curves, are reported as couldn't verify, and Ed25519 works only in browsers that support it. The legacy adbe.x509.rsa_sha1 format isn't supported. The chain is built only from certificates inside the signature, so a chain often stops at an issuer that isn't included.
+
+      The change sort looks at the objects each revision writes; it doesn't render pages or compare text. Some changes, such as rewritten objects it can't classify, are counted as other objects rather than explained. In an encrypted file, objects packed in compressed object streams can't be read, and the tool says so.
+
+      An image of a signature on the page is not checked at all, because there is nothing to check.
+faq:
+  - q: How do I verify a digital signature in a PDF?
+    a: |-
+      Drop the PDF into the tool above and select Verify signatures. For each signature it reports whether the signed bytes are intact, who the certificate names and who issued it, when it was signed, and whether the file was changed after signing. Then check trust in Adobe Acrobat or with the certificate's issuer, because this tool doesn't evaluate trust.
+  - q: How can I check if a PDF signature is valid without Adobe?
+    a: |-
+      This tool checks the cryptographic part in your browser with no upload and no software to install. It confirms whether each signature is intact and whether the document was changed afterwards, and shows the certificate chain. It doesn't check trust lists or revocation, so for a signature you must rely on, compare the certificate fingerprint with the issuer or check it in Acrobat as well.
+  - q: What does "signature validity is unknown" mean?
+    a: |-
+      In Adobe Acrobat and Reader it usually means the signer's identity couldn't be confirmed, because the certificate's issuer isn't in Acrobat's trust lists or revocation couldn't be checked. It doesn't by itself mean the document changed. Run the file through this tool to see whether the signature is intact and what was changed after signing.
+  - q: What does "document has been modified since it was signed" mean?
+    a: |-
+      Either the signed bytes were altered, which breaks the signature, or the file was saved again after signing, which leaves the signature intact but adds a new revision. This tool tells the two apart. A broken signature shows "Signature broken: the signed bytes have changed"; a later save shows the coverage line and what each later revision changed, with page content changes flagged.
+  - q: Is a typed or drawn signature a digital signature?
+    a: |-
+      No. A typed name, a drawn squiggle or an image of a handwritten signature is an electronic signature, which may be legally binding, but it has no cryptography to check. If this tool finds no digital signature, it says "No digital signatures found in this PDF." Some e-signature services add a digital signature in their own name when the document is complete; the certificate then names the service.
+  - q: Does this check a qualified electronic signature under eIDAS?
+    a: |-
+      It checks the signature's integrity and shows the certificate, but it doesn't decide whether the signature is qualified. Under eIDAS, a qualified electronic signature needs a qualified certificate from a qualified trust service provider on an EU trusted list, and a qualified signature creation device. Look the issuer up in the EU trusted list browser, or use a qualified validation service.
+  - q: Why does it say "Couldn't verify"?
+    a: |-
+      The reason follows the colon. Common ones are a signature field that was prepared but never signed, signature data that is cut short, a byte range that doesn't point at the signature, a certificate missing from the signature, or an algorithm such as DSA or GOST that the browser can't check. It isn't a finding against the document.
+  - q: Is my document uploaded anywhere?
+    a: |-
+      No. The file is read and checked in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site. That is also why the tool doesn't contact certificate authorities to check revocation.
+related: [check-if-pdf-was-edited, pdf-inspector, check-pdf-redaction, unlock-pdf, protect-pdf, find-personal-data-in-pdf]
+aliases: [verify signature, check pdf signature, validate digital signature, signature validity unknown, digital signature checker, pades, cades, certificate, e-signature, docusign, signed pdf, eidas, qualified signature, document modified since signed]

@@ -1,0 +1,195 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Verify signatures" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the signed PDF you want to check.">
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Not needed to check the signatures. It only lets the tool show the name, reason and location written in each signature field.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .vs-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .vs-verdict[data-tone='intact'] { --vs-tone: var(--success); }
+  .vs-verdict[data-tone='broken'] { --vs-tone: var(--danger); }
+  .vs-verdict[data-tone='unverified'] { --vs-tone: var(--warning); }
+  .vs-verdict[data-tone='none'] { --vs-tone: var(--ink-2); }
+  .vs-headline { font-weight: 650; }
+  .vs-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .vs-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .vs-trust { color: var(--ink); }
+  .vs-muted { color: var(--ink-2); }
+  .vs-cards { margin-top: 1rem; display: grid; gap: 0.9rem; }
+  .vs-card { padding: 0.85rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .vs-card[data-status='intact'] { --vs-tone: var(--success); }
+  .vs-card[data-status='broken'] { --vs-tone: var(--danger); }
+  .vs-card[data-status='unverified'] { --vs-tone: var(--warning); }
+  .vs-title { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+  .vs-status { margin-top: 0.25rem; font-weight: 650; }
+  .vs-facts { margin-top: 0.6rem; display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 0.9rem; font-size: var(--text-sm); }
+  .vs-facts dt { color: var(--ink-2); }
+  .vs-facts dd { overflow-wrap: anywhere; }
+  .vs-lines { margin-top: 0.6rem; display: grid; gap: 0.3rem; font-size: var(--text-sm); }
+  .vs-lines li[data-flag] { padding-left: 0.6rem; box-shadow: inset 3px 0 0 var(--danger); }
+  .vs-more { margin-top: 0.7rem; font-size: var(--text-sm); }
+  .vs-more summary { cursor: pointer; font-weight: 600; }
+  .vs-more summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .vs-certs { margin-top: 0.5rem; display: grid; gap: 0.6rem; }
+  .vs-cert { padding: 0.55rem 0.75rem; border-radius: var(--radius-button); background: var(--surface); }
+  .vs-cert p:first-child { font-weight: 600; }
+  .vs-cert p + p { margin-top: 0.15rem; overflow-wrap: anywhere; }
+  .vs-mono { font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
+  .vs-steps { margin-top: 0.5rem; display: grid; gap: 0.35rem; }
+  .vs-steps li { overflow-wrap: anywhere; }
+  .vs-steps li[data-outcome='fail'] { color: var(--danger); }
+</style>
+
+<script>
+  import type { SignatureCheck, SignatureReport } from '../lib/pdf';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import {
+    cardTitle,
+    certLines,
+    chainLine,
+    coverageLines,
+    docMdpLine,
+    dssLine,
+    headline,
+    reportText,
+    signingTimeLine,
+    stepLine,
+    timestampLine,
+    TRUST_HOW,
+    TRUST_NOTE,
+  } from '../lib/workspace/signature-report';
+  import { rename, setupTool } from '../lib/workspace/tool';
+
+  let uid = 0;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function verdictBox(r: SignatureReport): { box: HTMLElement; headline: HTMLElement } {
+    const h = headline(r);
+    const box = el('section', 'vs-verdict');
+    box.dataset.tone = h.tone;
+    box.setAttribute('aria-label', 'Result of the signature check');
+    const head = el('p', 'vs-headline', h.text);
+    head.tabIndex = -1;
+    box.append(head);
+    for (const d of h.details) box.append(el('p', '', d));
+    box.append(el('p', 'vs-trust', TRUST_NOTE), el('p', 'vs-muted', TRUST_HOW));
+    if (r.dss) box.append(el('p', 'vs-muted', dssLine(r.dss)));
+    return { box, headline: head };
+  }
+
+  function facts(s: SignatureCheck): HTMLElement | null {
+    const rows: [string, string][] = [];
+    const signer = s.signer !== undefined ? s.certificates[s.signer] : undefined;
+    if (signer) rows.push(['Signer (certificate)', signer.subject]);
+    if (s.name) rows.push(['Name written by the software', s.name]);
+    if (s.reason) rows.push(['Reason', s.reason]);
+    if (s.location) rows.push(['Location', s.location]);
+    if (s.contactInfo) rows.push(['Contact', s.contactInfo]);
+    if (s.stringsEncrypted) rows.push(['Name, reason, location', 'Encrypted. Enter the password to show them.']);
+    const time = signingTimeLine(s);
+    if (time) rows.push(['Signing time', time.replace(/^Signing time: /, '')]);
+    if (s.subFilter) rows.push(['Format', [s.subFilter, s.digestAlgorithm, s.signatureAlgorithm].filter(Boolean).join(', ')]);
+    if (rows.length === 0) return null;
+    const dl = el('dl', 'vs-facts');
+    for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', '', v));
+    return dl;
+  }
+
+  function card(s: SignatureCheck, total: number): HTMLElement {
+    const sec = el('section', 'vs-card');
+    sec.dataset.status = s.status;
+    const title = el('h3', 'vs-title', cardTitle(s, total));
+    title.id = `vs-card-${++uid}`;
+    sec.setAttribute('aria-labelledby', title.id);
+    sec.append(title, el('p', 'vs-status', s.statusLine));
+    const f = facts(s);
+    if (f) sec.append(f);
+
+    const lines = el('ul', 'vs-lines');
+    for (const l of coverageLines(s)) {
+      const li = el('li', '', l);
+      if (/page content changed/.test(l)) li.dataset.flag = '';
+      lines.append(li);
+    }
+    for (const l of [docMdpLine(s), timestampLine(s), chainLine(s)]) {
+      if (!l) continue;
+      const li = el('li', '', l);
+      if (/go beyond|doesn't match this signature/.test(l)) li.dataset.flag = '';
+      lines.append(li);
+    }
+    sec.append(lines);
+
+    if (s.certificates.length > 0) {
+      const d = el('details', 'vs-more');
+      d.append(el('summary', '', `Certificates (${s.certificates.length})`));
+      const list = el('div', 'vs-certs');
+      const order = [...s.chain, ...s.certificates.map((_, i) => i).filter((i) => !s.chain.includes(i))];
+      for (const i of order) {
+        const c = s.certificates[i]!;
+        const box = el('div', 'vs-cert');
+        const [first, ...rest] = certLines(c, s.certificates, i === s.signer);
+        box.append(el('p', '', first));
+        for (const l of rest) box.append(el('p', /^(SHA-256|Serial)/.test(l) ? 'vs-mono' : '', l));
+        list.append(box);
+      }
+      d.append(list);
+      sec.append(d);
+    }
+    if (s.steps.length > 0) {
+      const d = el('details', 'vs-more');
+      d.append(el('summary', '', 'Checks, step by step'));
+      const ol = el('ol', 'vs-steps');
+      for (const st of s.steps) {
+        const li = el('li', '', stepLine(st));
+        li.dataset.outcome = st.outcome;
+        ol.append(li);
+      }
+      d.append(ol);
+      sec.append(d);
+    }
+    return sec;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const r = await callEngine('verifySignatures', [await fileBytes(file!), password ? { password } : {}], progress);
+
+      const extra = el('div');
+      const { box, headline: head } = verdictBox(r);
+      extra.append(box);
+      if (r.signatures.length > 0) {
+        const cards = el('div', 'vs-cards');
+        for (const s of r.signatures) cards.append(card(s, r.signatures.length));
+        extra.append(cards);
+      }
+      const n = r.signatures.length;
+      return {
+        title: 'Signature check',
+        detail: `${n} ${n === 1 ? 'signature' : 'signatures'} · ${r.revisions} ${r.revisions === 1 ? 'revision' : 'revisions'}`,
+        files: [
+          {
+            name: rename(file!.name, '-signature-check.txt'),
+            bytes: new TextEncoder().encode(reportText(r, file!.name, new Date())),
+            type: 'text/plain;charset=utf-8',
+          },
+        ],
+        extra,
+        focus: head,
+      };
+    },
+  });
+</script>
