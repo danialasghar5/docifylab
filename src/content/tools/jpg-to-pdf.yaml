@@ -52,7 +52,7 @@ sections:
       PNG and WebP images are placed as they are decoded. If one of those shows up sideways, rotate it in a photo app first, or turn the finished page with Rotate PDF.
   - heading: File formats and quality
     body: |-
-      JPG images are copied into the PDF byte for byte, without re-compressing, so they keep their quality and the PDF ends up close to the total size of the photos. That also means anything stored inside the JPEG file comes along with it, including EXIF details such as the camera model, the date and, if your phone recorded it, the location. Most PDF viewers don't show these, but they can be read from the file. If that matters, remove location data from the photos before you convert them.
+      JPG images are copied into the PDF without re-compressing, so they keep their quality and the PDF ends up close to the total size of the photos. Before a photo goes in, the tool removes the metadata blocks stored inside the JPEG: EXIF (camera model, date taken and, if your phone recorded it, the GPS location), XMP and IPTC details, and comments. The orientation is read first, so pages still come out the right way up. The picture data itself is not touched, and the colour profile is kept so colours look the same.
 
       PNG images are stored losslessly. Transparent areas show the white page behind them. Screenshots and diagrams stay crisp, but photos saved as PNG can make a large PDF; run the result through Compress PDF if you need it smaller.
 
@@ -65,6 +65,8 @@ sections:
 
       If the PDF is too large for an email or a portal, run it through Compress PDF, which can lower the resolution of the photos inside. Choosing A4 or Letter instead of fit to image doesn't by itself make the file smaller, because the JPG data is kept as it is whatever the page size.
 faq:
+  - q: Does the PDF keep my photo's location or camera details?
+    a: No. Before each JPG is added, the tool removes its EXIF, XMP and IPTC metadata, which is where phones store the camera model, the time and the GPS location. The image itself is copied unchanged, so quality is not affected.
   - q: How do I convert several JPGs into one PDF?
     a: Drop all the images in at once, drag them into order, and select Create PDF. Each image becomes one page of the same PDF, named images.pdf; a single image keeps its own file name.
   - q: Why are my photos sideways in other converters?

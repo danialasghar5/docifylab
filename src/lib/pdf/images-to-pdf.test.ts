@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { computePlacement, imagesToPdf, readJpegOrientation, sniffImage } from './images-to-pdf.ts';
+import { computePlacement, imagesToPdf, readJpegOrientation, sniffImage, stripJpegMetadata } from './images-to-pdf.ts';
 import { closePdfJs, getPdfJs, openPdfJs } from './pdfjs.ts';
 import { fakeJpeg, makePng, useLegacyPdfJs } from './test-fixtures.ts';
 
@@ -173,5 +173,27 @@ describe('imagesToPdf', () => {
 
   it('rejects an empty list', async () => {
     await expect(imagesToPdf([])).rejects.toMatchObject({ code: 'EMPTY_INPUT' });
+  });
+});
+
+describe('stripJpegMetadata', () => {
+  const has = (bytes: Uint8Array, text: string) => new TextDecoder('latin1').decode(bytes).includes(text);
+
+  it('drops EXIF (APP1) but keeps the image data and still embeds', async () => {
+    const src = fakeJpeg(40, 30, { orientation: 6 });
+    expect(has(src, 'Exif')).toBe(true);
+    const out = stripJpegMetadata(src);
+    expect(has(out, 'Exif')).toBe(false);
+    expect(readJpegOrientation(out)).toBe(1);
+    // Exactly the APP1 segment is removed; every other byte is unchanged.
+    const app1 = 2 + ((src[4]! << 8) | src[5]!);
+    expect(out).toEqual(new Uint8Array([...src.subarray(0, 2), ...src.subarray(2 + app1)]));
+    const pdf = await imagesToPdf([{ name: 'photo.jpg', bytes: src }]);
+    expect(has(pdf, 'Exif')).toBe(false);
+  });
+
+  it('returns non-JPEG input unchanged', () => {
+    const png = makePng(2, 2);
+    expect(stripJpegMetadata(png)).toBe(png);
   });
 });

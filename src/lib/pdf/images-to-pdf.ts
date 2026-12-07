@@ -50,6 +50,39 @@ export function sniffImage(bytes: Uint8Array): ImageKind {
 }
 
 /**
+ * Removes metadata segments from a JPEG without touching the image data: APP1 (EXIF, including GPS
+ * location, and XMP), APP13 (Photoshop/IPTC) and COM (comments). APP0 (JFIF), APP2 (ICC colour
+ * profile) and APP14 (Adobe colour transform) are kept because decoders need them. Everything from
+ * the start of scan onwards is copied unchanged. Returns the input when it isn't a JPEG it can walk.
+ */
+export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.byteLength < 4 || view.getUint16(0) !== 0xffd8) return bytes;
+  const keep: Uint8Array[] = [bytes.subarray(0, 2)];
+  let dropped = false;
+  let offset = 2;
+  // Walk the header segments; stop at start of scan, end of image, or anything that isn't a marker.
+  while (offset + 4 <= view.byteLength) {
+    const marker = view.getUint16(offset);
+    if ((marker & 0xff00) !== 0xff00 || marker === 0xffda || marker === 0xffd9) break;
+    const end = offset + 2 + view.getUint16(offset + 2);
+    if (end > view.byteLength) return bytes;
+    if (marker === 0xffe1 || marker === 0xffed || marker === 0xfffe) dropped = true;
+    else keep.push(bytes.subarray(offset, end));
+    offset = end;
+  }
+  if (!dropped) return bytes;
+  keep.push(bytes.subarray(offset));
+  const out = new Uint8Array(keep.reduce((n, k) => n + k.length, 0));
+  let at = 0;
+  for (const k of keep) {
+    out.set(k, at);
+    at += k.length;
+  }
+  return out;
+}
+
+/**
  * Reads the EXIF Orientation tag (1–8) from a JPEG. Returns 1 when absent or unreadable.
  */
 export function readJpegOrientation(bytes: Uint8Array): number {
@@ -212,7 +245,8 @@ async function embed(
   }
   try {
     if (kind === 'jpeg') {
-      return { image: await doc.embedJpg(bytes), orientation: readJpegOrientation(bytes) };
+      // Read the orientation first, then drop EXIF/XMP so camera details and GPS never reach the PDF.
+      return { image: await doc.embedJpg(stripJpegMetadata(bytes)), orientation: readJpegOrientation(bytes) };
     }
     return { image: await doc.embedPng(bytes), orientation: 1 };
   } catch {
