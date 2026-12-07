@@ -129,6 +129,32 @@
   /* Avoid one-word last lines in running text. */
   p { text-wrap: pretty; }
   .prose-lab p + p { margin-top: 0.9em; }
+  /* Long-form pages (about, privacy, terms): headings in the sans display face, lists and links. */
+  .prose-lab h2 {
+    font-family: var(--font-sans);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin-top: 2.4em;
+    margin-bottom: 0.6em;
+  }
+  .prose-lab > h2:first-child { margin-top: 0; }
+  .prose-lab h3 {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-top: 1.6em;
+    margin-bottom: 0.4em;
+  }
+  .prose-lab ul { list-style: disc; padding-left: 1.25em; margin-top: 0.9em; }
+  .prose-lab ul + p, .prose-lab p + ul { margin-top: 0.9em; }
+  .prose-lab li + li { margin-top: 0.4em; }
+  .prose-lab li::marker { color: var(--ink-2); }
+  .prose-lab a { color: var(--action); text-decoration: underline; }
+  .prose-lab a:hover { text-decoration-thickness: 2px; }
+  .prose-lab code { font-family: var(--font-mono); font-size: 0.85em; }
   .btn-action {
     display: inline-flex;
     align-items: center;
