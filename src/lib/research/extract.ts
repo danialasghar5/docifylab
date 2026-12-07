@@ -268,6 +268,17 @@ const CLOSED_WORDS = new Set([
 const LINK_WORDS = new Set(['of', 'the', 'to', 'and', 'in', 'on', 'by', 'for', 'at', 'a', 'or']);
 
 /**
+ * Whole words that commonly end a hyphenated compound in academic writing ("decision-making",
+ * "evidence-based", "long-term"). Ordinary word splits almost never leave one of these as the
+ * second half, so when the first half is itself 3+ letters the hyphen is kept.
+ */
+const COMPOUND_TAILS = new Set([
+  'making', 'based', 'related', 'term', 'solving', 'specific', 'oriented', 'level', 'scale',
+  'wide', 'free', 'driven', 'centred', 'centered', 'focused', 'dependent', 'informed',
+  'reported', 'sectional', 'controlled', 'blind', 'matched', 'adjusted', 'friendly', 'taking',
+]);
+
+/**
  * Should a hyphen at a line break be kept? `left` is the token ending in "-", `next` the start of
  * the following line, `context` the surrounding text for spellings used elsewhere.
  */
@@ -286,6 +297,7 @@ function keepHyphen(left: string, next: string, context: string): boolean {
   }
   if (token.includes('-') && LINK_WORDS.has(part)) return true;
   if (CLOSED_WORDS.has(joined)) return false;
+  if (part.length >= 3 && COMPOUND_TAILS.has(rest)) return true;
   return COMPOUND_PREFIXES.has(part) && rest.length >= 4;
 }
 

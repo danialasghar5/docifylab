@@ -128,6 +128,16 @@ describe('joinLines', () => {
     expect(joinLines(['state-of-the-', 'art results'])).toBe('state-of-the-art results');
   });
 
+  it('keeps the hyphen before a common compound second half', () => {
+    expect(joinLines(['shared decision-', 'making in primary care'])).toBe('shared decision-making in primary care');
+    expect(joinLines(['an evidence-', 'based approach'])).toBe('an evidence-based approach');
+    expect(joinLines(['long-', 'term outcomes'])).toBe('long-term outcomes');
+    expect(joinLines(['a cross-', 'sectional survey'])).toBe('a cross-sectional survey');
+    expect(joinLines(['patient-', 'reported outcomes'])).toBe('patient-reported outcomes');
+    // A split word whose second half merely starts like a tail is still joined.
+    expect(joinLines(['an experi-', 'mental design'])).toBe('an experimental design');
+  });
+
   it('removes the hyphen of an ordinary word split, including common prefix look-alikes', () => {
     expect(joinLines(['an experi-', 'ment'])).toBe('an experiment');
     expect(joinLines(['mea-', 'surement error'])).toBe('measurement error');
@@ -147,8 +157,9 @@ describe('joinLines', () => {
     expect(joinLines(['decision-', 'making under risk'], context)).toBe(
       'decision-making under risk',
     );
-    expect(joinLines(['decision-', 'making under risk'])).toBe('decisionmaking under risk');
     expect(joinLines(['a follow-', 'up study'], context)).toBe('a follow-up study');
+    // Without context nothing marks "follow-up" as a compound, so the split is joined.
+    expect(joinLines(['a follow-', 'up study'])).toBe('a followup study');
   });
 });
 
