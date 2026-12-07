@@ -25,6 +25,7 @@ export {
   registerStyle,
   resultToCsl,
   STYLES,
+  trustsRecord,
   StyleUnavailableError,
   toBibtex,
   toRis,

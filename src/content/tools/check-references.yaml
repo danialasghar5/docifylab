@@ -74,7 +74,7 @@ sections:
     body: |
       The scores compare words, not meaning. Two different papers by the same first author in the same year, with titles that share most of their words, can be accepted as the same work. A Matched result that lists a title difference deserves a look.
 
-      The exported list uses the record's details for both Matched and Details differ entries. If a Details differ entry was found only through a wrong DOI, the record may be a different work, so fix or remove those entries before you use the export. Entries that were not found are exported from the details read from your text, and in BibTeX they carry a "% check" comment.
+      The exported list uses the record's details for Matched entries and for Details differ entries whose title still agrees with the record. When the title clearly disagrees (a title score below 0.6, usually a DOI that belongs to a different work), the export keeps the details read from your text instead, so the other work never replaces your reference; correct the DOI before you use the export. Entries that were not found are exported from the details read from your text, and in BibTeX they carry a "% check" comment.
 
       The tool checks that a reference points to a real record and that its details agree. It cannot tell whether the source supports the sentence it is cited for, and it is not a plagiarism or AI-writing detector.
   - heading: Speed and rate limits

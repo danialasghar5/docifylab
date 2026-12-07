@@ -21,6 +21,7 @@ import {
   type StyleId,
   toBibtex,
   toRis,
+  trustsRecord,
   type Verdict,
 } from '../research';
 
@@ -129,8 +130,7 @@ export const doiUrl = (doi: string) =>
   `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}`;
 
 /** True when the result has a record we trust enough to export instead of the parsed text. */
-export const isResolved = (r: CheckResult | undefined) =>
-  !!r?.record && (r.verdict === 'matched' || r.verdict === 'mismatch');
+export const isResolved = (r: CheckResult | undefined) => !!r && trustsRecord(r);
 
 // ---------------------------------------------------------------- running
 

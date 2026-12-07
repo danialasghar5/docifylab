@@ -11,6 +11,7 @@ import {
   openAlexWalker,
 } from './fixtures';
 import { ReferenceChecker } from './index';
+import { resultToCsl, trustsRecord } from './format';
 import { parseReference } from './parse';
 import {
   containerSimilarity,
@@ -134,6 +135,9 @@ describe('resolve verdicts', () => {
       severity: 'major',
       found: 'Deep learning',
     });
+    // The record is a different work: exports must keep the cited reference, not LeCun's paper.
+    expect(trustsRecord(r)).toBe(false);
+    expect(resultToCsl(r).title).toMatch(/memory function of sleep/i);
   });
 
   it('not-found: fabricated title gets the neutral message, never "fake"', async () => {

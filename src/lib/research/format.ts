@@ -255,10 +255,19 @@ export function parsedToCsl(p: ParsedReference, id = nextId('ref')): CslItem {
 }
 
 /** CSL-JSON for a check result: the matched record when there is one, else the parsed fields. */
+/**
+ * Whether a check result's record describes the cited work well enough to export it in place of
+ * the parsed text. A "details differ" match whose title barely agrees (score < 0.6) is usually a
+ * different work reached through a wrong DOI, so its record must not replace the reference.
+ */
+export function trustsRecord(r: CheckResult): boolean {
+  if (!r.record) return false;
+  if (r.verdict === 'matched') return true;
+  return r.verdict === 'mismatch' && (r.scores?.title ?? 1) >= 0.6;
+}
+
 export function resultToCsl(r: CheckResult, id = `ref${r.index + 1}`): CslItem {
-  return r.record && (r.verdict === 'matched' || r.verdict === 'mismatch')
-    ? recordToCsl(r.record, id)
-    : parsedToCsl(r.parsed, id);
+  return trustsRecord(r) ? recordToCsl(r.record!, id) : parsedToCsl(r.parsed, id);
 }
 
 // ---------------------------------------------------------------- output
