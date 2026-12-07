@@ -41,7 +41,13 @@ export function clampRegion(r: Region, size: Size): Region {
  * to the image. Edges round outwards, so a box drawn over part of a pixel covers all of it.
  * Returns null when nothing of it lies inside the image.
  */
-export function rectFromPoints(ax: number, ay: number, bx: number, by: number, size: Size): Region | null {
+export function rectFromPoints(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  size: Size,
+): Region | null {
   const x0 = clamp(Math.floor(Math.min(ax, bx)), 0, size.width);
   const y0 = clamp(Math.floor(Math.min(ay, by)), 0, size.height);
   const x1 = clamp(Math.ceil(Math.max(ax, bx)), 0, size.width);
@@ -83,7 +89,10 @@ export function dragHandle(r: Region, handle: Handle, dx: number, dy: number, si
 export function defaultRegion(size: Size): Region {
   const width = Math.max(1, Math.round(size.width / 4));
   const height = Math.max(1, Math.round(size.height / 8));
-  return clampRegion({ x: (size.width - width) / 2, y: (size.height - height) / 2, width, height }, size);
+  return clampRegion(
+    { x: (size.width - width) / 2, y: (size.height - height) / 2, width, height },
+    size,
+  );
 }
 
 /** Image pixels moved by one arrow-key press: about 8 screen pixels at the current zoom, at least 1. */
@@ -95,4 +104,3 @@ export function keyStep(zoom: number): number {
 export function describeRegion(r: Region): string {
   return `x ${r.x}, y ${r.y}, ${r.width} × ${r.height} px`;
 }
-

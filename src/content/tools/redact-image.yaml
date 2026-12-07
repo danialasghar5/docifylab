@@ -1,0 +1,106 @@
+name: Redact image
+title: Redact an image and remove its metadata | DocifyLab
+description: Black out parts of a JPG, PNG or WebP screenshot or photo, remove EXIF and GPS data, and check the saved copy. Nothing is uploaded.
+lede: Black out names, numbers and faces in a screenshot or photo, strip its metadata, and see the saved copy checked. Nothing is uploaded.
+summary: Black out parts of an image and strip EXIF, GPS and XMP data
+category: security
+phase: 2
+status: live
+network: sealed
+accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+steps:
+  - Drop a JPG, PNG or WebP image into the tray, or choose it from your device or camera roll.
+  - Draw a box over each area to hide. Drag a box to move it, or a corner to resize it. With the keyboard, select Add region, then use the arrow keys to move it and Shift with the arrow keys to resize it. You can also type exact positions and sizes in the list under the picture.
+  - Pick the fill colour. Black is the default; white or any other solid colour works the same way.
+  - Select Redact and save. The image is filled, saved, then opened again and checked.
+  - Read the result, which says whether every region is solid in the saved file and whether any metadata is left, then download the copy.
+sections:
+  - heading: What happens to your image
+    body: |-
+      Your image is opened, redacted and saved by code running in this browser tab. It is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your image stays on your device.
+  - heading: Who it is for
+    body: |-
+      People sending a screenshot of a bank statement, payslip or utility bill to a landlord, lender, employer or government office in the UK, US or EU, who want to hide the account number and transactions that aren't needed. People sharing a photo of a passport, driving licence or ID card who want to hide the document number, signature or photo before sending it to someone who only needs to see the name.
+
+      HR teams sharing a screenshot of a chat or an email in an investigation. Lawyers, paralegals and data protection officers preparing images for disclosure or for a response to a subject access request. Journalists publishing a leaked or supplied screenshot without exposing a source, a phone number or a username.
+
+      In every case the job is the same: take out what shouldn't be seen, in a way that can't be undone, and don't send the hidden information along in the file's metadata.
+  - heading: How it works
+    body: |-
+      The picture is drawn onto a new, blank canvas at its full size. Each region you marked is then replaced with a block of solid colour, written straight into the canvas's pixel data with every pixel fully opaque. There is no separate layer, shape or annotation: the original pixels under a box no longer exist in the canvas.
+
+      The canvas is then saved as a new file. A JPG stays a JPG, saved at quality 0.92. A PNG stays a PNG. A WebP is saved as PNG, which is lossless. Because the file is encoded fresh from pixels, the original's EXIF data (camera, date and time, GPS location, the embedded thumbnail), XMP, IPTC, comments, PNG text entries and anything stored after the end of the original image are not copied. The tool also removes any EXIF, XMP, comment or text block the browser adds while saving, before checking.
+
+      Phone photos are often stored sideways with an orientation tag that tells viewers to turn them. The tool reads that tag from JPG files and turns the picture upright itself, so the boxes you draw land where you see them. The saved copy is upright and has no orientation tag, at the same pixel size as the picture you saw.
+  - heading: The self-check, exactly
+    body: |-
+      After saving, the tool opens the saved bytes again with the browser's image decoder, as a fresh file, and checks two things.
+
+      First, every region. Each pixel inside it is compared with the fill colour, channel by channel. In a PNG every pixel must match exactly and be fully opaque. JPG compression works in 8 × 8 pixel blocks and stores colour at a lower resolution than brightness, so a sharp edge blurs a pixel or two into the box. For a JPG the check therefore skips 2 pixels along each edge of a region and lets each colour channel be up to 24 levels off on the 0 to 255 scale. The original content under a box (text, a face, a barcode) differs from a solid block by far more than that.
+
+      Second, the file's metadata. A JPG must have no APP1 segment (where EXIF and XMP live), no APP13 segment (IPTC and Photoshop data) and no COM comment segment. A PNG must have no tEXt, iTXt, zTXt, eXIf or tIME chunk. Neither may have data after the end of the image.
+    formula:
+      - 'PNG region passes  when  every pixel = fill colour, alpha = 255'
+      - ''
+      - 'JPG region passes  when  for every pixel at least 2 px inside the edges:'
+      - '                         max(|R − R₀|, |G − G₀|, |B − B₀|) ≤ 24'
+      - '                         and alpha = 255'
+      - ''
+      - 'pixels checked in a JPG region  =  (width − 4) × (height − 4)'
+    after: |-
+      Worked example: a 300 × 60 pixel box in a JPG is checked over 296 × 56 = 16,576 pixels. A box thinner than 5 pixels in either direction leaves nothing to check once the edges are skipped; it is still filled the same way, and the result says it wasn't checked.
+
+      A passing result reads like this: "Checked: 3 regions are solid #000000 in the saved file; no EXIF, XMP or text metadata found." For a JPG it also gives the largest channel difference it saw. If anything doesn't match, the result says which region failed and by how many pixels, or which metadata was found, and the copy isn't offered for download.
+  - heading: What the check proves, and what it doesn't
+    body: |-
+      It proves something about the saved file itself, not about what was shown on screen: the areas you marked really are solid colour in the bytes you download, and the file carries none of the metadata blocks listed above.
+
+      It can't tell whether you marked everything that needed hiding. It doesn't read the text in your image, so a second copy of an account number lower down, a name in a reflection, a face in the background or a reference number in a browser tab at the top of a screenshot are your responsibility. Look over the saved copy at full size before you send it.
+
+      It also can't help with information that's visible but not where you expect, such as the last four digits of a card shown elsewhere on the same statement, or details that identify someone in combination (a job title, a date and a place).
+  - heading: Why blur and pixelation aren't offered
+    body: |-
+      Blurring and pixelating look like hiding, but they keep information. Pixelation replaces each square of pixels with its average colour. If the hidden content is text in a known font and size, as it is in a screenshot, someone can render every likely string the same way, pixelate it with the same grid and compare the averages with yours. The closest match gives the text back. Free tools that do this for pixelated screenshots exist, and digits, which have only ten options per position, fall quickest.
+
+      Blur is a mathematical filter applied to the pixels underneath, and a mild blur can be partly undone by sharpening or deconvolution. Faces are vulnerable too: in 2016 researchers at Cornell Tech and the University of Texas at Austin showed that trained neural networks could recognise faces and handwritten digits through pixelation and blur far better than chance.
+
+      A solid block has none of these problems. Every pixel under it gets the same value whatever was there before, so there is nothing left to compare or sharpen.
+  - heading: Why a box in an editor can fail
+    body: |-
+      Many apps let you draw a rectangle over part of an image without changing the image. In Word, PowerPoint and Google Docs a shape placed over a picture is a separate object; anyone with the document can move or delete it. A box added as a comment or annotation in a PDF reader sits on top of the page and can be removed the same way. Image editors that save layers, such as Photoshop's PSD format or layered TIFF files, keep the original pixels on the layer beneath the box.
+
+      Cropping isn't always final either. Office apps keep the cropped-away parts of a picture inside the document unless you choose to delete them. In 2023 the "aCropalypse" flaws showed that the screenshot markup tool on Google Pixel phones and the Windows Snipping Tool could save an edited image over the original file without shortening it, leaving part of the uncropped picture at the end of the file, where it could be recovered.
+
+      Metadata is the other leak. A photo's EXIF data can hold the GPS position where it was taken, the date and time, and the phone model, and some apps don't update the small thumbnail stored inside it after an edit, so the thumbnail can still show the original. This tool avoids all of these by saving a single flat image from pixels, then checking the saved file.
+  - heading: Limits
+    body: |-
+      Only JPG, PNG and WebP are accepted. HEIC and HEIF (the iPhone camera format), AVIF and GIF aren't: browsers can't decode them all, and this tool would rather refuse than guess. On an iPhone, sharing a photo as JPEG, taking a screenshot or setting the camera to Most Compatible gives a JPG; on a Mac, Preview can export one.
+
+      Animated PNG and WebP files are saved as a single still image: the one the browser shows when it can't animate, which for most files is the first frame. A colour profile in the original isn't copied; colours are converted to standard sRGB, which can make very saturated colours from wide-gamut phone screens slightly duller. Semi-transparent pixels in a PNG can shift slightly, most of all nearly transparent ones, because browsers store canvas pixels pre-multiplied by their transparency.
+
+      Saving a JPG again loses a little quality, as any JPG editor does; at quality 0.92 the difference is hard to see. PNG and WebP-to-PNG copies are lossless outside the boxes.
+
+      Very large images need a lot of memory: a 48-megapixel photo takes about 190 MB as raw pixels, and the tool holds a few copies at once. Desktop browsers cap a canvas at a few hundred million pixels (Chrome at about 268 million), and Safari on iPhone and iPad allows far smaller ones. If an image is too large, the tool says so instead of saving a partial copy.
+
+      Some privacy settings and browsers add random noise to pixels read back from a canvas to block fingerprinting. If yours does, the self-check may report a mismatch even though the fill was written correctly; try another browser.
+faq:
+  - q: Is my image uploaded anywhere?
+    a: No. It is opened, redacted and saved in your browser, inside a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: Can a black box drawn by this tool be removed later?
+    a: Not from the saved file. The box isn't placed on top of the picture; the pixels under it are replaced with solid colour and the image is saved as one flat picture. There is no layer, shape or history in the file to undo, and the self-check confirms the colour in the saved bytes.
+  - q: Why can't I blur or pixelate instead?
+    a: Both keep information that can be used to work out what was underneath, especially for text in a screenshot, where the font is known. A solid colour gives every hidden pixel the same value, so nothing is left to reconstruct.
+  - q: Does it remove GPS location and other EXIF data?
+    a: Yes. The copy is encoded fresh from pixels, so EXIF (including GPS, date, camera model and the embedded thumbnail), XMP, IPTC, comments and PNG text entries aren't copied. The result lists what the original contained, saying only whether a GPS location was present, not where.
+  - q: Why did my WebP come back as a PNG?
+    a: PNG is lossless, so the filled regions stay exactly the colour you chose and the check can demand an exact match. Browsers can't all save WebP, and a lossy WebP would blur the edges of each box.
+  - q: Why does the check skip the edges of boxes in a JPG?
+    a: JPG compression blurs sharp edges by a pixel or two, so the pixels right at the border of a box are a mix of the box and its surroundings. The check skips 2 pixels at each edge and allows each colour channel to be up to 24 of 255 levels off; inside that, every pixel must be the fill colour.
+  - q: Does the tool find the personal information for me?
+    a: No. You mark the areas yourself; the tool doesn't read the text in the image. The check confirms the areas you marked are filled and the metadata is gone, not that nothing else in the picture identifies someone.
+  - q: Can I redact a PDF with this?
+    a: Not directly. For a scanned PDF, convert its pages to images with PDF to PNG, redact each one here, and combine them again with JPG to PDF. For a PDF with selectable text, use a PDF redaction tool, then check its output with Check PDF redaction.
+related: [check-pdf-redaction, find-personal-data-in-pdf, pdf-to-png, jpg-to-pdf]
+aliases: [redact image, redact screenshot, black out image, censor image, hide text in image, remove exif, remove gps from photo, strip metadata, exif remover, blur image, pixelate, redact id, redact photo]

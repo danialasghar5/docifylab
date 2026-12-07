@@ -35,7 +35,12 @@ describe('readTiffExif', () => {
 
   it('falls back to DateTime and tells GPS fields without coordinates apart', () => {
     const t = tiff({ dateTime: '2025:12:31 23:59:00', gps: 'fields', artist: 'A. Example' });
-    expect(readTiffExif(t, 0, t.length)).toMatchObject({ date: '2025-12-31 23:59:00', gps: 'fields', people: ['artist'], thumbnail: false });
+    expect(readTiffExif(t, 0, t.length)).toMatchObject({
+      date: '2025-12-31 23:59:00',
+      gps: 'fields',
+      people: ['artist'],
+      thumbnail: false,
+    });
   });
 
   it('returns undefined for bytes that are not TIFF, and never reads past the end', () => {
@@ -53,11 +58,23 @@ describe('readTiffExif', () => {
 
 describe('summariseMetadata', () => {
   it('JPEG with GPS EXIF, XMP, IPTC and a comment: everything is reported, coordinates are not', () => {
-    const jpeg = jpegFile({ exif: tiff(phone), xmp: '<x:xmpmeta/>', iptc: true, comment: 'synthetic', icc: true });
+    const jpeg = jpegFile({
+      exif: tiff(phone),
+      xmp: '<x:xmpmeta/>',
+      iptc: true,
+      comment: 'synthetic',
+      icc: true,
+    });
     const s = summariseMetadata(jpeg, 'jpeg');
     expect(s.exif?.gps).toBe('location');
     expect(s.exif?.make).toBe('Acme');
-    expect(s).toMatchObject({ xmp: true, iptc: true, comment: true, iccProfile: true, extraImages: false });
+    expect(s).toMatchObject({
+      xmp: true,
+      iptc: true,
+      comment: true,
+      iccProfile: true,
+      extraImages: false,
+    });
     expect(JSON.stringify(s)).not.toMatch(/234|345/); // the made-up seconds of arc are never decoded
     expect(hasMetadata(s)).toBe(true);
     // The shared orientation reader sees the same tag.
@@ -85,15 +102,33 @@ describe('summariseMetadata', () => {
       ],
     });
     const s = summariseMetadata(png, 'png');
-    expect(s).toMatchObject({ textKeys: ['Software'], xmp: true, modifiedTime: true, animated: true });
+    expect(s).toMatchObject({
+      textKeys: ['Software'],
+      xmp: true,
+      modifiedTime: true,
+      animated: true,
+    });
     expect(s.exif?.date).toBe('2026-01-02 03:04:05');
   });
 
   it('WebP: EXIF (with or without the JPEG-style prefix), XMP and animation', () => {
-    const prefixed = new Uint8Array([...[69, 120, 105, 102, 0, 0], ...tiff({ model: 'Pocket 7', gps: 'location' })]);
-    const s = summariseMetadata(webpFile([{ type: 'ANIM', data: new Array(6).fill(0) }, { type: 'EXIF', data: prefixed }, { type: 'XMP ', data: [60, 47, 62] }]), 'webp');
+    const prefixed = new Uint8Array([
+      ...[69, 120, 105, 102, 0, 0],
+      ...tiff({ model: 'Pocket 7', gps: 'location' }),
+    ]);
+    const s = summariseMetadata(
+      webpFile([
+        { type: 'ANIM', data: new Array(6).fill(0) },
+        { type: 'EXIF', data: prefixed },
+        { type: 'XMP ', data: [60, 47, 62] },
+      ]),
+      'webp',
+    );
     expect(s).toMatchObject({ xmp: true, animated: true });
     expect(s.exif).toMatchObject({ model: 'Pocket 7', gps: 'location' });
-    expect(summariseMetadata(webpFile([{ type: 'EXIF', data: tiff({ make: 'Acme' }) }]), 'webp').exif?.make).toBe('Acme');
+    expect(
+      summariseMetadata(webpFile([{ type: 'EXIF', data: tiff({ make: 'Acme' }) }]), 'webp').exif
+        ?.make,
+    ).toBe('Acme');
   });
 });

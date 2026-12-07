@@ -1,0 +1,236 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Redact and save" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" kind="images" multiple={false} hint="Add the JPG, PNG or WebP image you want to redact.">
+  <section slot="main" data-editor class="ri-editor" hidden aria-labelledby="ri-h">
+    <div class="ri-head">
+      <h2 id="ri-h" class="ri-title">Mark the areas to hide <span data-count class="ri-count"></span></h2>
+      <p id="ri-keys" class="ri-help">Drag on the picture to draw a box; drag a box to move it, or a corner to resize it. With the keyboard, use Add region, then on a selected box the arrow keys move it, Shift with the arrow keys resizes it, Alt moves or resizes by a single pixel, and Delete removes it.</p>
+    </div>
+    <div class="ri-tools" role="toolbar" aria-label="Regions and zoom">
+      <button type="button" data-add class="btn-quiet">Add region</button>
+      <span class="ri-zoom">
+        <button type="button" data-zoom-out class="btn-quiet" aria-label="Zoom out">−</button>
+        <span data-zoom-label class="ri-zoom-label" aria-live="off">100%</span>
+        <button type="button" data-zoom-in class="btn-quiet" aria-label="Zoom in">+</button>
+        <button type="button" data-fit class="btn-quiet">Fit</button>
+        <button type="button" data-actual class="btn-quiet" aria-label="Actual size, 100%">1:1</button>
+      </span>
+    </div>
+    <div data-stage class="ri-stage">
+      <div data-wrap class="ri-wrap">
+        <canvas data-preview class="ri-preview" aria-hidden="true"></canvas>
+        <div data-layer class="ri-layer" role="group" aria-label="Regions on the picture"></div>
+      </div>
+    </div>
+    <p data-status class="ri-status" role="status" aria-live="polite"></p>
+    <h3 class="ri-list-h">Regions, in image pixels</h3>
+    <p data-empty class="ri-empty">No regions yet. Draw one on the picture or use Add region. With none, the saved copy only has its metadata removed.</p>
+    <ol data-list class="ri-list"></ol>
+  </section>
+
+  <label class="field">
+    Fill colour
+    <select name="fill">
+      <option value="#000000" selected>Black</option>
+      <option value="#FFFFFF">White</option>
+      <option value="custom">Other solid colour…</option>
+    </select>
+    <span class="help">The regions are replaced with this colour. Blur and pixelation aren't offered: they can often be reversed or guessed.</span>
+  </label>
+  <label class="field" data-show-when="fill=custom">
+    Custom colour
+    <input type="color" name="customFill" value="#333333" />
+  </label>
+  <p class="help">JPG is saved as JPG; PNG and WebP are saved as PNG. Metadata (EXIF, GPS, XMP, IPTC, text) is not copied.</p>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .ri-editor { margin-top: 1rem; }
+  .ri-head { display: grid; gap: 0.3rem; }
+  .ri-title { font-size: var(--text-base); font-weight: 650; }
+  .ri-count { margin-left: 0.4rem; font: 500 0.75rem/1 var(--font-mono); color: var(--ink-2); }
+  .ri-help { font-size: var(--text-sm); color: var(--ink-2); max-width: 70ch; }
+  .ri-tools { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .ri-zoom { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .ri-zoom .btn-quiet { min-width: 2.75rem; justify-content: center; }
+  .ri-zoom-label { min-width: 3.5rem; text-align: center; font: 500 0.75rem/1 var(--font-mono); color: var(--ink-2); }
+  .ri-stage { margin-top: 0.75rem; max-height: 44rem; overflow: auto; border-radius: var(--radius-button); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); padding: 1px; }
+  .ri-wrap { position: relative; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .ri-preview { display: block; width: 100%; height: 100%; }
+  .ri-layer { position: absolute; inset: 0; --ri-fill: #000000; }
+  .ri-box {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: var(--ri-fill);
+    cursor: move;
+    box-shadow: 0 0 0 1px #fff, 0 0 0 2px #000;
+  }
+  .ri-box:focus-visible, .ri-box:focus { outline: 3px solid var(--action); outline-offset: 2px; z-index: 1; }
+  .ri-num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0 0.3rem;
+    font: 600 0.7rem/1.4 var(--font-mono);
+    color: #000;
+    background: #fff;
+    box-shadow: 0 0 0 1px #000;
+    pointer-events: none;
+  }
+  .ri-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px #000;
+    border-radius: 2px;
+  }
+  .ri-handle[data-handle='nw'] { left: -7px; top: -7px; cursor: nwse-resize; }
+  .ri-handle[data-handle='ne'] { right: -7px; top: -7px; cursor: nesw-resize; }
+  .ri-handle[data-handle='sw'] { left: -7px; bottom: -7px; cursor: nesw-resize; }
+  .ri-handle[data-handle='se'] { right: -7px; bottom: -7px; cursor: nwse-resize; }
+  @media (pointer: coarse) {
+    .ri-handle { width: 24px; height: 24px; }
+    .ri-handle[data-handle='nw'] { left: -12px; top: -12px; }
+    .ri-handle[data-handle='ne'] { right: -12px; top: -12px; }
+    .ri-handle[data-handle='sw'] { left: -12px; bottom: -12px; }
+    .ri-handle[data-handle='se'] { right: -12px; bottom: -12px; }
+  }
+  .ri-ghost { position: absolute; outline: 2px dashed var(--action); background: color-mix(in oklab, var(--action) 18%, transparent); pointer-events: none; }
+  .ri-status { margin-top: 0.5rem; min-height: 1.25rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .ri-list-h { margin-top: 1rem; font-size: var(--text-sm); font-weight: 650; }
+  .ri-empty { margin-top: 0.35rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .ri-list { margin-top: 0.5rem; display: grid; gap: 0.5rem; }
+  .ri-row { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 0.9rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-button); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .ri-row-h { flex-basis: 100%; font-size: var(--text-sm); font-weight: 600; }
+  .ri-fields { display: grid; grid-template-columns: repeat(4, minmax(4.5rem, 1fr)); gap: 0.5rem; flex: 1; min-width: 16rem; }
+  .ri-fields label { display: grid; gap: 0.2rem; font-size: var(--text-xs); color: var(--ink-2); }
+  .ri-fields input { width: 100%; padding: 0.4rem 0.5rem; border-radius: var(--radius-button); border: 1px solid var(--line); background: var(--bg); font: 0.8rem/1.3 var(--font-mono); color: var(--ink); }
+  .ri-fields input:focus { border-color: var(--action); }
+  @media (max-width: 30rem) { .ri-fields { grid-template-columns: repeat(2, minmax(4.5rem, 1fr)); min-width: 0; } }
+  .options input[type='color'] { width: 100%; height: 2.5rem; padding: 0.2rem; border-radius: var(--radius-button); border: 1px solid var(--line); background: var(--bg); }
+
+  .ri-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--ri-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .ri-verdict[data-tone='pass'] { --ri-tone: var(--success); }
+  .ri-verdict[data-tone='partial'] { --ri-tone: var(--warning); }
+  .ri-verdict[data-tone='fail'] { --ri-tone: var(--danger); }
+  .ri-headline { font-weight: 650; }
+  .ri-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .ri-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .ri-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .ri-found { margin-top: 0.4rem; padding-left: 1.1rem; list-style: disc; display: grid; gap: 0.25rem; font-size: var(--text-sm); }
+</style>
+
+<script>
+  import { parseHex, toHex } from '../lib/image/redact';
+  import { checkSummary, originalFindings } from '../lib/image/report';
+  import { type LoadedImage, loadImage, redactAndCheck } from '../lib/workspace/redact-image';
+  import { RegionEditor } from '../lib/workspace/region-editor';
+  import { rename, setupTool, ToolInputError } from '../lib/workspace/tool';
+  import { bindReveal, note, optionsForm, tray } from '../lib/workspace/ui';
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  const form = optionsForm();
+  const result = document.querySelector<HTMLElement>('[data-tool-shell] [data-result]')!;
+  const editor = new RegionEditor(document.querySelector<HTMLElement>('[data-editor]')!, () => {
+    // Changing the regions makes an earlier result out of date.
+    result.hidden = true;
+  });
+  bindReveal(form);
+
+  const colour = (): string => {
+    const data = new FormData(form);
+    const fill = String(data.get('fill') ?? '#000000');
+    const hex = fill === 'custom' ? String(data.get('customFill') ?? '#000000') : fill;
+    return toHex(parseHex(hex) ?? { r: 0, g: 0, b: 0 });
+  };
+  const syncColour = () => editor.setColour(colour());
+  form.addEventListener('input', syncColour);
+  form.addEventListener('change', syncColour);
+  syncColour();
+
+  // Decode the picture as soon as it is added, so regions can be drawn on it.
+  let loading: Promise<LoadedImage | null> = Promise.resolve(null);
+  let token = 0;
+  tray().addEventListener('tray-change', () => {
+    const mine = ++token;
+    const file = tray().files[0];
+    if (!file) {
+      editor.hide();
+      loading = Promise.resolve(null);
+      return;
+    }
+    loading = loadImage(file).then(
+      (img) => {
+        if (mine === token) editor.show(img.source, img.size);
+        return img;
+      },
+      (err) => {
+        if (mine === token) {
+          editor.hide();
+          (tray() as unknown as { fail(m: string, d?: unknown): void }).fail(err instanceof ToolInputError ? err.message : 'This image couldn’t be opened.', err);
+        }
+        return null;
+      },
+    );
+  });
+
+  function verdictBox(tone: string, headline: string, details: string[]) {
+    const box = el('section', 'ri-verdict');
+    box.dataset.tone = tone;
+    box.setAttribute('aria-label', 'Result of the check on the saved file');
+    const h = el('p', 'ri-headline', headline);
+    h.tabIndex = -1;
+    box.append(h, ...details.map((d) => el('p', '', d)));
+    return { box, h };
+  }
+
+  setupTool({
+    async run([file], { progress }) {
+      const img = await loading;
+      if (!img) throw new ToolInputError('This image couldn’t be opened. Try another file.');
+      const regions = editor.regions.map((r) => ({ ...r }));
+      const hex = colour();
+      const out = await redactAndCheck(img, regions, parseHex(hex)!, progress);
+      const summary = checkSummary({ checks: out.checks, colour: hex, format: out.format, metadata: out.metadata, saved: out.saved, expected: img.size });
+
+      const extra = el('div');
+      const { box, h } = verdictBox(summary.tone, summary.headline, summary.details);
+      extra.append(box);
+      const found = originalFindings(img.summary);
+      const sec = el('section');
+      const sh = el('h3', 'ri-h', 'What the original file contained');
+      sh.id = 'ri-orig-h';
+      sec.setAttribute('aria-labelledby', sh.id);
+      sec.append(sh);
+      if (found.length) {
+        const ul = el('ul', 'ri-found');
+        for (const f of found) ul.append(el('li', '', f));
+        sec.append(ul);
+      } else sec.append(note('No EXIF, XMP, IPTC or text metadata found in the original.'));
+      extra.append(sec);
+      if (img.format === 'webp') extra.append(note('WebP is saved as PNG, which is lossless, so the filled regions stay exactly the colour you chose.'));
+
+      const ext = out.format === 'jpeg' ? 'jpg' : 'png';
+      const failed = summary.tone === 'fail';
+      return {
+        title: failed ? 'Redacted copy: check failed' : 'Redacted copy',
+        detail: `${img.size.width.toLocaleString('en')} × ${img.size.height.toLocaleString('en')} px · ${out.format === 'jpeg' ? 'JPG' : 'PNG'} · ${regions.length === 1 ? '1 region' : `${regions.length} regions`} filled ${hex}`,
+        // A copy that failed its own check isn't offered for download.
+        files: failed ? [] : [{ name: rename(file!.name, `-redacted.${ext}`), bytes: out.bytes, type: `image/${out.format}` }],
+        extra,
+        focus: h,
+      };
+    },
+  });
+</script>

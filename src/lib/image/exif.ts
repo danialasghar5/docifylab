@@ -37,7 +37,7 @@ export interface MetadataSummary {
   modifiedTime: boolean;
   /** Animated PNG or WebP. */
   animated: boolean;
-  /** JPEG multi-picture data (MPF) or bytes after the end of the image. */
+  /** JPEG multi-picture data (MPF), or bytes after the end of a JPEG or PNG image. */
   extraImages: boolean;
 }
 
@@ -67,13 +67,30 @@ interface Entry {
   at: number;
 }
 
-const TYPE_SIZE: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+const TYPE_SIZE: Record<number, number> = {
+  1: 1,
+  2: 1,
+  3: 2,
+  4: 4,
+  5: 8,
+  6: 1,
+  7: 1,
+  8: 2,
+  9: 4,
+  10: 8,
+  11: 4,
+  12: 8,
+};
 
 /**
  * Reads the EXIF fields from a TIFF structure (the body of a JPEG APP1 "Exif" segment after its
  * 6-byte identifier, a PNG eXIf chunk, or a WebP EXIF chunk). Returns undefined if it isn't one.
  */
-export function readTiffExif(bytes: Uint8Array, start: number, end: number): ExifFields | undefined {
+export function readTiffExif(
+  bytes: Uint8Array,
+  start: number,
+  end: number,
+): ExifFields | undefined {
   end = Math.min(end, bytes.length);
   if (start < 0 || start + 8 > end) return undefined;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -92,7 +109,12 @@ export function readTiffExif(bytes: Uint8Array, start: number, end: number): Exi
     for (let i = 0; i < n; i++) {
       const e = at + 2 + i * 12;
       if (e + 12 > end) break;
-      entries.push({ tag: view.getUint16(e, le), type: view.getUint16(e + 2, le), count: view.getUint32(e + 4, le), at: e + 8 });
+      entries.push({
+        tag: view.getUint16(e, le),
+        type: view.getUint16(e + 2, le),
+        count: view.getUint32(e + 4, le),
+        at: e + 8,
+      });
     }
     const nextAt = at + 2 + n * 12;
     const next = nextAt + 4 <= end ? view.getUint32(nextAt, le) : 0;
@@ -104,11 +126,16 @@ export function readTiffExif(bytes: Uint8Array, start: number, end: number): Exi
     return at + size <= end ? at : undefined;
   };
   const text = (e: Entry | undefined): string | undefined => {
-    if (!e || e.type !== 2) return undefined;
+    if (e?.type !== 2) return undefined;
     const at = dataAt(e);
     if (at === undefined) return undefined;
-    const raw = ascii(bytes, at, Math.min(e.count, 256));
-    const clean = raw.replace(/\0[\s\S]*$/, '').replace(/[\x00-\x1f\x7f]/g, ' ').trim();
+    // Up to the first zero byte, with other control characters turned into spaces.
+    let raw = '';
+    for (let i = at; i < at + Math.min(e.count, 256) && bytes[i] !== 0; i++) {
+      const c = bytes[i] as number;
+      raw += c < 0x20 || c === 0x7f ? ' ' : String.fromCharCode(c);
+    }
+    const clean = raw.trim();
     return clean === '' ? undefined : clean.length > 64 ? `${clean.slice(0, 63)}…` : clean;
   };
   const uint = (e: Entry | undefined): number | undefined => {
@@ -127,7 +154,8 @@ export function readTiffExif(bytes: Uint8Array, start: number, end: number): Exi
   fields.model = text(find(t0, TAG.model));
   fields.software = text(find(t0, TAG.software));
   const orientation = uint(find(t0, TAG.orientation));
-  if (orientation !== undefined && orientation >= 1 && orientation <= 8) fields.orientation = orientation;
+  if (orientation !== undefined && orientation >= 1 && orientation <= 8)
+    fields.orientation = orientation;
   let date = text(find(t0, TAG.dateTime));
   if (find(t0, TAG.artist)) fields.people.push('artist');
   if (find(t0, TAG.copyright)) fields.people.push('copyright');
@@ -140,7 +168,10 @@ export function readTiffExif(bytes: Uint8Array, start: number, end: number): Exi
     if (find(exifIfd.entries, TAG.serialNumber)) fields.people.push('camera serial number');
     if (find(exifIfd.entries, TAG.userComment)) fields.description = true;
   }
-  if (date) fields.date = /^\d{4}:\d\d:\d\d /.test(date) ? date.replace(/^(\d{4}):(\d\d):(\d\d)/, '$1-$2-$3') : date;
+  if (date)
+    fields.date = /^\d{4}:\d\d:\d\d /.test(date)
+      ? date.replace(/^(\d{4}):(\d\d):(\d\d)/, '$1-$2-$3')
+      : date;
 
   const gpsIfd = ifd(uint(find(t0, TAG.gpsIfd)) ?? 0);
   if (gpsIfd) {
@@ -150,12 +181,26 @@ export function readTiffExif(bytes: Uint8Array, start: number, end: number): Exi
   }
 
   const ifd1 = ifd0.next ? ifd(ifd0.next) : undefined;
-  if (ifd1 && (find(ifd1.entries, TAG.thumbnailOffset) || ifd1.entries.some((e) => e.tag === 0x0111))) fields.thumbnail = true;
+  if (
+    ifd1 &&
+    (find(ifd1.entries, TAG.thumbnailOffset) || ifd1.entries.some((e) => e.tag === 0x0111))
+  )
+    fields.thumbnail = true;
   return fields;
 }
 
 function emptySummary(format: ImageFormat): MetadataSummary {
-  return { format, xmp: false, iptc: false, comment: false, iccProfile: false, textKeys: [], modifiedTime: false, animated: false, extraImages: false };
+  return {
+    format,
+    xmp: false,
+    iptc: false,
+    comment: false,
+    iccProfile: false,
+    textKeys: [],
+    modifiedTime: false,
+    animated: false,
+    extraImages: false,
+  };
 }
 
 /** What metadata the file carries. Unreadable parts are skipped, never thrown. */
@@ -164,7 +209,8 @@ export function summariseMetadata(bytes: Uint8Array, format: ImageFormat): Metad
   if (format === 'jpeg') {
     const scan = scanJpeg(bytes);
     for (const seg of scan.segments) {
-      if (seg.kind === 'exif' && !s.exif) s.exif = readTiffExif(bytes, seg.dataOffset + 6, seg.dataOffset + seg.dataLength);
+      if (seg.kind === 'exif' && !s.exif)
+        s.exif = readTiffExif(bytes, seg.dataOffset + 6, seg.dataOffset + seg.dataLength);
       else if (seg.kind === 'xmp' || seg.kind === 'xmp-extension') s.xmp = true;
       else if (seg.kind === 'iptc') s.iptc = true;
       else if (seg.kind === 'comment') s.comment = true;
@@ -173,8 +219,11 @@ export function summariseMetadata(bytes: Uint8Array, format: ImageFormat): Metad
     }
     if (scan.trailingBytes > 0) s.extraImages = true;
   } else if (format === 'png') {
-    for (const c of scanPng(bytes).chunks) {
-      if (c.type === 'eXIf') s.exif ??= readTiffExif(bytes, c.dataOffset, c.dataOffset + c.dataLength);
+    const scan = scanPng(bytes);
+    if (scan.trailingBytes > 0) s.extraImages = true;
+    for (const c of scan.chunks) {
+      if (c.type === 'eXIf')
+        s.exif ??= readTiffExif(bytes, c.dataOffset, c.dataOffset + c.dataLength);
       else if (c.type === 'tIME') s.modifiedTime = true;
       else if (c.type === 'iCCP') s.iccProfile = true;
       else if (c.type === 'acTL') s.animated = true;
@@ -182,7 +231,8 @@ export function summariseMetadata(bytes: Uint8Array, format: ImageFormat): Metad
         const key = pngTextKeyword(bytes, c);
         if (key === 'XML:com.adobe.xmp') s.xmp = true;
         else if (/^Raw profile type (iptc|8bim)$/i.test(key)) s.iptc = true;
-        else if (/^Raw profile type exif$/i.test(key)) s.exif ??= { gps: 'none', people: [], description: false, thumbnail: false };
+        else if (/^Raw profile type exif$/i.test(key))
+          s.exif ??= { gps: 'none', people: [], description: false, thumbnail: false };
         else if (!s.textKeys.includes(key)) s.textKeys.push(key);
       }
     }
@@ -202,5 +252,7 @@ export function summariseMetadata(bytes: Uint8Array, format: ImageFormat): Metad
 
 /** True when the summary found anything worth removing (a colour profile alone doesn't count). */
 export function hasMetadata(s: MetadataSummary): boolean {
-  return Boolean(s.exif || s.xmp || s.iptc || s.comment || s.textKeys.length || s.modifiedTime || s.extraImages);
+  return Boolean(
+    s.exif || s.xmp || s.iptc || s.comment || s.textKeys.length || s.modifiedTime || s.extraImages,
+  );
 }

@@ -1,23 +1,57 @@
 import { describe, expect, it } from 'vitest';
-import { clampRegion, defaultRegion, describeRegion, dragHandle, keyStep, moveRegion, rectFromPoints, resizeRegion } from './regions';
+import {
+  clampRegion,
+  defaultRegion,
+  describeRegion,
+  dragHandle,
+  keyStep,
+  moveRegion,
+  rectFromPoints,
+  resizeRegion,
+} from './regions';
 
 const size = { width: 200, height: 100 };
 
 describe('clampRegion', () => {
   it('rounds to whole pixels and keeps the region inside the image', () => {
-    expect(clampRegion({ x: 10.4, y: 5.6, width: 20.5, height: 9.4 }, size)).toEqual({ x: 10, y: 6, width: 21, height: 9 });
-    expect(clampRegion({ x: 190, y: 95, width: 30, height: 30 }, size)).toEqual({ x: 170, y: 70, width: 30, height: 30 });
-    expect(clampRegion({ x: -5, y: -5, width: 500, height: 500 }, size)).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+    expect(clampRegion({ x: 10.4, y: 5.6, width: 20.5, height: 9.4 }, size)).toEqual({
+      x: 10,
+      y: 6,
+      width: 21,
+      height: 9,
+    });
+    expect(clampRegion({ x: 190, y: 95, width: 30, height: 30 }, size)).toEqual({
+      x: 170,
+      y: 70,
+      width: 30,
+      height: 30,
+    });
+    expect(clampRegion({ x: -5, y: -5, width: 500, height: 500 }, size)).toEqual({
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100,
+    });
   });
 
   it('never goes below 1 × 1 and treats non-numbers as zero', () => {
-    expect(clampRegion({ x: Number.NaN, y: 3, width: 0, height: -4 }, size)).toEqual({ x: 0, y: 3, width: 1, height: 1 });
+    expect(clampRegion({ x: Number.NaN, y: 3, width: 0, height: -4 }, size)).toEqual({
+      x: 0,
+      y: 3,
+      width: 1,
+      height: 1,
+    });
   });
 });
 
 describe('rectFromPoints', () => {
   it('works in either drag direction and rounds edges outwards', () => {
-    expect(rectFromPoints(30.2, 40.7, 10.6, 20.1, size)).toEqual({ x: 10, y: 20, width: 21, height: 21 });
+    expect(rectFromPoints(30.2, 40.7, 10.6, 20.1, size)).toEqual({
+      x: 10,
+      y: 20,
+      width: 21,
+      height: 21,
+    });
   });
 
   it('clips to the image and returns null when nothing is inside', () => {
@@ -65,6 +99,8 @@ describe('defaults and keyboard step', () => {
   });
 
   it('describes a region in image pixels', () => {
-    expect(describeRegion({ x: 120, y: 40, width: 300, height: 60 })).toBe('x 120, y 40, 300 × 60 px');
+    expect(describeRegion({ x: 120, y: 40, width: 300, height: 60 })).toBe(
+      'x 120, y 40, 300 × 60 px',
+    );
   });
 });

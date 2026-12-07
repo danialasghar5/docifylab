@@ -27,18 +27,31 @@ export function tiff(o: TiffOptions = {}): Uint8Array {
   const le = o.littleEndian ?? false;
   const buf: number[] = [];
   const u16 = (v: number) => (le ? [v & 0xff, v >> 8] : [v >> 8, v & 0xff]);
-  const u32 = (v: number) => (le ? [v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, v >>> 24] : [v >>> 24, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff]);
+  const u32 = (v: number) =>
+    le
+      ? [v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, v >>> 24]
+      : [v >>> 24, (v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff];
   type Val = { tag: number; type: number; count: number; data: number[] };
-  const ascii = (tag: number, s: string): Val => ({ tag, type: 2, count: s.length + 1, data: [...enc(s), 0] });
+  const ascii = (tag: number, s: string): Val => ({
+    tag,
+    type: 2,
+    count: s.length + 1,
+    data: [...enc(s), 0],
+  });
   const short = (tag: number, v: number): Val => ({ tag, type: 3, count: 1, data: u16(v) });
   const long = (tag: number, v: number): Val => ({ tag, type: 4, count: 1, data: u32(v) });
-  const rationals = (tag: number, vals: [number, number][]): Val => ({ tag, type: 5, count: vals.length, data: vals.flatMap(([n, d]) => [...u32(n), ...u32(d)]) });
+  const rationals = (tag: number, vals: [number, number][]): Val => ({
+    tag,
+    type: 5,
+    count: vals.length,
+    data: vals.flatMap(([n, d]) => [...u32(n), ...u32(d)]),
+  });
 
   // Layout: header, then IFDs written one after another, each followed by its out-of-line data.
   const writeIfd = (at: number, vals: Val[], next: number): number[] => {
     vals.sort((a, b) => a.tag - b.tag);
     const out: number[] = [...u16(vals.length)];
-    let extra = at + 2 + vals.length * 12 + 4;
+    const extra = at + 2 + vals.length * 12 + 4;
     const tail: number[] = [];
     for (const v of vals) {
       out.push(...u16(v.tag), ...u16(v.type), ...u32(v.count));
@@ -68,8 +81,22 @@ export function tiff(o: TiffOptions = {}): Uint8Array {
   if (o.gps) {
     gps.push({ tag: 0x0000, type: 1, count: 4, data: [2, 3, 0, 0] });
     if (o.gps === 'location') {
-      gps.push(ascii(0x0001, 'N'), rationals(0x0002, [[0, 1], [1, 1], [234, 100]]));
-      gps.push(ascii(0x0003, 'E'), rationals(0x0004, [[0, 1], [2, 1], [345, 100]]));
+      gps.push(
+        ascii(0x0001, 'N'),
+        rationals(0x0002, [
+          [0, 1],
+          [1, 1],
+          [234, 100],
+        ]),
+      );
+      gps.push(
+        ascii(0x0003, 'E'),
+        rationals(0x0004, [
+          [0, 1],
+          [2, 1],
+          [345, 100],
+        ]),
+      );
     }
   }
   const ifd1: Val[] = o.thumbnail ? [long(0x0201, 0), long(0x0202, 0)] : [];
@@ -121,11 +148,18 @@ export interface JpegOptions {
 export function jpegFile(o: JpegOptions = {}): Uint8Array {
   const w = o.width ?? 40;
   const h = o.height ?? 30;
-  const out: number[] = [0xff, 0xd8, ...segment(0xe0, [...enc('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0])];
+  const out: number[] = [
+    0xff,
+    0xd8,
+    ...segment(0xe0, [...enc('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]),
+  ];
   if (o.exif) out.push(...segment(0xe1, [...enc('Exif'), 0, 0, ...o.exif]));
   if (o.xmp) out.push(...segment(0xe1, [...enc('http://ns.adobe.com/xap/1.0/'), 0, ...enc(o.xmp)]));
   if (o.icc) out.push(...segment(0xe2, [...enc('ICC_PROFILE'), 0, 1, 1, ...new Array(16).fill(0)]));
-  if (o.iptc) out.push(...segment(0xed, [...enc('Photoshop 3.0'), 0, ...enc('8BIM'), 4, 4, 0, 0, 0, 0, 0, 0]));
+  if (o.iptc)
+    out.push(
+      ...segment(0xed, [...enc('Photoshop 3.0'), 0, ...enc('8BIM'), 4, 4, 0, 0, 0, 0, 0, 0]),
+    );
   if (o.comment) out.push(...segment(0xfe, enc(o.comment)));
   out.push(...segment(0xc0, [8, h >> 8, h & 0xff, w >> 8, w & 0xff, 1, 1, 0x11, 0]));
   out.push(...segment(0xda, [1, 1, 0, 0, 63, 0]), 0x12, 0x34, 0xff, 0x00, 0x56, 0xff, 0xd9);
@@ -134,7 +168,10 @@ export function jpegFile(o: JpegOptions = {}): Uint8Array {
 }
 
 /** Splices extra header segments into a real JPEG, straight after SOI. */
-export function withJpegSegments(jpeg: Uint8Array, segments: { marker: number; payload: number[] | Uint8Array }[]): Uint8Array {
+export function withJpegSegments(
+  jpeg: Uint8Array,
+  segments: { marker: number; payload: number[] | Uint8Array }[],
+): Uint8Array {
   const extra = segments.flatMap((s) => segment(s.marker, s.payload));
   const out = new Uint8Array(jpeg.length + extra.length);
   out.set(jpeg.subarray(0, 2));
@@ -169,15 +206,22 @@ export function pngChunk(type: string, data: number[] | Uint8Array): Uint8Array 
   return out;
 }
 
-export const textChunk = (key: string, value: string) => pngChunk('tEXt', [...enc(key), 0, ...enc(value)]);
+export const textChunk = (key: string, value: string) =>
+  pngChunk('tEXt', [...enc(key), 0, ...enc(value)]);
 
 /**
  * An RGBA PNG (colour type 6, filter 0 rows). `before` chunks go between IHDR and IDAT, `after`
  * chunks between IDAT and IEND.
  */
-export function makeRgbaPng(width: number, height: number, rgba: Uint8Array | Uint8ClampedArray, extra: { before?: Uint8Array[]; after?: Uint8Array[] } = {}): Uint8Array {
+export function makeRgbaPng(
+  width: number,
+  height: number,
+  rgba: Uint8Array | Uint8ClampedArray,
+  extra: { before?: Uint8Array[]; after?: Uint8Array[] } = {},
+): Uint8Array {
   const raw = new Uint8Array(height * (1 + width * 4));
-  for (let y = 0; y < height; y++) raw.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
+  for (let y = 0; y < height; y++)
+    raw.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
   const ihdr = new Uint8Array(13);
   const dv = new DataView(ihdr.buffer);
   dv.setUint32(0, width);
@@ -201,7 +245,11 @@ export function makeRgbaPng(width: number, height: number, rgba: Uint8Array | Ui
 }
 
 /** Decodes an 8-bit RGBA or RGB, non-interlaced PNG (all five row filters) to RGBA. */
-export function decodePng(bytes: Uint8Array): { width: number; height: number; data: Uint8ClampedArray } {
+export function decodePng(bytes: Uint8Array): {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+} {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let width = 0;
   let height = 0;
@@ -211,11 +259,13 @@ export function decodePng(bytes: Uint8Array): { width: number; height: number; d
     const len = dv.getUint32(at);
     const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
     const data = bytes.subarray(at + 8, at + 8 + len);
-    if (crc32(bytes.subarray(at + 4, at + 8 + len)) !== dv.getUint32(at + 8 + len)) throw new Error(`bad CRC in ${type}`);
+    if (crc32(bytes.subarray(at + 4, at + 8 + len)) !== dv.getUint32(at + 8 + len))
+      throw new Error(`bad CRC in ${type}`);
     if (type === 'IHDR') {
       width = dv.getUint32(at + 8);
       height = dv.getUint32(at + 12);
-      if (data[8] !== 8 || data[12] !== 0 || (data[9] !== 6 && data[9] !== 2)) throw new Error('unsupported PNG');
+      if (data[8] !== 8 || data[12] !== 0 || (data[9] !== 6 && data[9] !== 2))
+        throw new Error('unsupported PNG');
       channels = data[9] === 6 ? 4 : 3;
     }
     if (type === 'IDAT') idat.push(data);
@@ -257,11 +307,22 @@ export function decodePng(bytes: Uint8Array): { width: number; height: number; d
 /** A WebP container with the given chunks after a minimal VP8L bitstream header. */
 export function webpFile(chunks: { type: string; data: number[] | Uint8Array }[]): Uint8Array {
   const body: number[] = [...enc('WEBP')];
-  for (const c of [{ type: 'VP8X', data: new Array(10).fill(0) }, ...chunks, { type: 'VP8L', data: [0x2f, 0, 0, 0, 0] }]) {
+  for (const c of [
+    { type: 'VP8X', data: new Array(10).fill(0) },
+    ...chunks,
+    { type: 'VP8L', data: [0x2f, 0, 0, 0, 0] },
+  ]) {
     const n = c.data.length;
     body.push(...enc(c.type), n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24, ...c.data);
     if (n & 1) body.push(0);
   }
   const n = body.length;
-  return new Uint8Array([...enc('RIFF'), n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, n >>> 24, ...body]);
+  return new Uint8Array([
+    ...enc('RIFF'),
+    n & 0xff,
+    (n >> 8) & 0xff,
+    (n >> 16) & 0xff,
+    n >>> 24,
+    ...body,
+  ]);
 }

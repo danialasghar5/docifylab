@@ -21,13 +21,23 @@ export function sniffFormat(bytes: Uint8Array): ImageFormat | 'heif' | 'avif' | 
 
 export function ascii(bytes: Uint8Array, offset: number, length: number): string {
   let s = '';
-  for (let i = offset; i < Math.min(bytes.length, offset + length); i++) s += String.fromCharCode(bytes[i]!);
+  for (let i = offset; i < Math.min(bytes.length, offset + length); i++)
+    s += String.fromCharCode(bytes[i]!);
   return s;
 }
 
 // ---------------------------------------------------------------- JPEG
 
-export type JpegSegmentKind = 'exif' | 'xmp' | 'xmp-extension' | 'iptc' | 'comment' | 'icc' | 'mpf' | 'jfif' | 'other';
+export type JpegSegmentKind =
+  | 'exif'
+  | 'xmp'
+  | 'xmp-extension'
+  | 'iptc'
+  | 'comment'
+  | 'icc'
+  | 'mpf'
+  | 'jfif'
+  | 'other';
 
 export interface JpegSegment {
   /** e.g. 0xffe1 */
@@ -53,7 +63,13 @@ export interface JpegScan {
 }
 
 const MARKER_NAMES: Record<number, string> = {
-  0xc0: 'SOF0', 0xc1: 'SOF1', 0xc2: 'SOF2', 0xc4: 'DHT', 0xdb: 'DQT', 0xdd: 'DRI', 0xfe: 'COM',
+  192: 'SOF0',
+  193: 'SOF1',
+  194: 'SOF2',
+  196: 'DHT',
+  219: 'DQT',
+  221: 'DRI',
+  254: 'COM',
 };
 
 function markerName(marker: number): string {
@@ -83,7 +99,8 @@ function segmentKind(bytes: Uint8Array, marker: number, data: number): JpegSegme
 export function scanJpeg(bytes: Uint8Array): JpegScan {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const segments: JpegSegment[] = [];
-  if (bytes.length < 4 || view.getUint16(0) !== 0xffd8) return { segments, complete: false, trailingBytes: 0 };
+  if (bytes.length < 4 || view.getUint16(0) !== 0xffd8)
+    return { segments, complete: false, trailingBytes: 0 };
   let offset = 2;
   while (offset + 4 <= bytes.length) {
     const marker = view.getUint16(offset);
@@ -92,10 +109,12 @@ export function scanJpeg(bytes: Uint8Array): JpegScan {
       offset++; // fill byte
       continue;
     }
-    if (marker === 0xffda) return { segments, complete: true, trailingBytes: trailing(bytes, offset) };
+    if (marker === 0xffda)
+      return { segments, complete: true, trailingBytes: trailing(bytes, offset) };
     if (marker === 0xffd9) break;
     const length = view.getUint16(offset + 2);
-    if (length < 2 || offset + 2 + length > bytes.length) return { segments, complete: false, trailingBytes: 0 };
+    if (length < 2 || offset + 2 + length > bytes.length)
+      return { segments, complete: false, trailingBytes: 0 };
     segments.push({
       marker,
       name: markerName(marker),
@@ -136,24 +155,31 @@ export interface PngScan {
   chunks: PngChunk[];
   /** False when the signature is wrong or a chunk runs past the end before IEND. */
   complete: boolean;
+  /** Non-zero bytes after IEND, such as the leftovers of a longer image the file once held. */
+  trailingBytes: number;
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 export function scanPng(bytes: Uint8Array): PngScan {
   const chunks: PngChunk[] = [];
-  if (bytes.length < 8 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b)) return { chunks, complete: false };
+  if (bytes.length < 8 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b))
+    return { chunks, complete: false, trailingBytes: 0 };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let offset = 8;
   while (offset + 12 <= bytes.length) {
     const length = view.getUint32(offset);
     const type = ascii(bytes, offset + 4, 4);
-    if (offset + 12 + length > bytes.length) return { chunks, complete: false };
+    if (offset + 12 + length > bytes.length) return { chunks, complete: false, trailingBytes: 0 };
     chunks.push({ type, offset, dataOffset: offset + 8, dataLength: length });
     offset += 12 + length;
-    if (type === 'IEND') return { chunks, complete: true };
+    if (type === 'IEND') {
+      let trailingBytes = 0;
+      for (let i = offset; i < bytes.length; i++) if (bytes[i] !== 0) trailingBytes++;
+      return { chunks, complete: true, trailingBytes };
+    }
   }
-  return { chunks, complete: false };
+  return { chunks, complete: false, trailingBytes: 0 };
 }
 
 /** PNG chunks that carry text, EXIF or a timestamp. None of them affect how the picture looks. */
@@ -177,7 +203,10 @@ export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
   if (!scan.complete) return bytes;
   const keep = scan.chunks.filter((c) => !PNG_METADATA_CHUNKS.includes(c.type));
   if (keep.length === scan.chunks.length) return bytes;
-  const parts = [bytes.subarray(0, 8), ...keep.map((c) => bytes.subarray(c.offset, c.dataOffset + c.dataLength + 4))];
+  const parts = [
+    bytes.subarray(0, 8),
+    ...keep.map((c) => bytes.subarray(c.offset, c.dataOffset + c.dataLength + 4)),
+  ];
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
   for (const p of parts) {
@@ -198,7 +227,8 @@ export interface RiffChunk {
 
 export function scanWebp(bytes: Uint8Array): { chunks: RiffChunk[]; complete: boolean } {
   const chunks: RiffChunk[] = [];
-  if (ascii(bytes, 0, 4) !== 'RIFF' || ascii(bytes, 8, 4) !== 'WEBP') return { chunks, complete: false };
+  if (ascii(bytes, 0, 4) !== 'RIFF' || ascii(bytes, 8, 4) !== 'WEBP')
+    return { chunks, complete: false };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const end = Math.min(bytes.length, 8 + view.getUint32(4, true));
   let offset = 12;
@@ -217,7 +247,7 @@ export function scanWebp(bytes: Uint8Array): { chunks: RiffChunk[]; complete: bo
 /**
  * Metadata found in a saved file, by the rule the self-check applies: in a JPEG any APP1 (EXIF,
  * XMP), APP13 (IPTC/Photoshop) or COM segment; in a PNG any tEXt, iTXt, zTXt, eXIf or tIME chunk.
- * Also reported: a file that can't be walked, and data after a JPEG's end-of-image marker.
+ * Also reported: a file that can't be walked, and data after the end of the image.
  * An empty list means none of those were found.
  */
 export function metadataInOutput(bytes: Uint8Array, format: 'jpeg' | 'png'): string[] {
@@ -226,15 +256,26 @@ export function metadataInOutput(bytes: Uint8Array, format: 'jpeg' | 'png'): str
     const scan = scanJpeg(bytes);
     if (!scan.complete) found.push('a JPEG header that could not be read to the image data');
     for (const s of scan.segments) {
-      if (s.marker === 0xffe1) found.push(s.kind === 'exif' ? 'EXIF (APP1)' : s.kind.startsWith('xmp') ? 'XMP (APP1)' : 'APP1 segment');
+      if (s.marker === 0xffe1)
+        found.push(
+          s.kind === 'exif'
+            ? 'EXIF (APP1)'
+            : s.kind.startsWith('xmp')
+              ? 'XMP (APP1)'
+              : 'APP1 segment',
+        );
       else if (s.marker === 0xffed) found.push('IPTC/Photoshop (APP13)');
       else if (s.marker === 0xfffe) found.push('comment (COM)');
     }
-    if (scan.trailingBytes > 0) found.push(`${scan.trailingBytes} bytes after the end of the image`);
+    if (scan.trailingBytes > 0)
+      found.push(`${scan.trailingBytes} bytes after the end of the image`);
   } else {
     const scan = scanPng(bytes);
     if (!scan.complete) found.push('a PNG that could not be read to its end');
-    for (const c of scan.chunks) if (PNG_METADATA_CHUNKS.includes(c.type)) found.push(`${c.type} chunk`);
+    for (const c of scan.chunks)
+      if (PNG_METADATA_CHUNKS.includes(c.type)) found.push(`${c.type} chunk`);
+    if (scan.trailingBytes > 0)
+      found.push(`${scan.trailingBytes} bytes after the end of the image`);
   }
   return found;
 }
