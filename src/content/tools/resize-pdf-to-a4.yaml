@@ -1,0 +1,50 @@
+name: Resize PDF to A4
+title: Resize PDF pages to A4 or US Letter | DocifyLab
+description: Put every page of a PDF on A4 or US Letter, scaled to fit and centred. Text stays sharp and selectable. Runs in your browser; nothing is uploaded.
+lede: Put every page on A4 or US Letter, so mixed-size documents print and upload cleanly.
+summary: Put every page on A4 or US Letter, scaled to fit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF into the tray, or choose it from your device. You can add several at once.
+  - Choose A4 or US Letter, then whether pages should fit whole or fill the sheet.
+  - Pick an orientation and a margin, or keep the defaults, which suit most documents.
+  - Select Resize PDF, then download the file and check a page that changed size.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Resizing runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+  - heading: Why portals and printers want one page size
+    body: |-
+      Documents gathered from different places often mix sizes: a US Letter bank statement, an A4 certificate, a Legal-size contract and a phone scan that is a size of its own. Some application portals and e-filing systems check page size and reject or flag files that are not all A4 or all Letter. Even when a portal accepts the file, the person reviewing it sees pages jump in size, and printers scale or crop odd pages unpredictably.
+
+      Putting every page on one size fixes that. Use A4 for most of the world and US Letter for the United States and Canada, or whatever the form you are filling in asks for.
+  - heading: How resizing works
+    body: |-
+      Each page that is not already the chosen size is placed on a new sheet of that size. In Fit mode it is scaled up or down until the whole page fits, keeping its proportions, and centred, so nothing is cut off. In Fill mode it is scaled to cover the whole sheet and whatever sticks out is trimmed. A margin of 5 or 10 mm keeps resized content away from the edges.
+
+      The page is placed as it is, not redrawn as a picture: text stays sharp and selectable and drawings stay vector. Pages that are already the chosen size and orientation are left exactly as they were. With "Keep each page's own" orientation, landscape pages go on a landscape sheet; content is never turned.
+  - heading: Limits
+    body: |-
+      Links, comments and form fields on a resized page are moved and scaled along with it, and form fields keep working. Links that jump to a spot inside the document may land slightly off on resized pages, because the spot they point to was measured on the old page. Accessibility tags of a tagged PDF may no longer line up with resized pages.
+
+      Fill mode crops: anything outside the visible area is gone from view, including links or fields there. Scaling a small page up does not add detail to scanned images in it. Password-protected PDFs need to be unlocked first with Unlock PDF.
+faq:
+  - q: Does resizing lower the quality?
+    a: No. The page is placed on the new sheet as it is, not turned into an image, so text and drawings stay sharp at any zoom. Only the scale changes.
+  - q: What is the difference between A4 and US Letter?
+    a: A4 is 210 × 297 mm, used in most countries. US Letter is 8.5 × 11 inches (216 × 279 mm), used mainly in the United States and Canada. Letter is slightly wider and shorter.
+  - q: Will a landscape page be turned sideways?
+    a: No. With "Keep each page's own", a landscape page goes on a landscape sheet. If you choose All portrait, it is scaled down to fit a portrait sheet, still the right way up.
+  - q: Why didn't some pages change?
+    a: Pages that are already the chosen size and orientation are left exactly as they were, links and all. The result tells you how many pages were resized.
+related: [resize-pdf-to-letter, compress-pdf-to-1mb, merge-pdf, rotate-pdf]
+variants:
+  label: Other page sizes
+  pages: [resize-pdf-to-letter]
+aliases: [page size, a4, letter, normalise pages, scale pdf, fit to a4, mixed page sizes]

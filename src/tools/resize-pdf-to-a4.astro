@@ -1,0 +1,90 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Resize PDF" accept="application/pdf,.pdf" kind="PDFs" hint="Add one or more PDFs to put on one page size.">
+  <fieldset>
+    <legend>Page size</legend>
+    <label class="choice"><input type="radio" name="size" value="a4" checked /> A4 (210 × 297 mm)</label>
+    <label class="choice"><input type="radio" name="size" value="letter" /> US Letter (8.5 × 11 in)</label>
+  </fieldset>
+  <fieldset>
+    <legend>Fit</legend>
+    <label class="choice"><input type="radio" name="fit" value="fit" checked /> Fit the whole page</label>
+    <label class="choice"><input type="radio" name="fit" value="fill" /> Fill the page, crop the edges</label>
+    <span class="help">Fit scales each page up or down until it fits, and centres it; nothing is cut off. Fill covers the whole page and trims what sticks out.</span>
+  </fieldset>
+  <fieldset>
+    <legend>Orientation</legend>
+    <label class="choice"><input type="radio" name="orientation" value="auto" checked /> Keep each page’s own</label>
+    <label class="choice"><input type="radio" name="orientation" value="portrait" /> All portrait</label>
+    <label class="choice"><input type="radio" name="orientation" value="landscape" /> All landscape</label>
+    <span class="help">Content is never turned. A wide page on a portrait sheet is scaled down to fit.</span>
+  </fieldset>
+  <fieldset>
+    <legend>Margin</legend>
+    <label class="choice"><input type="radio" name="margin" value="0" checked /> None</label>
+    <label class="choice"><input type="radio" name="margin" value="5" /> 5 mm</label>
+    <label class="choice"><input type="radio" name="margin" value="10" /> 10 mm</label>
+    <span class="help">White space around each resized page. Pages already the chosen size are left exactly as they are.</span>
+  </fieldset>
+</ToolShell>
+<ToolResultStyles />
+
+<script>
+  import { formatBytes } from '../lib/bytes';
+  import { fileBytes } from '../lib/workspace/pdf-client';
+  import { PAPER_NAMES, resizeOptionsFrom, resizeSummary } from '../lib/workspace/pdf-options';
+  import { applyPreset } from '../lib/workspace/preset';
+  import { rename, setupTool } from '../lib/workspace/tool';
+  import { callPlain, note, optionsForm } from '../lib/workspace/ui';
+
+  // The US Letter landing page (/resize-pdf-to-letter) passes size=letter in the query string.
+  applyPreset(optionsForm(), location.search);
+
+  setupTool({
+    async run(files, { progress, options }) {
+      const opts = resizeOptionsFrom(options);
+      const name = PAPER_NAMES[opts.size];
+      const out = [];
+      const extra = document.createElement('div');
+      let resized = 0;
+      let pages = 0;
+      let annotations = 0;
+      for (const [i, file] of files.entries()) {
+        const prefix = files.length > 1 ? `${file.name}: ` : '';
+        const result = await callPlain('resize', [await fileBytes(file), opts], (done, total, label) =>
+          progress(i + (total > 0 ? done / total : 0), files.length, `${prefix}${label ?? 'Working'}`),
+        );
+        resized += result.resized;
+        pages += result.pageCount;
+        annotations += result.annotationsMoved;
+        if (files.length > 1) extra.append(note(`${file.name}: ${resizeSummary(result, opts.size)}.`));
+        out.push({ name: rename(file.name, `-${opts.size}.pdf`), bytes: result.bytes, type: 'application/pdf' });
+      }
+      if (annotations > 0) {
+        extra.append(
+          note(
+            'Links, comments and form fields were moved and scaled with their pages. Check that they still sit where you expect.',
+          ),
+        );
+      }
+      if (opts.fit === 'fill' && resized > 0) {
+        const n = note('Fill mode trims whatever sticks out past the page. Check the edges of each resized page.');
+        n.dataset.tone = 'warn';
+        extra.append(n);
+      }
+      const total = out.reduce((s, f) => s + f.bytes.byteLength, 0);
+      return {
+        title:
+          files.length === 1
+            ? `${resizeSummary({ resized, unchanged: pages - resized }, opts.size)}`
+            : `Put ${files.length} PDFs on ${name}`,
+        detail: `${pages === 1 ? '1 page' : `${pages} pages`} · ${formatBytes(total)}`,
+        files: out,
+        zipName: `pdfs-${opts.size}.zip`,
+        extra,
+      };
+    },
+  });
+</script>
