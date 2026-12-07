@@ -56,5 +56,5 @@ faq:
     a: Most bookkeeping and accounting software can import a CSV with date, description and amount columns. Choose one signed Amount column or separate Debit and Credit columns to match what your software asks for. We haven't tested every product's import, so check the first import carefully.
   - q: My statement is scanned. Can it still be converted?
     a: Not yet. Scanned statements are pictures of text, and this tool doesn't have OCR. Download the statement again from online banking if you can; those PDFs usually contain real text.
-related: [pdf-to-text, split-pdf, unlock-pdf, compress-pdf]
+related: [pdf-table-to-csv, pdf-to-text, split-pdf, unlock-pdf, compress-pdf]
 aliases: [bank statement to csv, bank statement to excel, credit card statement to csv, pdf statement converter, bank statement converter, statement to spreadsheet, pdf to csv, transactions to csv, bookkeeping, tax prep, reconcile]

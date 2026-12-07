@@ -15,8 +15,8 @@ export interface ParsedAmount {
   marker: 'DR' | 'CR' | null;
 }
 
-// Longest first, so "US$" is removed before "$".
-const CURRENCY =
+// Longest first, so "US$" is removed before "$". Exported for other number parsers (tables).
+export const CURRENCY =
   /(?:US|CA|AU|NZ|HK|SG|A|C|S)\$|[$£€¥₹]|(?<![A-Za-z])(?:USD|GBP|EUR|CAD|AUD|NZD|CHF|SEK|NOK|DKK|PLN|CZK|HUF|JPY|ZAR|INR|SGD|HKD)(?![A-Za-z])/gi;
 
 const DOT_NUMBER = /^(\d{1,3}(?:[, \u00a0\u202f]\d{3})+|\d+)(?:\.(\d{1,2}))?$/;
