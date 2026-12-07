@@ -185,8 +185,12 @@ const jsonLd = [
     }
     // Live tools decide the empty message; the roadmap section hides when none of it matches.
     const liveShown = cardEls.some((c) => !c.hidden && !c.closest('[data-soon-section]'));
+    const soonShown = cardEls.some((c) => !c.hidden && c.closest('[data-soon-section]') && c.dataset.filter !== 'workflow');
     empty.hidden = liveShown;
-    soonSection.hidden = !cardEls.some((c) => !c.hidden && c.closest('[data-soon-section]') && c.dataset.filter !== 'workflow') && !(active === 'all' && !q);
+    empty.textContent = soonShown
+      ? 'Nothing here works yet. The matching tools are being built, listed under Coming next.'
+      : 'No tool matches that yet. Try a shorter word, like “pdf” or “cite”.';
+    soonSection.hidden = !soonShown && !(active === 'all' && !q);
     count.textContent = `${shown} ${shown === 1 ? 'tool' : 'tools'} shown`;
   }
 
