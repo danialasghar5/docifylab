@@ -43,6 +43,7 @@ import {
 } from './qpdf.ts';
 import { type PageRange, parsePageRanges } from './ranges.ts';
 import type { RasterFormat, RenderedPage } from './render.ts';
+import { checkRedaction, type RedactionReport } from './redaction.ts';
 import { type ResizeOptions, type ResizeResult, resizePdf } from './resize.ts';
 import { type RotateSpec, rotatePdf } from './rotate.ts';
 import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
@@ -62,6 +63,13 @@ export { PdfEngineError, serializeError } from './errors.ts';
 export type { ImageDecoder, OrientationOption, PageSizeOption } from './images-to-pdf.ts';
 export type { FontReport, PageReport } from './inspect.ts';
 export type { Permissions } from './qpdf.ts';
+export type {
+  FindingReason,
+  OtherPlace,
+  PageRedaction,
+  RedactionFinding,
+  RedactionReport,
+} from './redaction.ts';
 export type { PageItems, PageText, PositionedText } from './text.ts';
 export type {
   CompressMode,
@@ -145,6 +153,12 @@ export interface PdfEngine {
     opts?: { password?: string; pages?: PageSelection },
     onProgress?: ProgressFn,
   ): Promise<{ pages: PageItems[] }>;
+  /** Text still in the file under boxes, images and annotations (redaction check). */
+  checkRedaction(
+    bytes: Uint8Array,
+    opts?: { password?: string },
+    onProgress?: ProgressFn,
+  ): Promise<RedactionReport>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -199,6 +213,7 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     extractText: (bytes, opts = {}, onProgress) => extractText(bytes, { ...opts, onProgress }),
     extractTextItems: (bytes, opts = {}, onProgress) =>
       extractTextItems(bytes, { ...opts, onProgress }),
+    checkRedaction: (bytes, opts = {}, onProgress) => checkRedaction(bytes, { ...opts, onProgress }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();
