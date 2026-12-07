@@ -18,6 +18,8 @@ export const upcoming: { slug: string; name: string; summary: string; category: 
   { slug: 'compare-pdf', name: 'Compare PDF', summary: 'See every change between two drafts', category: 'edit' },
   { slug: 'redact-pdf', name: 'Redact PDF', summary: 'Remove sensitive text for good, not just cover it', category: 'security' },
   { slug: 'remove-pdf-metadata', name: 'Remove metadata', summary: 'Strip author, software and hidden details', category: 'security' },
+  { slug: 'bank-statement-checker', name: 'Bank statement checker', summary: 'Check running balances line by line and show edit signals', category: 'verify' },
+  { slug: 'pdf-ua-checker', name: 'PDF/UA checker', summary: 'PDF/UA-1 tagging checks, each tied to its Matterhorn checkpoint', category: 'verify' },
   { slug: 'manuscript-checker', name: 'Manuscript checker', summary: 'Check margins, fonts and references against a style guide', category: 'research' },
   { slug: 'academic-formatter', name: 'Academic formatter', summary: 'Format a Word manuscript to APA, IEEE or a thesis template', category: 'research' },
   { slug: 'paper-insights', name: 'Paper insights', summary: 'Methods, sample, limitations and gaps, each with its page', category: 'ai' },
