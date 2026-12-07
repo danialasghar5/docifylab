@@ -69,6 +69,10 @@ export const contentCsp = join([
 export const permissionsPolicy =
   'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=()';
 
+export const HTML_CACHE = 'public, max-age=0, must-revalidate, no-transform';
+/** Hashed build output and vendored WASM never change under the same name. */
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+
 /** The Cloudflare static-assets _headers file. Rules apply in order; "! Name" detaches a header set by an earlier rule. */
 export function headersFile(): string {
   const block = (path: string, lines: string[]) => [path, ...lines.map((l) => `  ${l}`)].join('\n');
@@ -81,6 +85,10 @@ export function headersFile(): string {
       'Cross-Origin-Opener-Policy: same-origin',
       'X-Frame-Options: DENY',
       `Content-Security-Policy: ${contentCsp}`,
+      // no-transform stops Cloudflare rewriting HTML at the edge. Its automatic Web Analytics
+      // setup injects a second beacon into every page, workspaces included (where the CSP blocks
+      // it); with this, only our own snippet on content pages runs. Same caching as the default.
+      `Cache-Control: ${HTML_CACHE}`,
     ]),
     block('/workspace/*', [
       '! X-Frame-Options',
@@ -89,6 +97,7 @@ export function headersFile(): string {
       `Content-Security-Policy: ${workspaceHeaderCsp}`,
       'X-Robots-Tag: noindex',
     ]),
-    block('/*.wasm', ['Content-Type: application/wasm', 'Cache-Control: public, max-age=31536000, immutable']),
+    block('/_astro/*', ['! Cache-Control', `Cache-Control: ${IMMUTABLE}`]),
+    block('/*.wasm', ['Content-Type: application/wasm', '! Cache-Control', `Cache-Control: ${IMMUTABLE}`]),
   ].join('\n\n')}\n`;
 }

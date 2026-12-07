@@ -48,6 +48,14 @@ describe('_headers file', () => {
     expect(ws).toContain('X-Frame-Options: SAMEORIGIN');
     expect(file.indexOf('/*\n')).toBeLessThan(file.indexOf('/workspace/*'));
   });
+  it('stops edge HTML rewriting everywhere and keeps long caching only for hashed files', () => {
+    expect(file).toContain('Cache-Control: public, max-age=0, must-revalidate, no-transform');
+    for (const path of ['/_astro/*', '/*.wasm']) {
+      const rule = file.slice(file.indexOf(`${path}\n`)).split('\n\n')[0]!;
+      expect(rule.indexOf('! Cache-Control'), path).toBeGreaterThan(-1);
+      expect(rule.indexOf('! Cache-Control')).toBeLessThan(rule.indexOf('Cache-Control: public, max-age=31536000, immutable'));
+    }
+  });
   it('sets the baseline headers on every route', () => {
     for (const h of [
       'X-Content-Type-Options: nosniff',
