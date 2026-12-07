@@ -1,0 +1,173 @@
+name: PDF accessibility checker
+title: 'PDF accessibility checker: free, no upload | DocifyLab'
+description: Check a PDF for tags, alt text, headings, tables, language, title, links, form fields, fonts and contrast, mapped to Matterhorn and WCAG. Nothing is uploaded.
+lede: Check a PDF for accessibility problems in your browser. Every finding names its page, its Matterhorn checkpoint and WCAG criterion, and says whether software verified it or a person has to look.
+summary: Check a PDF's tags, alt text, headings, tables and more against WCAG
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop the PDF into the tray, or choose it from your device. If it asks for a password to open, enter it.
+  - Select Check accessibility. The file is read in your browser, page by page; nothing is sent anywhere.
+  - Read the summary line first. It counts the machine checks that failed and passed, and the items a person still has to review.
+  - Work through the Failed group, then Needs human review. Each finding gives the pages, the Matterhorn checkpoint and WCAG success criterion, the items found, and how to fix it in Word, Acrobat or the app that made the file.
+  - Download the text report or the CSV, fix the source document, export again and check the new PDF.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. Nothing is uploaded to DocifyLab or to anyone else, and the report is made on your device.
+
+      The check runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files. It cannot contact any other site. That matters for the documents that most need checking: course packs, HR forms, medical leaflets and council papers that should not go to an online service. Many universities tell staff not to upload confidential PDFs to web-based checkers, and the best-known desktop checker, PAC, runs only on Windows.
+
+      If the file is encrypted, it is decrypted in memory with the password you enter, or with no password when it only carries permission restrictions. The decrypted copy never leaves the tab.
+  - heading: What is checked
+    body: |-
+      The tool runs 34 checks, each tied to a failure condition in the Matterhorn Protocol 1.1 (the PDF Association's test list for PDF/UA) and to a WCAG 2.1 success criterion where one applies.
+
+      Document: whether the PDF is tagged (it has a structure tree and is marked as tagged); whether the tags are flagged as suspect; a title in the XMP metadata and the setting that shows it instead of the file name; a document language that is a well-formed language tag such as en-US; encryption settings that let assistive technology read the text; the PDF/UA identifier, for information; and bookmarks in documents over 20 pages.
+
+      Content: fonts embedded; text that maps to real Unicode characters, from each font's ToUnicode map or encoding and from text that extracts as the replacement character; pages that are only images with no text layer, which need OCR first; text that is neither tagged nor marked as decoration (an artifact); artifacts and tagged content nested inside each other; and an estimate of text contrast.
+
+      Structure: custom tags that don't map to standard ones, or map in a loop; headings present, a first heading of H1 and no skipped levels; Figure and Formula tags without alternate text, listed with their pages; alternate text that looks like a file name or a placeholder; tables built from rows and cells, with header cells and a Scope on them, and tables that aren't a simple grid; and lists built as L, LI, Lbl and LBody.
+
+      Annotations: links inside Link tags and with a description; other annotations inside Annot tags with a description; form fields inside Form tags and with a tooltip; and the tab order set to follow the structure on pages with annotations. Hidden annotations and popups are skipped.
+
+      What software can't decide is reported as needing review: whether the reading order makes sense, whether alternate text describes its image, whether a table's headers are clear when cells are merged, and whether text over images or gradients is readable.
+  - heading: Machine checks and human review
+    body: |-
+      Every check ends in one of four results. The rules are fixed, so the same file always gets the same report.
+    formula:
+      - 'Failed (machine-verified)   the check found the problem in the file itself,'
+      - '                            e.g. a Figure tag with no /Alt and no /ActualText'
+      - 'Passed (machine-verified)   the same check found no instance of the problem'
+      - 'Needs human review          software cannot decide; the finding gives evidence'
+      - '                            (reading order, alt text quality, irregular tables,'
+      - '                            contrast estimates, the PDF/UA claim)'
+      - 'Not applicable              nothing of that kind in the file (no tables, no links)'
+      - ''
+      - 'Bookmarks: failed when pages > 20 and the outline is empty;'
+      - '           not applicable at 20 pages or fewer'
+    after: |-
+      A passed check means that one test found nothing wrong, not that the document is accessible. The Matterhorn Protocol lists 136 failure conditions in 31 checkpoints; by our count of the PDF Association's Matterhorn 1.1 table, 87 can be tested by software and the rest need a person. This tool covers the common ones, not all of them.
+
+      No standard sets a page count for bookmarks. The W3C's technique PDF2 recommends them for documents "exceeding a few pages". We fail a document over 20 pages without bookmarks, a level where moving around by scrolling alone becomes slow, and treat shorter ones as not applicable; some organisations' checklists ask for bookmarks on shorter documents, so add them anyway if yours does.
+  - heading: How the contrast estimate works
+    body: |-
+      For each run of text the tool takes the fill colour from the page's drawing instructions and the colour behind it: the topmost solid shape drawn before the text that covers at least half of each character, or white paper when there is none. It then applies the WCAG 2.1 formula. The page is not rendered, so text over a photo, a gradient, a pattern or a see-through shape is counted as not measured.
+    formula:
+      - 'channel c (0..1):  c / 12.92                 if c ≤ 0.03928'
+      - '                   ((c + 0.055) / 1.055)^2.4  otherwise'
+      - 'relative luminance L = 0.2126 R + 0.7152 G + 0.0722 B'
+      - 'contrast ratio = (L1 + 0.05) / (L2 + 0.05),  L1 the lighter colour'
+      - ''
+      - 'needs 4.5:1, or 3:1 for large text (18 pt and over)'
+      - '14 pt to under 18 pt between 3:1 and 4.5:1: flagged, passes if bold'
+      - ''
+      - '#ababab grey: c = 171/255 = 0.6706  →  L = 0.4071'
+      - 'on white (L = 1): (1 + 0.05) / (0.4071 + 0.05) = 2.29:1  <  4.5:1'
+    after: |-
+      Low contrast is always reported as possible low contrast for review, never as a machine-verified failure, because what you see can differ from the colours in the file: an image underneath, transparency, or a font's own weight. When every run of text was measured and none falls below the thresholds, the check passes.
+  - heading: Worked example
+    body: |-
+      The tool's tests build a one-page tagged PDF titled "Annual report 2026" with an H1 heading, a figure with no alternate text, an H3 heading straight after the H1, and a paragraph in light grey (#ababab). It has no document language and doesn't set the title to show in the window. These are the lines the checker writes for it, word for word:
+    formula:
+      - '4 machine checks failed; 12 passed; 3 items need human review.'
+      - ''
+      - 'Failed: Title shown instead of the file name (Whole document). DisplayDocTitle is not set, so readers show the file name instead of the title.'
+      - 'Failed: Document language is set (Whole document). No document language is set, so screen readers may read the text with the wrong pronunciation.'
+      - 'Failed: Heading levels are not skipped (Page 1). Heading levels are skipped in 1 place.'
+      - '  Page 1: H1 “Annual report 2026” is followed by H3 “Income”'
+      - 'Failed: Figures have alternate text (Page 1). 1 of 1 figure has no alternate text, so a screen reader can only say “graphic”.'
+      - 'Needs human review: Text contrast (Page 1). Possible low contrast in 1 text run on 1 page, estimated from the colours in the file. Check on screen.'
+      - '  Page 1: 2.29:1, needs 4.5:1 (#ababab on #ffffff, 12 pt) “Income rose by half.”'
+    after: |-
+      The other two review items are the reading order, which always needs a person, with the four tagged elements listed in structure order as evidence, and the PDF/UA identifier, which this file doesn't claim. The 12 passed checks include the tags, the title, embedded fonts and the first heading being H1.
+  - heading: Matterhorn and WCAG mapping
+    body: |-
+      Each check and the Matterhorn Protocol 1.1 failure conditions and WCAG 2.1 success criteria it is reported against. A dash means there is no matching checkpoint or criterion; fonts are a PDF/UA requirement with no single WCAG criterion.
+    formula:
+      - 'Check                          Matterhorn           WCAG 2.1'
+      - 'Tagged PDF                     01-005               1.3.1, 4.1.2'
+      - 'Suspect tags                   08-003               1.3.1'
+      - 'Title in metadata              06-001, 06-003       2.4.2'
+      - 'Title shown (DisplayDocTitle)  07-001, 07-002       2.4.2'
+      - 'Document language              11-001               3.1.1'
+      - 'Encryption permissions         26-001, 26-002       1.1.1, 4.1.2'
+      - 'PDF/UA identifier              06-002               –'
+      - 'Bookmarks over 20 pages        –                    2.4.5'
+      - 'Fonts embedded                 31-009               –'
+      - 'Text maps to Unicode           10-001, 31-027       1.3.1'
+      - 'Image-only pages               –                    1.1.1, 1.4.5'
+      - 'Untagged content               01-005               1.3.1'
+      - 'Artifact nesting               01-003, 01-004       1.3.1'
+      - 'Role map                       02-001, 02-003, 02-004  1.3.1, 4.1.2'
+      - 'Headings present (review)      14-001               1.3.1, 2.4.6'
+      - 'First heading H1               14-002               1.3.1'
+      - 'No skipped heading levels      14-003               1.3.1'
+      - 'Figure alternate text          13-004               1.1.1'
+      - 'Alt text quality (review)      –                    1.1.1'
+      - 'Formula alternate text         17-002               1.1.1'
+      - 'Table rows and cells           09-004               1.3.1'
+      - 'Table header cells             15-001, 15-002       1.3.1'
+      - 'Header cell Scope              15-003               1.3.1'
+      - 'Irregular tables (review)      15-005               1.3.1'
+      - 'List structure                 09-005               1.3.1'
+      - 'Links tagged                   28-011               1.3.1, 2.4.4, 4.1.2'
+      - 'Link description               28-012               2.4.4, 4.1.2'
+      - 'Other annotations tagged       28-002               1.3.1, 4.1.2'
+      - 'Annotation description         28-004               1.1.1, 4.1.2'
+      - 'Form fields tagged             28-010               1.3.1, 4.1.2'
+      - 'Form field tooltip             28-005               1.3.1, 3.3.2, 4.1.2'
+      - 'Tab order                      28-008, 28-009       2.4.3'
+      - 'Reading order (review)         09-001               1.3.2, 2.4.3'
+      - 'Text contrast (review)         –                    1.4.3'
+  - heading: ADA Title II and the European Accessibility Act
+    body: |-
+      In the United States, the Department of Justice's rule under Title II of the Americans with Disabilities Act (28 CFR part 35, subpart H, published in April 2024) requires state and local governments' web content and mobile apps to meet WCAG 2.1 level AA. The rule names PDFs: "conventional electronic documents" are defined as web or app content in PDF, word processor, presentation and spreadsheet formats. An interim final rule published on 20 April 2026 (91 FR 20902) moved the compliance dates: 26 April 2027 for public entities serving 50,000 people or more, and 26 April 2028 for smaller ones and special district governments. There are exceptions, including archived content and documents posted before the compliance date, unless those documents are still used to apply for, access or take part in a service.
+
+      In the European Union, the European Accessibility Act (Directive (EU) 2019/882) has applied since 28 June 2025. It covers services such as consumer banking, e-commerce and e-books, and the websites and apps they run on. The Act doesn't name PDFs, but a PDF that is part of a covered service, such as a statement, a contract or an order confirmation, is part of what must be accessible. EN 301 549 is the European ICT accessibility standard: its clause 10, "Non-web documents", applies WCAG 2.1 success criteria to downloadable documents. Version 3.2.1 is harmonised under the Web Accessibility Directive, which covers public sector bodies, and a revision for the Accessibility Act is in progress.
+
+      Neither law asks for a particular tool. A checker like this one finds the problems software can find; the laws are met by the document, after a person has reviewed it.
+
+      Sources: Federal Register, 91 FR 20902 (20 April 2026), govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm; ada.gov/title-ii-web-rule; 28 CFR 35.104 and 35.201; Directive (EU) 2019/882, Articles 2 and 31; ETSI EN 301 549 V3.2.1, clause 10.
+  - heading: How to fix the common failures
+    body: |-
+      Fix the source document and export again whenever you can; repairs made in the PDF are lost the next time someone exports it.
+
+      Word: use the built-in heading styles and the bullet and numbering buttons, give every picture alt text (right-click > View Alt Text, or tick Mark as decorative), set the language under Review > Language, and fill in File > Info > Title. Then use File > Save As > PDF > Options and tick "Document structure tags for accessibility" and "Create bookmarks using: Headings". Printing to PDF throws the tags away.
+
+      Google Docs: use heading styles and add alt text to images (Ctrl+Alt+Y, or Cmd+Option+Y on a Mac). Check the PDF you download with this tool; if it reports the file as not tagged, download the document as a Word file and export it from Word as above.
+
+      InDesign: map paragraph styles to H1, H2 and P in the style options (Export Tagging), set alt text in Object Export Options, set the reading order in the Articles panel, and tick "Create Tagged PDF" when exporting to interactive or print PDF.
+
+      Acrobat Pro: the accessibility tools can add tags to an untagged file, set alternate text on figures, fix the tag tree and the reading order, set the title and language in File > Properties, and set Tab Order to "Use Document Structure" in Page Properties. Automatic tagging is a starting point: check every tag it makes.
+
+      Scanned pages have no text until OCR runs. Run OCR first, correct the recognised text, then tag the document.
+  - heading: Limits
+    body: |-
+      This is not veraPDF and doesn't test all 136 Matterhorn failure conditions or the full PDF/UA or WCAG standards. A clean report means the checks listed here found nothing, not that the file conforms to anything.
+
+      Contrast is estimated from colours in the file, not from a rendering, and text inside images isn't checked at all. Form logic, validation messages, scripts and the meaning of field labels aren't checked. The language of individual passages, alternate text and bookmarks isn't checked, only the document language. Untagged content is checked for text; images and drawings outside the tags are not. Fonts are read from each page's resources, so a font listed there but never used is still reported. Glyph names in Type 1 and Type 3 fonts are trusted to map to Unicode unless the text extracts as unknown characters.
+
+      Very large structure trees are read up to 100,000 elements.
+faq:
+  - q: How do I check if a PDF is accessible?
+    a: Run it through a checker for what software can test (tags, alternate text present, title, language, table and list structure, fonts) and then review it yourself for what it can't, mainly reading order, whether alt text describes its image, and whether the document makes sense when read aloud. This tool does the first part in your browser and lists the second part with evidence, such as the first 20 tagged elements in reading order.
+  - q: Is this PDF accessibility checker free?
+    a: Yes. There is no account, no page limit and no upload; the file is checked on your device, so you can also check documents you're not allowed to send to an online service.
+  - q: Is my PDF ADA compliant if it passes?
+    a: A checker can't tell you that, and this one never says it. ADA Title II requires WCAG 2.1 AA, and several of its criteria, such as meaningful alternate text and a logical reading order, need a person to judge. Fix every failed check, review every item under Needs human review, and test with a screen reader if you can.
+  - q: What is PDF/UA?
+    a: PDF/UA (ISO 14289-1) is the ISO standard for accessible PDF. It requires a tagged structure with standard tags, alternate text for figures, a title and language, embedded fonts and more. The Matterhorn Protocol is the PDF Association's list of ways a file can fail PDF/UA, and each finding here names its Matterhorn checkpoint. A PDF/UA identifier in the metadata is only a claim made by the program that wrote the file.
+  - q: How do I add alt text to a PDF?
+    a: Best in the source document. In Word, right-click the picture and choose View Alt Text; in Google Docs, select the image and press Ctrl+Alt+Y. Then export a tagged PDF. In Acrobat Pro, use the accessibility tools to set alternate text on each figure. Describe what the image shows or does in a sentence or two; a file name or the word "image" is flagged for review here.
+  - q: How do I make a scanned PDF accessible?
+    a: A scan is a picture of text, so a screen reader finds nothing to read; the checker lists such pages as image-only. Run OCR to add a text layer, correct the recognised text, then tag the document, add a title and language, and check it again. If you have the original document, exporting it to PDF with tags is quicker and more accurate.
+  - q: Does the European Accessibility Act apply to PDFs?
+    a: The Act covers services, not file formats. It has applied since 28 June 2025 to services such as consumer banking, e-commerce and e-books. A PDF that is part of one of those services, such as a bank statement or terms of sale, is part of what has to be accessible. EN 301 549 applies WCAG 2.1 criteria to downloadable documents in its clause 10.
+  - q: Why does it say my file needs review when nothing failed?
+    a: Some things can't be decided by software, so they always go to review. Reading order is the main one; the report lists the first tagged elements in the order a screen reader reads them, so you can compare that order with the page.
+related: [check-pdf-redaction, pdf-inspector, pdf-to-text, find-personal-data-in-pdf, unlock-pdf, protect-pdf]
+aliases: [pdf accessibility check, accessibility checker, pdf/ua checker, pdf ua, wcag pdf, ada pdf, section 508 pdf, tagged pdf, alt text pdf, matterhorn protocol, european accessibility act, en 301 549, screen reader pdf]

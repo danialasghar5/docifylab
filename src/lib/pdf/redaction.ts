@@ -966,7 +966,7 @@ export function analyzePage(
 
 // ---- pdf.js driver ----
 
-function fontLookup(page: PDFPageProxy): (id: string) => FontInfo | undefined {
+export function fontLookup(page: PDFPageProxy): (id: string) => FontInfo | undefined {
   const cache = new Map<string, FontInfo | undefined>();
   return (id) => {
     if (cache.has(id)) return cache.get(id);

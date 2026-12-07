@@ -6,6 +6,8 @@
  * Errors are PdfEngineError with a stable `code`; use serializeError() when posting them back,
  * because custom Error fields do not survive structured cloning.
  */
+import { checkAccessibility } from '../accessibility/index.ts';
+import type { AccessibilityReport } from '../accessibility/types.ts';
 import {
   type CompressMode,
   type CompressResult,
@@ -159,6 +161,12 @@ export interface PdfEngine {
     opts?: { password?: string },
     onProgress?: ProgressFn,
   ): Promise<RedactionReport>;
+  /** Accessibility checks: tags, metadata, structure, annotations, fonts, contrast estimate. */
+  checkAccessibility(
+    bytes: Uint8Array,
+    opts?: { password?: string },
+    onProgress?: ProgressFn,
+  ): Promise<AccessibilityReport>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -214,6 +222,8 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     extractTextItems: (bytes, opts = {}, onProgress) =>
       extractTextItems(bytes, { ...opts, onProgress }),
     checkRedaction: (bytes, opts = {}, onProgress) => checkRedaction(bytes, { ...opts, onProgress }),
+    checkAccessibility: (bytes, opts = {}, onProgress) =>
+      checkAccessibility(bytes, { ...opts, onProgress }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();
