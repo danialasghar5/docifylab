@@ -126,21 +126,49 @@ export function looksLikeDate(text: string): boolean {
   return parseDate(text, 'DMY') !== null || parseDate(text, 'MDY') !== null;
 }
 
-/** Order-independent evidence from numeric dates: a first part over 12 means day first. */
-export function dateOrderEvidence(texts: string[]): { dmy: number; mdy: number; dots: number } {
-  let dmy = 0;
-  let mdy = 0;
-  let dots = 0;
-  for (const t of texts) {
-    const r = NUMERIC.exec(t.trim());
-    if (!r) continue;
-    const a = Number(r[1]);
-    const b = Number(r[2]);
-    if (a > 12 && b <= 12) dmy++;
-    else if (b > 12 && a <= 12) mdy++;
-    if (t.includes('.')) dots++;
+/** Evidence for which part of a date comes first, with the first example of each kind. */
+export interface DateOrderEvidence {
+  /** Numeric dates whose first part is over 12 (day first), e.g. 31/12. */
+  dmy: number;
+  /** Numeric dates whose second part is over 12 (month first), e.g. 12/31. */
+  mdy: number;
+  /** Numeric dates written with dots. */
+  dots: number;
+  /** Month-name dates written day first, e.g. "3 Mar", "3rd March 2026". */
+  dayName: number;
+  /** Month-name dates written month first, e.g. "Mar 3", "March 3, 2026". */
+  nameDay: number;
+  examples: { dmy?: string; mdy?: string; dayName?: string; nameDay?: string };
+}
+
+/**
+ * Order-independent evidence: a numeric date whose first part is over 12 means day first, and a
+ * month name tells the order from where the day sits ("3 Mar" day first, "Mar 3" month first).
+ */
+export function dateOrderEvidence(texts: string[]): DateOrderEvidence {
+  const ev: DateOrderEvidence = { dmy: 0, mdy: 0, dots: 0, dayName: 0, nameDay: 0, examples: {} };
+  const add = (key: 'dmy' | 'mdy' | 'dayName' | 'nameDay', t: string) => {
+    ev[key]++;
+    ev.examples[key] ??= t;
+  };
+  for (const raw of texts) {
+    const t = raw.replace(/\s+/g, ' ').trim();
+    const r = NUMERIC.exec(t);
+    if (r) {
+      const a = Number(r[1]);
+      const b = Number(r[2]);
+      if (a > 12 && b <= 12) add('dmy', t);
+      else if (b > 12 && a <= 12) add('mdy', t);
+      if (t.includes('.')) ev.dots++;
+      continue;
+    }
+    if (parseDate(t, 'DMY') === null) continue;
+    const dm = DAY_MONTH.exec(t);
+    if (dm && monthNumber(dm[2] ?? '') !== null) add('dayName', t);
+    const md = MONTH_DAY.exec(t);
+    if (md && monthNumber(md[1] ?? '') !== null) add('nameDay', t);
   }
-  return { dmy, mdy, dots };
+  return ev;
 }
 
 /**
