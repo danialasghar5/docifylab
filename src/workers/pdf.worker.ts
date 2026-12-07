@@ -32,6 +32,7 @@ const PROGRESS_ARG: Partial<Record<keyof PdfEngine, number>> = {
   checkRedaction: 2,
   checkEdits: 2,
   verifySignatures: 2,
+  checkAccessibility: 2,
   ocr: 3,
   compress: 2,
   resize: 2,

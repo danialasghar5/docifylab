@@ -7,6 +7,8 @@
  * because custom Error fields do not survive structured cloning.
  */
 import { type SignatureReport, verifyPdfSignatures } from '../signature/verify.ts';
+import { checkAccessibility } from '../accessibility/index.ts';
+import type { AccessibilityReport } from '../accessibility/types.ts';
 import {
   type CompressMode,
   type CompressResult,
@@ -186,6 +188,12 @@ export interface PdfEngine {
     opts?: { password?: string },
     onProgress?: ProgressFn,
   ): Promise<SignatureReport>;
+  /** Accessibility checks: tags, metadata, structure, annotations, fonts, contrast estimate. */
+  checkAccessibility(
+    bytes: Uint8Array,
+    opts?: { password?: string },
+    onProgress?: ProgressFn,
+  ): Promise<AccessibilityReport>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -250,6 +258,8 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
         onProgress,
         decrypt: config.qpdf ? unlock : undefined,
       }),
+    checkAccessibility: (bytes, opts = {}, onProgress) =>
+      checkAccessibility(bytes, { ...opts, onProgress }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();

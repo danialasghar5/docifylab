@@ -1,0 +1,157 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Check accessibility" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF you want to check.">
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .ac-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--ac-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .ac-verdict[data-tone='failed'] { --ac-tone: var(--danger); }
+  .ac-verdict[data-tone='review'] { --ac-tone: var(--warning); }
+  .ac-headline { font-weight: 650; }
+  .ac-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .ac-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .ac-limit { color: var(--ink-2); }
+  .ac-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .ac-group > summary { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; cursor: pointer; }
+  .ac-group > summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .ac-list { margin-top: 0.5rem; display: grid; gap: 0.6rem; }
+  .ac-item { padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
+  .ac-item[data-result='failed'] { box-shadow: inset 4px 0 0 var(--danger), inset 0 0 0 1px var(--line); }
+  .ac-item[data-result='review'] { box-shadow: inset 4px 0 0 var(--warning), inset 0 0 0 1px var(--line); }
+  .ac-title { font-size: var(--text-sm); font-weight: 600; }
+  .ac-meta { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .ac-detail { margin-top: 0.35rem; font-size: var(--text-sm); }
+  .ac-items { margin-top: 0.35rem; padding-left: 1.1rem; list-style: disc; display: grid; gap: 0.15rem; font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .ac-fix { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .ac-fix b { color: var(--ink); font-weight: 600; }
+  .ac-order { margin-top: 0.5rem; padding-left: 1.6rem; list-style: decimal; display: grid; gap: 0.2rem; font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .ac-order span { font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
+  .ac-na { margin-top: 0.5rem; display: grid; gap: 0.2rem; font-size: var(--text-sm); color: var(--ink-2); }
+</style>
+
+<script>
+  import type { AccessibilityReport, Finding } from '../lib/accessibility/types';
+  import { GROUP_LABEL, csvReport, groups, pagesLabel, references, reportText, SUMMARY_NOTE, summary } from '../lib/workspace/accessibility-report';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { rename, setupTool } from '../lib/workspace/tool';
+
+  /** Items listed under one finding on screen; the reports have all of them. */
+  const SHOW_ITEMS = 12;
+  let uid = 0;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function readingOrder(r: AccessibilityReport): HTMLElement {
+    const wrap = el('div');
+    if (r.readingOrder.length === 0) return wrap;
+    const cap = el('p', 'ac-detail', `Structure order, first ${r.readingOrder.length} elements with content:`);
+    cap.id = `ac-ro-${++uid}`;
+    const ol = el('ol', 'ac-order');
+    ol.setAttribute('aria-labelledby', cap.id);
+    for (const e of r.readingOrder) {
+      const li = el('li');
+      li.append(el('span', '', `${e.type}${e.page !== null ? `, p. ${e.page}` : ''}`), ' ', e.text === '' ? '(no text)' : `“${e.text}”`);
+      ol.append(li);
+    }
+    wrap.append(cap, ol);
+    return wrap;
+  }
+
+  function item(f: Finding, r: AccessibilityReport): HTMLLIElement {
+    const li = el('li', 'ac-item');
+    li.dataset.result = f.result;
+    li.append(el('p', 'ac-title', f.title), el('p', 'ac-meta', `${pagesLabel(f.pages)} · ${references(f)}`), el('p', 'ac-detail', f.detail));
+    if (f.items.length > 0) {
+      const ul = el('ul', 'ac-items');
+      for (const it of f.items.slice(0, SHOW_ITEMS)) ul.append(el('li', '', it));
+      if (f.items.length > SHOW_ITEMS) ul.append(el('li', '', `and ${f.items.length - SHOW_ITEMS} more, listed in the downloaded report`));
+      li.append(ul);
+    }
+    if (f.id === 'reading-order') li.append(readingOrder(r));
+    if (f.result !== 'passed') {
+      const fix = el('p', 'ac-fix');
+      fix.append(el('b', '', 'How to fix: '), f.fix);
+      li.append(fix);
+    }
+    return li;
+  }
+
+  function group(title: string, findings: Finding[], r: AccessibilityReport, collapsed: boolean): HTMLElement {
+    const ol = el('ol', 'ac-list');
+    for (const f of findings) ol.append(item(f, r));
+    if (collapsed) {
+      const d = el('details', 'ac-group');
+      d.append(el('summary', '', title), ol);
+      return d;
+    }
+    const s = el('section');
+    const h = el('h3', 'ac-h', title);
+    h.id = `ac-h-${++uid}`;
+    s.setAttribute('aria-labelledby', h.id);
+    s.append(h, ol);
+    return s;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const r = await callEngine('checkAccessibility', [await fileBytes(file!), password ? { password } : {}], progress);
+
+      const extra = el('div');
+      const box = el('section', 'ac-verdict');
+      box.dataset.tone = r.counts.failed > 0 ? 'failed' : 'review';
+      box.setAttribute('aria-label', 'Result of the accessibility check');
+      const head = el('p', 'ac-headline', summary(r));
+      head.tabIndex = -1;
+      box.append(head, el('p', 'ac-limit', SUMMARY_NOTE));
+      extra.append(box);
+
+      for (const g of groups(r)) {
+        if (g.findings.length === 0) continue;
+        extra.append(group(`${GROUP_LABEL[g.outcome]}: ${g.findings.length}`, g.findings, r, g.outcome === 'passed'));
+      }
+      const na = r.findings.filter((f) => f.result === 'na');
+      if (na.length > 0) {
+        const d = el('details', 'ac-group');
+        const ul = el('ul', 'ac-na');
+        for (const f of na) ul.append(el('li', '', `${f.title}: ${f.detail}`));
+        d.append(el('summary', '', `Not applicable to this file: ${na.length}`), ul);
+        extra.append(d);
+      }
+
+      return {
+        title: 'Accessibility check',
+        detail: `${pagesWord(r.pageCount)} · ${r.tagged ? 'tagged' : 'not tagged'} · ${r.counts.failed} failed · ${r.counts.review} to review · ${r.counts.passed} passed`,
+        files: [
+          {
+            name: rename(file!.name, '-accessibility-check.txt'),
+            bytes: new TextEncoder().encode(reportText(r, file!.name, new Date())),
+            type: 'text/plain;charset=utf-8',
+          },
+          {
+            name: rename(file!.name, '-accessibility-check.csv'),
+            bytes: new TextEncoder().encode(csvReport(r)),
+            type: 'text/csv;charset=utf-8',
+          },
+        ],
+        extra,
+        focus: head,
+      };
+    },
+  });
+</script>
