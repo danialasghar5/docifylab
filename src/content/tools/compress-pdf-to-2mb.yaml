@@ -1,0 +1,49 @@
+name: Compress PDF to 2 MB
+title: Compress a PDF to under 2 MB on your device | DocifyLab
+description: Fit a long scan or photo-heavy PDF under 2 MB for portals and email. Keeps the gentlest setting that fits. Runs in your browser; nothing is uploaded.
+lede: Fit a long scan, portfolio or report under 2 MB while keeping it easy to read.
+summary: Shrink a PDF to fit a 2 MB upload limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: compress-pdf
+preset:
+  target: '2'
+steps:
+  - Drop your PDF into the tray, or choose it from your device. The target is already set to under 2 MB.
+  - Keep the default level. Tick "Turn pages into images" only for scans that still won't fit.
+  - Select Compress PDF and wait while the tool tries settings and measures each result.
+  - Check the new size and look over the photos and charts before you upload or send it.
+sections:
+  - heading: Where 2 MB limits turn up
+    body: |-
+      2 MB is a common limit for whole documents rather than single pages: research proposals and writing samples on university portals, portfolios and reports on job application systems, evidence bundles on some government, immigration and tribunal forms, and attachments on support and claims forms. Some organisations also ask for email attachments to stay under a few megabytes so they pass through mail filters.
+
+      Files that go over 2 MB are usually long scans, reports full of photos and charts, or slide decks exported to PDF at print quality.
+  - heading: How the tool gets under 2 MB
+    body: |-
+      A lossless pass comes first and changes nothing you can see. If more is needed, the photos and scans inside are resized and saved again as JPEG. The tool searches settings between quality 85 at 200 DPI and quality 35 at 72 DPI and keeps the gentlest one that lands under 2,000,000 bytes, which also fits limits counted in binary megabytes.
+
+      Text, fonts, charts drawn as vectors and line art keep their full sharpness. Whole pages are turned into images only if you tick that option and nothing gentler reaches 2 MB.
+  - heading: What to expect at 2 MB
+    body: |-
+      At this size most documents keep good quality. Photo-heavy reports usually end up with images at around 150 DPI, which looks sharp on screen and decent in print. Scanned documents of twenty to forty pages often fit at 100 to 150 DPI. Charts and diagrams drawn as vectors are not affected at all; charts pasted in as pictures are treated like photos.
+  - heading: If it won't fit
+    body: |-
+      The tool tells you if it missed 2 MB and still offers the smallest file it made. For long scans, split the document into parts if the form accepts several files, or rescan in grayscale. For slide decks and reports, re-export from the original app with images set to a lower resolution; that often gives a cleaner result than compressing afterwards. Ticking "Turn pages into images" is the last resort for scans.
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Will my charts get blurry?
+    a: Charts drawn as vectors, which is how most office apps and plotting tools export them, are not changed. Charts pasted in as pictures are reduced like photos, using the gentlest setting that reaches 2 MB.
+  - q: Why not just zip the PDF?
+    a: Zipping saves very little on a PDF, which is already compressed inside, and many upload forms don't accept ZIP files.
+  - q: Can I compress a very large file?
+    a: Yes, as long as your device has the memory. Everything runs in your browser, so very large files take longer on older phones and laptops.
+related: [compress-pdf, split-pdf, merge-pdf, pdf-inspector]
+aliases: [2mb, 2 mb, under 2mb, email attachment size]

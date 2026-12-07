@@ -1,0 +1,50 @@
+name: Compress PDF to 200 KB
+title: Compress a PDF to under 200 KB on your device | DocifyLab
+description: Bring a PDF under 200 KB for application and registration forms. Keeps the gentlest setting that fits. Runs in your browser; nothing is uploaded.
+lede: Bring a certificate, transcript page or ID scan under 200 KB, on your own device.
+summary: Shrink a PDF to fit a 200 KB upload limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: compress-pdf
+preset:
+  target: custom
+  customMb: '0.2'
+steps:
+  - Drop your PDF into the tray, or choose it from your device. The target is already set to 200 KB (0.2 MB).
+  - For scans and phone photos, tick "Turn pages into images" as a fallback. Leave it off for typed documents.
+  - Select Compress PDF and wait while the tool tries settings and measures each result.
+  - Check the final size, then zoom in on the file to make sure names, dates and numbers are still clear.
+sections:
+  - heading: Where 200 KB limits turn up
+    body: |-
+      200 KB is a common ceiling for supporting documents on application forms that expect many small uploads: one file for each certificate, mark sheet, proof of address or identity page. You will see it on some public-sector job and visa forms, on admissions and scholarship portals that ask for each qualification separately, and on professional registration forms.
+
+      The limit is per file, so the form is really asking for one or two pages per upload. If you have a multi-page transcript, check whether the form wants only a specific page.
+  - heading: How the tool gets under 200 KB
+    body: |-
+      First comes a lossless pass that packs the file more tightly and changes nothing you can see. Then the photos and scans inside are reduced, trying settings between quality 85 at 200 DPI and quality 35 at 72 DPI. The tool searches that range and keeps the gentlest setting that comes in under 200,000 bytes, so the result is as sharp as the limit allows.
+
+      Typed text, fonts and vector drawings are left alone. Turning every page into an image happens only when you tick that option, and only if the gentler steps cannot reach 200 KB.
+  - heading: What to expect at 200 KB
+    body: |-
+      Typed documents of a few pages almost always fit unchanged. A one- or two-page scan usually fits at around 100 to 150 DPI, which keeps printed text crisp enough to read on screen. Stamps, seals, small print and photos on ID pages are where the loss shows first, so zoom in on those before you upload.
+  - heading: If it won't fit
+    body: |-
+      You still get the smallest file the tool could make, with a note saying it missed the limit. Try these in order: upload only the pages the form asks for (Split PDF), scan again in grayscale at 150 DPI, which is usually a fraction of the size of a colour scan at 300 DPI, and tick "Turn pages into images" for scans. A document with many pages may need to go in as several files if the form allows it.
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Is my certificate still valid after compressing it?
+    a: Compression only lowers image detail; it doesn't change the content. Whether a compressed copy is acceptable is up to the organisation you're sending it to, so keep the original file.
+  - q: Why use 200,000 bytes rather than 204,800?
+    a: Some forms count a kilobyte as 1,000 bytes and some as 1,024. Aiming for 200,000 means the file passes either way.
+  - q: Can I compress several certificates at once?
+    a: Yes. Add them all to the tray; each one is compressed to its own file under 200 KB and you can download them one by one or as a ZIP.
+related: [compress-pdf, split-pdf, merge-pdf, resize-pdf-to-a4]
+aliases: [200kb, 200 kb, under 200kb, pdf below 200kb]

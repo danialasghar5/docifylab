@@ -1,0 +1,49 @@
+name: Compress PDF to 1 MB
+title: Compress a PDF to under 1 MB on your device | DocifyLab
+description: Bring a scanned or image-heavy PDF under 1 MB for portals and forms. Keeps the gentlest setting that fits. Runs in your browser; nothing is uploaded.
+lede: Bring a scanned or image-heavy PDF under 1 MB for a portal, on your own device.
+summary: Shrink a PDF to fit a 1 MB upload limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: compress-pdf
+preset:
+  target: '1'
+steps:
+  - Drop your PDF into the tray, or choose it from your device. The target is already set to under 1 MB.
+  - For a scanned document, tick "Turn pages into images" as a last resort. Leave it off for exported files.
+  - Select Compress PDF and wait while the tool tries settings and measures each result.
+  - Check the new size, then download the file and look over a page or two before uploading.
+sections:
+  - heading: Where 1 MB limits turn up
+    body: |-
+      1 MB is one of the most common per-file limits online. University admissions and graduate school portals often use it for transcripts, personal statements and writing samples. Government services use it for supporting evidence such as bank letters and proof of address, and many visa and immigration forms set it for each uploaded document. Some court e-filing systems and employer onboarding forms use it too.
+
+      The files that go over are usually scans: a multi-page transcript or bank statement scanned in colour at 300 DPI can easily be 5 to 20 MB.
+  - heading: How the tool gets under 1 MB
+    body: |-
+      It starts with a lossless pass, which rewrites the file's structure and changes nothing you can see. Then it reduces the photos and scans inside, searching settings between quality 85 at 200 DPI and quality 35 at 72 DPI, and keeps the gentlest one that comes in under 1,000,000 bytes. That passes limits counted in either decimal or binary megabytes.
+
+      Text and drawings are never resampled. If you tick "Turn pages into images", the tool may redraw whole pages as pictures, but only when nothing gentler reaches 1 MB.
+  - heading: What to expect at 1 MB
+    body: |-
+      Exported documents with a few photos usually fit with no visible change. A scanned document of about ten to twenty pages usually fits at 100 to 150 DPI, which is comfortable to read on screen and prints acceptably. Fine print, signatures and stamps are the first things to soften, so zoom in on them before you submit.
+  - heading: If it won't fit
+    body: |-
+      You still get the smallest file the tool could make, with a note that it missed the target. Try uploading only the pages that were asked for, splitting a long document into parts if the portal allows several files, rescanning in grayscale at 150 DPI, or ticking "Turn pages into images" for scans. A document that is mostly text but still large may contain an oversized image; PDF Inspector shows what is inside.
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Does the portal count 1 MB as 1,000,000 or 1,048,576 bytes?
+    a: It varies, and forms rarely say. The tool aims for 1,000,000 bytes so the file passes either way.
+  - q: Can I make a 30-page scan fit in 1 MB?
+    a: Sometimes, at low resolution. If the result is too blurry, split it into two or three files, or rescan in grayscale at 150 DPI, which is much smaller than colour.
+  - q: Do I need to unlock a protected PDF first?
+    a: Yes. Remove the password with Unlock PDF, using the password you already know, then compress the unlocked copy.
+related: [compress-pdf, split-pdf, unlock-pdf, resize-pdf-to-a4]
+aliases: [1mb, 1 mb, under 1mb, one megabyte, pdf below 1mb]

@@ -45,4 +45,7 @@ faq:
   - q: Can I compress a password-protected PDF?
     a: Remove the password first with Unlock PDF, using the password you already know. Compress the unlocked copy, then add a password again with Protect PDF if you need one.
 related: [merge-pdf, split-pdf, pdf-inspector, pdf-to-jpg]
+variants:
+  label: Common size limits
+  pages: [compress-pdf-to-100kb, compress-pdf-to-200kb, compress-pdf-to-500kb, compress-pdf-to-1mb, compress-pdf-to-2mb]
 aliases: [shrink, reduce size, make smaller, optimize, 1mb, 500kb, file size, upload limit]

@@ -1,0 +1,50 @@
+name: Compress PDF to 100 KB
+title: Compress a PDF to under 100 KB on your device | DocifyLab
+description: Get a PDF under 100 KB for strict upload forms. The tool tries settings and keeps the gentlest one that fits. Runs in your browser; nothing is uploaded.
+lede: Get a PDF under 100 KB for the strictest upload forms, without sending it anywhere.
+summary: Shrink a PDF to fit a 100 KB upload limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: compress-pdf
+preset:
+  target: custom
+  customMb: '0.1'
+steps:
+  - Drop your PDF into the tray, or choose it from your device. The target is already set to 100 KB (0.1 MB).
+  - Leave "Turn pages into images" off for a typed document. Tick it for a scan or a phone photo of a page.
+  - Select Compress PDF and wait while the tool tries settings and measures each result.
+  - Check the final size, then open the file to make sure it is still readable before you upload it.
+sections:
+  - heading: Where 100 KB limits turn up
+    body: |-
+      100 KB is one of the tightest limits you will meet. It shows up mostly on older or heavily loaded online forms: some government and visa application systems, exam and scholarship registration forms, and a few recruitment portals that ask for a single supporting page such as a certificate, an ID page or a signed declaration. These fields usually expect one page, not a whole document.
+
+      If a form lists several limits, read them carefully. A field for a photo or a signature often has its own, smaller limit, and that one is for an image file, not a PDF.
+  - heading: How the tool gets under 100 KB
+    body: |-
+      It starts with a lossless pass that rewrites the file's structure without changing anything you can see. If that is not enough, it reduces the photos and scans inside the PDF, trying settings between gentle (quality 85, 200 DPI) and strong (quality 35, 72 DPI), and keeps the gentlest one that lands under 100,000 bytes. That also satisfies forms that count a kilobyte as 1,024 bytes.
+
+      Text, fonts and line drawings are not touched by the image pass. Turning whole pages into images is only tried if you tick that option, and only after everything else has missed the target.
+  - heading: What to expect at 100 KB
+    body: |-
+      A typed, text-only letter or form of a few pages usually fits with no visible change. A single scanned page or phone photo can often be brought under 100 KB at around 72 to 100 DPI, which reads fine on screen but looks soft when zoomed in or printed. More than one or two scanned pages rarely fit without becoming hard to read.
+  - heading: If it won't fit
+    body: |-
+      The tool tells you when it couldn't reach 100 KB and still offers the smallest file it made. To get further, upload only the page the form asks for (Split PDF can pull out a single page), scan again in grayscale or black and white at 150 DPI instead of colour at 300 or more, or crop away the empty margins of a phone photo before turning it into a PDF. If the form accepts several files, split a longer document into parts.
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Is 100 KB counted as 100,000 or 102,400 bytes?
+    a: Forms differ, so the tool aims for 100,000 bytes. A file under that is under the limit either way.
+  - q: Why is my one-page scan still over 100 KB?
+    a: Colour scans at high resolution carry a lot of image data. Tick "Turn pages into images" so the tool can redraw the page at a lower resolution, or scan the page again in grayscale at 150 DPI.
+  - q: Will the text stay selectable?
+    a: Yes, unless you tick "Turn pages into images" and the tool needs that last resort to reach 100 KB. Without the tick, text is never turned into a picture.
+related: [compress-pdf, split-pdf, resize-pdf-to-a4, pdf-inspector]
+aliases: [100kb, 100 kb, under 100kb, pdf below 100kb]

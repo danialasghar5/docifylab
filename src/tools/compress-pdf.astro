@@ -34,6 +34,7 @@ import ToolShell from '../components/ToolShell.astro';
   import { formatBytes } from '../lib/bytes';
   import { fileBytes } from '../lib/workspace/pdf-client';
   import { compressRequestFrom, formatTarget, percentSaved, targetBytesFrom } from '../lib/workspace/pdf-options';
+  import { applyPreset } from '../lib/workspace/preset';
   import { rename, setupTool } from '../lib/workspace/tool';
   import { bindReveal, callPlain, note, optionsForm, tray } from '../lib/workspace/ui';
 
@@ -50,6 +51,8 @@ import ToolShell from '../components/ToolShell.astro';
   };
   form.addEventListener('input', showTarget);
   form.addEventListener('change', showTarget);
+  // Size-limit landing pages (e.g. /compress-pdf-to-500kb) pass their target in the query string.
+  applyPreset(form, location.search);
   showTarget();
 
   function cell(row: HTMLTableRowElement, text: string, num = false, header = false) {

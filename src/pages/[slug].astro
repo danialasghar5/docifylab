@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import { categoryMeta, labCategories } from '../lib/categories';
 import { creator } from '../lib/site';
+import { islandOf, workspaceSrc } from '../lib/workspace/preset';
 
 export async function getStaticPaths() {
   const tools = await getCollection('tools');
@@ -25,14 +26,30 @@ const related = t.related
   .filter((x): x is CollectionEntry<'tools'> => !!x);
 const paragraphs = (body: string) => body.trim().split(/\n\s*\n/);
 
-// A tool has a working workspace when src/tools/<slug>.astro exists.
+// A tool has a working workspace when src/tools/<slug>.astro exists. Landing pages name another
+// tool's workspace with `workspace:` and fill its options with `preset:`.
 const workspaces = new Set(
   Object.keys(import.meta.glob('../tools/*.astro')).map((p) => p.split('/').pop()!.replace('.astro', '')),
 );
-const hasWorkspace = workspaces.has(tool.id);
-if (t.status !== 'planned' && !hasWorkspace) {
-  throw new Error(`${tool.id} is marked ${t.status} but src/tools/${tool.id}.astro doesn't exist.`);
+const island = islandOf(tool.id, t);
+const hasWorkspace = workspaces.has(island);
+if ((t.status !== 'planned' || t.workspace) && !hasWorkspace) {
+  throw new Error(`${tool.id} is marked ${t.status} but src/tools/${island}.astro doesn't exist.`);
 }
+if (Object.keys(t.preset).length && !t.workspace) {
+  throw new Error(`${tool.id} has a preset but no workspace to apply it to.`);
+}
+
+// Landing pages on the same workspace, listed compactly under it (the base tool's `variants`).
+const base = all.find((x) => x.id === island);
+const variantsLabel = base?.data.variants?.label;
+const variants = (base?.data.variants?.pages ?? []).map((slug) => {
+  const v = all.find((x) => x.id === slug);
+  if (!v || islandOf(v.id, v.data) !== island) {
+    throw new Error(`${island} lists ${slug} as a variant, but ${slug}.yaml doesn't set workspace: ${island}.`);
+  }
+  return v;
+}).filter((v) => v.id !== tool.id);
 
 const networkNote = {
   sealed: 'Processed on your device. Nothing is uploaded.',
@@ -97,7 +114,7 @@ if (t.faq.length) {
       hasWorkspace ? (
         <section class="mt-8" aria-label="Workspace">
           <iframe
-            src={`/workspace/${tool.id}`}
+            src={workspaceSrc(tool.id, t)}
             title={`${t.name} workspace`}
             data-workspace
             class="block w-full border-0"
@@ -119,6 +136,19 @@ if (t.faq.length) {
             <p class="mt-4 text-xs text-ink-2">{networkNote}</p>
           </aside>
         </section>
+      )
+    }
+
+    {
+      variantsLabel && variants.length > 0 && (
+        <nav aria-labelledby="variants" class="mt-6">
+          <h2 id="variants" class="text-sm font-semibold text-ink-2">{variantsLabel}</h2>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {variants.map((v) => (
+              <li><a href={`/${v.id}`} class="inline-block rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink no-underline shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--ink-2)]">{v.data.name}</a></li>
+            ))}
+          </ul>
+        </nav>
       )
     }
 
