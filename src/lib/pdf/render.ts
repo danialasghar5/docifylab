@@ -12,6 +12,7 @@ import type {
   RasterPage,
 } from './compress.ts';
 import { PdfEngineError, type ProgressFn } from './errors.ts';
+import { grayJpegFromRgba } from './gray-jpeg.ts';
 import type { ImageDecoder } from './images-to-pdf.ts';
 import { closePdfJs, getPdfJs, openPdfJs } from './pdfjs.ts';
 import { resolvePages } from './ranges.ts';
@@ -28,6 +29,11 @@ export interface RenderOptions {
   password?: string;
   /** File name stem for outputs. */
   fileName?: string;
+  /**
+   * JPEG only: write pages whose pixels are all neutral as 1-component greyscale JPEGs (canvas
+   * can only write colour). Used by Compress PDF's rasterise mode. Default false.
+   */
+  grayWhenNeutral?: boolean;
   /** Refuse pages above this many pixels (memory guard). Default 40 MP. */
   maxPixels?: number;
   onProgress?: ProgressFn;
@@ -125,9 +131,23 @@ export async function* renderPageImages(
         canvasContext: ctx as unknown as CanvasRenderingContext2D,
         viewport,
       }).promise;
-      const blob = await canvas.convertToBlob(
-        format === 'png' ? { type: 'image/png' } : { type: 'image/jpeg', quality },
-      );
+      const grey =
+        format === 'jpeg' && opts.grayWhenNeutral
+          ? grayJpegFromRgba(
+              ctx.getImageData(0, 0, width, height).data,
+              width,
+              height,
+              quality,
+              false,
+            )
+          : null;
+      const encoded =
+        grey ??
+        (await blobBytes(
+          await canvas.convertToBlob(
+            format === 'png' ? { type: 'image/png' } : { type: 'image/jpeg', quality },
+          ),
+        ));
       page.cleanup();
       canvas.width = 0;
       canvas.height = 0;
@@ -136,7 +156,7 @@ export async function* renderPageImages(
         name: `${stem}-${String(n).padStart(digits, '0')}.${format === 'png' ? 'png' : 'jpg'}`,
         width,
         height,
-        bytes: await blobBytes(blob),
+        bytes: encoded,
       };
     }
     opts.onProgress?.(pages.length, pages.length, 'Done');
@@ -154,10 +174,14 @@ export async function renderPages(
   return out;
 }
 
-/** Rasterizer for compress's rasterise fallback: every page to JPEG at the page's own size. */
+/**
+ * Rasterizer for compress's rasterise fallback: every page to JPEG at the page's own size.
+ * Pages with no colour (all pixels neutral) become greyscale JPEGs.
+ */
 export const browserRasterizer: Rasterizer = async (bytes, { dpi, quality, onProgress }) => {
   const out: RasterPage[] = [];
-  for await (const p of renderPageImages(bytes, { dpi, quality, format: 'jpeg', onProgress })) {
+  const opts = { dpi, quality, format: 'jpeg' as const, grayWhenNeutral: true, onProgress };
+  for await (const p of renderPageImages(bytes, opts)) {
     out.push({ jpeg: p.bytes, widthPt: (p.width * 72) / dpi, heightPt: (p.height * 72) / dpi });
   }
   return out;
@@ -184,7 +208,11 @@ function toImageData(src: Extract<CodecSource, { kind: 'raw' }>['image']): Image
   return new ImageData(rgba, width, height);
 }
 
-/** ImageCodec using createImageBitmap + OffscreenCanvas. Output is always a 3-channel JPEG. */
+/**
+ * ImageCodec using createImageBitmap + OffscreenCanvas. Greyscale sources and images whose
+ * decoded pixels are all neutral are written by gray-jpeg.ts as 1-channel JPEGs (canvas can only
+ * write colour); everything else is a 3-channel canvas JPEG.
+ */
 export const browserImageCodec: ImageCodec = {
   async transcode(src: CodecSource, target: CodecTarget): Promise<EncodedJpeg> {
     requireOffscreen();
@@ -205,6 +233,15 @@ export const browserImageCodec: ImageCodec = {
     ctx.fillRect(0, 0, target.width, target.height);
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close();
+    const { width, height } = target;
+    const grey = grayJpegFromRgba(
+      ctx.getImageData(0, 0, width, height).data,
+      width,
+      height,
+      target.quality,
+      target.grayscale,
+    );
+    if (grey) return { bytes: grey, width, height, channels: 1 };
     const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: target.quality });
     return {
       bytes: await blobBytes(blob),
