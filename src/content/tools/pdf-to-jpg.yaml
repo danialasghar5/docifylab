@@ -10,37 +10,68 @@ network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
-  - Choose the pages to convert and the resolution — 72 DPI for screens, 150 DPI for documents, 300 DPI for print.
+  - Choose the resolution — 72 DPI for screens, 150 DPI for documents, 300 DPI for print — and all pages or only some.
+  - Pick a JPG quality (High is the default), and enter the password if the PDF asks for one to open.
   - Select Convert to JPG.
-  - Download one image, or a ZIP file when there are several pages.
+  - Download one image, or every page at once as a ZIP file.
 sections:
   - heading: What happens to your file
     body: |-
       Pages are drawn into images by code running in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
 
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+  - heading: How pages become images
+    body: |-
+      Each page is drawn by pdf.js, the open-source PDF renderer used in Firefox, onto a white canvas, one page at a time so memory stays bounded on long documents. The finished canvas is then saved as a JPG by your browser's own image encoder.
+
+      A PDF measures pages in points, 72 to the inch. DPI (dots per inch) is how many pixels the image gets for each inch of the page, so the pixel size follows directly from the page size. Fractions of a pixel are rounded up.
+    formula:
+      - 'pixels wide = ⌈ page width in points × DPI ÷ 72 ⌉'
+      - 'pixels high = ⌈ page height in points × DPI ÷ 72 ⌉'
+      - ''
+      - 'US Letter, 612 × 792 pt:   72 DPI →  612 × 792 px'
+      - '                          150 DPI → 1275 × 1650 px'
+      - '                          300 DPI → 2550 × 3300 px'
+      - 'A4, 595.28 × 841.89 pt:   150 DPI → 1241 × 1754 px'
+      - '                          300 DPI → 2481 × 3508 px'
+    after: |-
+      Some A4 files store the page as a rounded 595 × 842 points; those come out at 1240 × 1755 pixels at 150 DPI. Going back the other way, pixels ÷ DPI gives the printed size: 1275 pixels at 150 DPI is 8.5 inches. Pages turned with the PDF's rotation setting are drawn the way a PDF viewer shows them, so a landscape page gives a landscape image.
   - heading: Choosing a resolution
     body: |-
-      DPI is how many pixels are used for each inch of the page. An A4 page at 150 DPI is about 1240 × 1754 pixels; at 300 DPI it is about 2480 × 3508 pixels and four times the file size.
+      72 DPI gives one pixel per point, the page's natural size on a standard-density screen. It suits thumbnails, chat messages and slides that will be shown small. 150 DPI is a good default for documents read on screen and for ordinary office printing. 300 DPI is the usual figure for print-quality output and for images you will crop or zoom into.
 
-      JPG suits pages with photos and is smaller. If a page is mostly text or line drawings and you need crisp edges, PDF to PNG gives a sharper result.
+      Doubling the DPI doubles both the width and the height, so 300 DPI has four times the pixels of 150 DPI, and the files grow accordingly. The result panel shows the pixel size of the first page and the total size of all images, so you can try another setting if the files are too large or too small.
+  - heading: JPG quality settings
+    body: |-
+      JPG is a lossy format: it throws away detail the eye is less likely to miss, in exchange for much smaller files. The quality setting is passed to the browser's JPG encoder on its 0 to 1 scale. High uses 0.92, Standard 0.8 and Smaller files 0.6.
+
+      High suits most uses and is the default. Standard gives noticeably smaller files with little visible change on photos and scans. Smaller files is for attaching many pages to an email or a chat, where size matters more than fine detail; text edges may show faint smudges at this setting. If a page is mostly text or line drawings and you need crisp edges, PDF to PNG gives a sharper result at any size.
+  - heading: Pages, file names and the ZIP
+    body: |-
+      Choose All pages, or Only some pages and type a list such as 1-3, 5, 8- (8- means page 8 to the end). The tool checks the list against the page count before it starts.
+
+      Images are named after the PDF and the page number, padded so they sort in order: report.pdf with 12 pages gives report-01.jpg to report-12.jpg. With several pages you can download each image on its own, or all of them as report_jpg.zip. The images inside the ZIP are stored without re-compression, since JPG data doesn't shrink further.
   - heading: Limits
     body: |-
-      Each page becomes a picture, so its text can no longer be selected or searched. Very high resolutions on large pages use a lot of memory; on a phone, 150 DPI is the safe choice for long documents.
+      Each page becomes a picture, so its text can no longer be selected or searched. Pages are drawn on a white background; JPG has no transparency.
 
-      Password-protected PDFs ask for their password before converting.
+      To protect your device's memory, a single page may be at most 40 million pixels. US Letter, A4, A3 and even A2 fit at 300 DPI (A2 is 4961 × 7016 pixels, about 34.8 million), but an A1 poster at 300 DPI would be 7016 × 9934 pixels, so the tool asks you to choose a lower DPI. On a phone, 150 DPI is the safe choice for long documents.
+
+      The image files store pixels, not a page size. Some programs assume 72 or 96 DPI when they open a JPG, so set the print size yourself if a printed copy must match the original page. Fonts that are not embedded in the PDF are drawn with a substitute, which can make the image look slightly different from the PDF in your usual viewer. Password-protected PDFs ask for their password before converting.
 faq:
   - q: How do I convert a PDF to JPG?
-    a: Drop the PDF in, choose a resolution, and select Convert to JPG. Each page is saved as its own JPG image, and several pages download together as a ZIP file.
+    a: Drop the PDF in, choose a resolution, and select Convert to JPG. Each page is saved as its own JPG image, and several pages can be downloaded together as a ZIP file.
   - q: What DPI should I choose?
-    a: Use 72 DPI for images shown on screen or in chat, 150 DPI for most documents, and 300 DPI when the images will be printed.
+    a: Use 72 DPI for images shown on screen or in chat, 150 DPI for most documents, and 300 DPI when the images will be printed. A US Letter page is 1275 × 1650 pixels at 150 DPI and 2550 × 3300 at 300 DPI.
   - q: Can I convert only one page?
-    a: Yes. Select just the pages you want before converting.
+    a: Yes. Choose Only some pages and enter the page number, or a list such as 2, 5-7.
   - q: Why is the text blurry in my JPG?
-    a: The resolution is probably too low for the page size, or the page is mostly text, which JPG blurs slightly at the edges. Try 300 DPI, or use PDF to PNG for sharp text.
+    a: The resolution is probably too low for the page size, or the quality setting is low, since JPG compression softens sharp edges. Try 300 DPI and High quality, or use PDF to PNG for sharp text.
+  - q: How big will the JPG files be?
+    a: It depends on the content. A page of plain text compresses far more than a full-page photo. Convert once and check the total in the result panel, then lower the DPI or the quality if needed.
   - q: Is my PDF uploaded to convert it?
     a: No. The pages are drawn in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Can I get PNG instead of JPG?
     a: Yes. Use PDF to PNG, which works the same way and keeps sharp edges on text and diagrams.
-related: [pdf-to-png, jpg-to-pdf, compress-pdf, split-pdf]
+related: [pdf-to-png, jpg-to-pdf, compress-pdf, split-pdf, pdf-to-text]
 aliases: [pdf to image, pdf to jpeg, convert pdf to picture, save page as image, export pages]

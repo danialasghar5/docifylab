@@ -24,25 +24,56 @@ sections:
     body: |-
       Most bank statements print a running balance after each transaction. For every such row, the tool takes the previous balance, adds money in, subtracts money out, and compares the result with the balance printed on the statement. Rows that don't match are flagged with both figures, so you can see what was expected and what the statement shows.
 
-      Amounts are handled as whole cents (or pence), never as rounded decimals, so a flagged row is a real difference, not a rounding artefact. After a flagged row the check carries on from the printed figure.
+      On credit card statements the balance is what you owe, so the signs swap: charges raise it and payments lower it.
+    formula:
+      - 'Bank account:  expected = previous balance + money in − money out'
+      - 'Credit card:   expected = previous balance + charges − payments'
+      - ''
+      - 'row passes when expected = printed balance, to the cent'
+    after: |-
+      The previous balance for the first row is the opening balance when the statement prints one ("Balance brought forward", "Opening balance", "Previous balance" and similar). Otherwise the first printed balance becomes the starting point, and the opening balance is worked back from it and labelled as such.
 
-      On credit card statements the balance is what you owe, so charges raise it and payments lower it. Auto-detect works out which way the balance runs from the figures themselves, or from card wording such as "minimum payment due", and tells you which it used. You can also choose it.
+      Amounts are handled as whole cents (or pence), never as rounded decimals, so a flagged row is a real difference, not a rounding artefact. After a flagged row the check carries on from the printed figure, so one misread row is flagged once instead of making every row after it fail. When the statement also prints a closing balance, the tool compares it with the last running balance and says whether they agree.
+  - heading: Worked example
+    body: |-
+      A checking account opens at $1,500.00. The statement lists a coffee for $4.50 with a balance of $1,495.50, a $2,000.00 salary with $3,495.50, rent of $1,200.00 with $2,295.00, and an ATM withdrawal of $60.00 with $2,235.00. Run through the tool's balance check, the rows come out like this.
+    formula:
+      - '1,500.00 −     4.50 = 1,495.50   printed 1,495.50   OK'
+      - '1,495.50 + 2,000.00 = 3,495.50   printed 3,495.50   OK'
+      - '3,495.50 − 1,200.00 = 2,295.50   printed 2,295.00   flagged'
+      - '2,295.00 −    60.00 = 2,235.00   printed 2,235.00   OK'
+    after: |-
+      The third row is off by 50 cents, so its Balance check column in the CSV reads "Mismatch: expected 2295.50, statement shows 2295.00". The fourth row starts from the printed 2,295.00 and passes. In practice a mismatch like this usually means a digit was misread or a transaction sits on two lines; compare the row with the PDF.
 
-      Many credit card statements have no running-balance column. Then the tool says the row-by-row check could not run rather than inventing balances. If the statement prints a previous and a new balance, it checks that the rows add up from one to the other instead.
+      For a credit card, take a balance owed of $480.00, a $45.99 charge (balance $525.99), a $300.00 payment ($225.99) and a $12.50 charge ($238.49). With the card rule all three rows pass: 480.00 + 45.99 = 525.99, 525.99 − 300.00 = 225.99, 225.99 + 12.50 = 238.49. Checked as a bank account, all three fail (480.00 − 45.99 = 434.01, not 525.99). That difference is how Auto-detect tells the two apart: it runs both rules and keeps the one under which more rows reconcile.
+  - heading: Account type detection
+    body: |-
+      With Account type on Auto-detect, the tool first tries both rules on the printed balances, as in the example above. If that doesn't settle it, because there is no running-balance column or both rules score the same, it looks for card wording such as "credit card", "minimum payment due", "payment due date" or "credit limit" and treats the statement as a card if it finds any. Otherwise it treats it as a bank account. The result always says which it used and why; choose Bank account or Credit card yourself if that is wrong.
+
+      Many credit card statements have no running-balance column. Then the tool says the row-by-row check could not run rather than inventing balances. If the statement prints a previous and a new balance, it checks that the rows add up from one to the other instead: opening balance plus every charge, minus every payment, should equal the closing balance.
   - heading: Dates, amounts and formats
     body: |-
-      Auto-detect reads the dates and amounts and picks US (12/31/2026, 1,234.56), UK, Irish, Australian or Canadian (31/12/2026, 1,234.56) or EU (31.12.2026, 1.234,56), and says why. If every date could be read either way, it says so; choose the format yourself if the dates come out wrong.
+      Auto-detect reads the dates and amounts and picks US (12/31/2026, 1,234.56), UK, Irish, Australian or Canadian (31/12/2026, 1,234.56) or EU (31.12.2026, 1.234,56), and says why. A date whose first number is over 12, such as 31/12, settles the order. Without one, dates written with dots are read day first, then the tool tries both readings and keeps the one under which the dates run in order. If every date could still be read either way, it assumes day first when the statement shows £, € or GBP, EUR, AUD or NZD, and month first otherwise, and says so; choose the format yourself if the dates come out wrong.
 
-      Dates such as "03 Dec" or "Dec 03" without a year get their year from the statement period. Negative amounts written as -12.50, (12.50), 12.50- or with DR and CR are understood, and currency symbols are removed.
+      Dates with month names are read in either order: 3 Dec, 03-Dec-26, Dec 3, 2026 and 3rd December all work, and common French, German, Spanish, Italian and Dutch month abbreviations are recognised. Two-digit years are read as 20xx. Dates without a year take it from the statement period: a December transaction on a statement ending in January gets the previous year.
 
-      The CSV always uses ISO dates (2026-12-03) unless you choose the statement's own format, and amounts with a decimal point and no thousands separators, which spreadsheets and accounting imports read reliably. Descriptions that start with =, +, - or @ get a leading apostrophe so a spreadsheet can't run them as formulas.
+      Amounts can carry currency symbols or codes ($, £, €, US$, C$, A$, USD, GBP, EUR and others), thousands separators (commas, points, spaces or apostrophes, depending on the format) and one or two decimal places. A negative can be written -12.50, −12.50, (12.50) or 12.50-. DR and CR markers are understood: on a bank statement a balance marked DR is overdrawn, and on a card statement a balance marked CR means the card is in credit.
+  - heading: The CSV file
+    body: |-
+      The CSV has a header row and one row per transaction: Date, Description, then either Debit and Credit or a single Amount, then Balance and Balance check when the statement prints a running balance. Balance columns are left out when it doesn't, so nothing is invented.
+
+      Dates are ISO 8601 (2026-12-03) unless you choose the statement's own format; a date whose year can't be worked out is kept as printed. Amounts use a decimal point and no thousands separators, which spreadsheets and accounting imports read reliably. With one signed Amount column, money in is positive and money out negative, on bank and card statements alike, so a card purchase is negative and a payment to the card is positive.
+
+      The file follows RFC 4180 (commas, quoted fields where needed, CRLF line endings). Excel-friendly adds a UTF-8 byte order mark so Excel shows £, € and accented letters. Descriptions that start with =, +, - or @ get a leading apostrophe so a spreadsheet can't run them as formulas; a description printed as =HYPERLINK("x") is written '=HYPERLINK("x").
   - heading: Limits
     body: |-
       The tool needs a statement with a text layer, like the PDFs you download from online banking. Scanned or photographed statements have no text to read, and this tool does not have OCR yet; it tells you so rather than guessing.
 
-      It looks for a row of column headings (Date, Description, Paid out, Paid in, Balance and similar) and reads the rows below them. Layouts without headings are worked out from where the numbers sit, which is less reliable, and very unusual layouts may not be read at all. Always look over the flagged rows and the preview before you rely on the file.
+      It looks for a row of column headings (Date, Description, Paid out, Paid in, Balance and similar) and reads the rows below them. Layouts without headings are worked out from where the numbers sit, which is less reliable, and the tool warns you when it had to do that. Very unusual layouts may not be read at all. Rows it leaves out, such as a dated line with no amount or an amount with no date or description, are counted in a warning. Subtotal and total lines and page footers are skipped. Always look over the flagged rows and the preview before you rely on the file.
 
-      Statements with several currencies in one table, or foreign-currency details on extra lines, are read as a single currency; check those rows by hand. Headings and month names are recognised mainly in English, with common French, German, Spanish, Italian and Dutch ones.
+      Statements with several currencies in one table, or foreign-currency details on extra lines, are read as a single currency; check those rows by hand. Amounts with three decimal places are not read. Headings and month names are recognised mainly in English, with common French, German, Spanish, Italian and Dutch ones.
+
+      A passed balance check shows that the rows the tool read add up. It cannot show that the statement itself is genuine or complete, and it is not an audit.
 faq:
   - q: How do I convert a bank statement PDF to Excel?
     a: Drop the PDF in, keep Excel-friendly ticked, and select Convert to CSV. Open the downloaded CSV in Excel, Google Sheets or Numbers; it opens as a normal spreadsheet you can save as .xlsx.
@@ -54,6 +85,10 @@ faq:
     a: The statement has no running-balance column, which is common on credit card statements. The rows are still converted, and if the statement prints a previous and a new balance, the tool checks that the rows add up from one to the other.
   - q: Can I import the CSV into my accounting software?
     a: Most bookkeeping and accounting software can import a CSV with date, description and amount columns. Choose one signed Amount column or separate Debit and Credit columns to match what your software asks for. We haven't tested every product's import, so check the first import carefully.
+  - q: Why are my dates wrong, with day and month swapped?
+    a: Every date on the statement could be read either way, such as 03/04/2026, so the tool had to assume an order. The result says which it assumed. Choose the other Statement format and convert again.
+  - q: Can I convert several months at once?
+    a: Convert one statement at a time, then paste the CSVs together in your spreadsheet. Each statement is balance-checked on its own.
   - q: My statement is scanned. Can it still be converted?
     a: Not yet. Scanned statements are pictures of text, and this tool doesn't have OCR. Download the statement again from online banking if you can; those PDFs usually contain real text.
 related: [pdf-table-to-csv, pdf-to-text, split-pdf, unlock-pdf, compress-pdf]

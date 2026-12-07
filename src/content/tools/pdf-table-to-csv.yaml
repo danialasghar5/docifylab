@@ -26,17 +26,57 @@ sections:
 
       Columns come from where the text actually sits, so left-aligned words and right-aligned figures both line up. A long entry that spills under the next column is kept in its own column. Lines that hold only words under an entry above, such as a wrapped description, are joined into that cell.
 
-      With Auto-detect, a first row of words (or years) above columns of figures is treated as the header, as is a first row that fills every column of a table of words. Choose Yes or No if the guess is wrong. When a table carries on at the top of the next page, with the header repeated or with its columns in the same places, the two parts are joined into one table and the repeated header is dropped.
+      With Auto-detect, a first row of words (or years) above columns of figures is treated as the header, as is a first row that fills every column of a table of words. A heading split over two lines, such as "2025" above "Revenue", is stacked into one heading when the two lines sit closer together than the rows below them. Choose Yes or No if the guess is wrong. When a table carries on at the top of the next page, with the header repeated or with its columns in the same places, the two parts are joined into one table and the repeated header is dropped.
+  - heading: The rules, in numbers
+    body: |-
+      Every measurement is relative to the font size, so the same rules work for a 7-point price list and a 12-point report. These are the thresholds the tool uses.
+    formula:
+      - 'same row         baselines within ½ × font size (at least 1 pt)'
+      - 'same cell        gap between pieces < 0.8 × font size'
+      - 'table            2 or more rows with 2 or more cells, close together'
+      - 'row joins table  gap ≤ max(2 × usual row spacing, 2.2 × font size)'
+      - 'column gutter    a vertical gap no cell crosses, or one at least'
+      - '                 0.6 × font size wide that only a few cells cross'
+      - '                 (at most 1 per 5 rows) with 2+ rows on each side'
+      - 'numeric column   at least 60% of its filled cells are numbers'
+      - 'not a table      every column has a median of 5+ words per cell'
+      - 'joined pages     same column count, and the same header, or no'
+      - '                 header and columns within 6 pt of where they were'
+    after: |-
+      The "not a table" rule is what keeps a two-column journal article from coming out as a giant two-column table: in a real table at least one column holds short entries. Some older reports and monospaced listings line columns up with runs of spaces inside one piece of text; two or more spaces in a row are treated as a column gap.
   - heading: Numbers
     body: |-
-      Keep as printed copies every cell exactly as it appears. Plain 1234.56 rewrites the numbers in columns of figures without thousands separators and with a point for decimals, which every spreadsheet reads the same way. Negatives written as (1,200) or 12.50- become -1200 and -12.50, and currency symbols are dropped. Words, dates and codes are never changed, and no digits are added or rounded away.
+      Keep as printed copies every cell exactly as it appears. Plain 1234.56 rewrites the numbers in columns of figures without thousands separators and with a point for decimals, which every spreadsheet reads the same way. Words, dates and codes are never changed, and no digits are added or rounded away: 12.5 stays 12.5, and 007 keeps its zeros.
+    formula:
+      - '1,234,567    →  1234567'
+      - '1.234,56     →  1234.56    (comma decimals)'
+      - '(1,200)      →  -1200'
+      - '12.50-       →  -12.50'
+      - '€ 12,5 %     →  12.5%      (comma decimals)'
+      - '1,234        →  1234, or 1.234 with comma decimals'
+    after: |-
+      Auto-detect works out from the figures whether the PDF writes 1,234.56 or 1.234,56, and says which it used. Each figure in a numeric column casts a vote: 1.234,56 and 12,5 point to a decimal comma; 1,234.56, 12.5 and 1,234,567 point to a decimal point. A figure like 1,234 or 1.234 on its own could be either and doesn't vote. If the votes tie, which includes the case where every figure is ambiguous, the tool reads them as 1,234.56 and tells you so; choose 1.234,56 yourself if that is wrong.
 
-      Auto-detect works out from the figures whether the PDF writes 1,234.56 or 1.234,56, and says which it used. Choose it yourself when every figure could be read either way. Text cells that start with =, +, - or @ get a leading apostrophe so a spreadsheet can't run them as formulas.
+      Currency symbols and codes such as $, £, €, US$ and EUR are dropped when rewriting, and a percent sign is kept.
+  - heading: The CSV file
+    body: |-
+      Each table becomes its own CSV file, named after the PDF, the table's number and its pages: report.pdf, table 2 on page 3, becomes report-table-2-p3.csv. With several tables you can download all of them as one ZIP. The files follow RFC 4180, the common CSV format: commas between fields, CRLF line endings, and quotes around any field that holds a comma, a quote or a line break.
+
+      Excel-friendly adds a UTF-8 byte order mark at the start of the file, which tells Excel to read £, € and accented letters correctly. Turn it off only if an import tool rejects the file.
+
+      Text cells that start with =, +, - or @ (or a tab or carriage return) get a leading apostrophe, so a spreadsheet shows them as text instead of running them as formulas. This guards against CSV formula injection, where a cell such as =HYPERLINK(...) in a document from someone else runs when the file is opened. Numbers in figure columns, such as -12.50, are left alone. One side effect: a phone number written +44 20 appears as '+44 20. Copy table uses the same guard.
   - heading: Limits
     body: |-
       The PDF needs a text layer, like files exported from Word, Excel, LaTeX or a reporting system. Scanned or photographed pages, and tables pasted into a PDF as pictures, have no text to read; the tool tells you so, as OCR is not available yet.
 
-      Merged cells that span several columns are put in the first column they cover. Rotated (sideways) tables, tables split into side-by-side halves, and dense tables with no lines and very narrow gaps between columns may come out with columns joined or split. A wrapped line in the first column with no blank cell to give it away can become a row of its own. Always look over the preview before you rely on the file.
+      Merged cells that span several columns are put in the first column they cover. Rotated (sideways) tables, tables split into side-by-side halves, and dense tables with no lines and very narrow gaps between columns may come out with columns joined or split. A wrapped line in the first column with no blank cell to give it away can become a row of its own. Ruling lines and shading are not used to find cells, only the position of the text. Always look over the preview before you rely on the file.
+
+      The preview shows the first 500 rows of each table; the CSV always has every row.
+  - heading: Opening the CSV in a spreadsheet
+    body: |-
+      Spreadsheets apply their own rules when they open a CSV. Excel drops leading zeros (007 becomes 7), shows long digit strings such as account numbers in scientific notation, and may turn codes like 1-2 into dates. To keep such columns exactly as they are, import the file with Data > From Text/CSV in Excel and set those columns to text.
+
+      In regions where a comma is the decimal mark, Excel often expects semicolons between fields and opens a comma CSV in a single column. Import it with the delimiter set to comma, or open it in Google Sheets.
 faq:
   - q: How do I convert a PDF table to Excel?
     a: Drop the PDF in, select Find tables, then either select Copy table and paste into Excel, or download the CSV and open it in Excel, Google Sheets or Numbers. Keep Excel-friendly ticked so accents and currency symbols show correctly, and save as .xlsx from there if you need to.
@@ -44,8 +84,12 @@ faq:
     a: No. The tables are found in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
   - q: Why are two columns joined, or one column split?
     a: Columns are worked out from gaps in the text. When the gaps are very narrow, or a heading or entry runs across two columns, the guess can be off. Check the preview against the PDF, and fix the column in your spreadsheet if needed.
+  - q: Why won't my spreadsheet add up the numbers?
+    a: Numbers kept as printed, such as 1.234,56 or (1,200), may be read as text by a spreadsheet set to another region. Convert again with Plain 1234.56, which writes every figure in a form spreadsheets read as a number.
   - q: Can it read tables from a scanned PDF?
     a: Not yet. A scan is a picture of the page with no text in it, and this tool does not have OCR. If you can get the original file, export it to PDF again; that PDF will usually contain real text.
+  - q: Why do some cells start with an apostrophe?
+    a: Text that begins with =, +, - or @ could run as a formula when the CSV is opened, so the tool adds an apostrophe in front. Spreadsheets show the cell as text; remove the apostrophe only if you trust the content.
   - q: Is this the right tool for a bank statement?
     a: It will find the transactions table, but Statement to CSV is built for statements. It reads dates and amounts in US, UK and EU formats and checks every running balance, so you know no row was misread.
 related: [statement-to-csv, pdf-to-text, split-pdf, pdf-to-jpg]

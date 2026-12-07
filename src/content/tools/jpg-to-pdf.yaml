@@ -19,30 +19,67 @@ sections:
       The PDF is built by code running in this browser tab. Your images are not uploaded to DocifyLab or anyone else.
 
       The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your images stay on your device.
-  - heading: Page size, orientation and margins
+  - heading: How each image is placed
     body: |-
-      With A4 or Letter, each image is scaled to fit inside the margins and centred on the page. Automatic orientation uses a landscape page for wide images and a portrait page for tall ones.
+      Every image becomes one page, in the order of the tray. With A4 (210 × 297 mm, which is 595.28 × 841.89 points) or Letter (8.5 × 11 in, 612 × 792 points), the tool takes the page, subtracts the margin on every side, and scales the image until it just fits the space that is left. The image keeps its proportions and is centred, so any spare room is split evenly between the two sides. Small images are scaled up to fill the space as well, so a tiny image can look soft on a full page.
 
-      With "fit to image", each page is exactly the size of its image, plus any margin.
-
-      Phone photos often store their rotation as a tag rather than turning the pixels. The tool reads that tag, so photos come out the right way up.
-  - heading: Limits
+      A point is 1/72 of an inch, the unit PDF uses for page sizes. The margin choices are None (the default), Small (10 mm, about 28.35 points) and Large (20 mm, about 56.69 points).
+    formula:
+      - 'scale  = min( (page width − 2 × margin) ÷ image width ,'
+      - '              (page height − 2 × margin) ÷ image height )'
+      - 'left   = margin + (space width − image width × scale) ÷ 2'
+      - 'bottom = margin + (space height − image height × scale) ÷ 2'
+    after: |-
+      Automatic orientation uses a landscape page when the image is wider than it is tall, and a portrait page otherwise, so a square image goes on a portrait page. Choosing Portrait or Landscape forces every page that way; an image that doesn't match is scaled down to fit rather than turned.
+  - heading: Worked example
     body: |-
-      JPG images are placed in the PDF as they are, without re-compressing, so they keep their quality. PNG images are stored losslessly and can make a large PDF; run the result through Compress PDF if you need it smaller.
+      A 12-megapixel phone photo is 4032 × 3024 pixels, wider than it is tall. On A4 with Automatic orientation the page turns landscape, 841.89 × 595.28 points.
 
-      WebP works in browsers that can open WebP images. HEIC photos from iPhones are not supported yet; set the camera to "Most compatible" or export them as JPG first.
+      With no margin, the height limits the scale: 595.28 ÷ 3024 = 0.1969, against 841.89 ÷ 4032 = 0.2088 for the width. The photo is drawn 793.71 × 595.28 points, with a 24.09-point (8.5 mm) strip of white on the left and right. Its 4032 pixels then span 11.02 inches, about 366 pixels per inch, which is plenty for print.
+
+      With the Small 10 mm margin, the space is 785.20 × 538.59 points, the scale is 0.1781, and the photo is drawn 718.12 × 538.59 points, starting 61.89 points from the left and 28.35 from the bottom. If you force Portrait instead, the same photo shrinks to 538.59 × 403.94 points and sits in the middle of an upright page.
+  - heading: Fit to image
+    body: |-
+      With "fit to image", each page is exactly the size of its image, plus any margin, with one pixel becoming one point. Every page can therefore be a different size, and nothing is added around the picture unless you choose a margin.
+
+      That makes pages very large for camera photos: the 4032 × 3024 photo above becomes a page 4032 × 3024 points, which is 56 × 42 inches. Viewers zoom it to fit the screen, so it looks normal there, but a printer will shrink it to the paper, and some upload portals that check page size will reject it. Use A4 or Letter when the PDF is going to be printed or submitted, and fit to image for screen reading or for scans that are already page-sized.
+  - heading: Orientation tags on phone photos
+    body: |-
+      Phone cameras usually save the pixels as the sensor captured them and add an EXIF orientation tag (values 1 to 8) saying how to turn the picture for display. Converters that ignore the tag produce sideways or upside-down pages.
+
+      This tool reads the tag from JPEG files and applies it when it places the image, including the mirrored variants, so the page shows the photo the way your phone does. If the 4032 × 3024 pixels from the example above carry tag 6 ("rotate 90° clockwise"), the photo is really portrait: the page becomes portrait A4 and the image is drawn 595.28 × 793.71 points. The pixels themselves are not changed; only the way they are drawn on the page is.
+
+      PNG and WebP images are placed as they are decoded. If one of those shows up sideways, rotate it in a photo app first, or turn the finished page with Rotate PDF.
+  - heading: File formats and quality
+    body: |-
+      JPG images are copied into the PDF byte for byte, without re-compressing, so they keep their quality and the PDF ends up close to the total size of the photos. That also means anything stored inside the JPEG file comes along with it, including EXIF details such as the camera model, the date and, if your phone recorded it, the location. Most PDF viewers don't show these, but they can be read from the file. If that matters, remove location data from the photos before you convert them.
+
+      PNG images are stored losslessly. Transparent areas show the white page behind them. Screenshots and diagrams stay crisp, but photos saved as PNG can make a large PDF; run the result through Compress PDF if you need it smaller.
+
+      WebP images are decoded by your browser and stored losslessly in the PDF, so they usually take more space than the WebP file did. WebP works in browsers that can open WebP images. HEIC photos from iPhones are not supported yet; set the camera to "Most compatible" or export them as JPG first.
+  - heading: Common problems and fixes
+    body: |-
+      "This image could not be read" usually means the file is damaged or is a different format with a .jpg name, such as a HEIC photo that was renamed. Open it in a photo app and export it as JPG again.
+
+      A photo that looks soft on the page is usually a small image scaled up to fill A4 or Letter. Divide its width in pixels by the printed width in inches: below about 150 pixels per inch, prints often look soft. Use a larger original, or a larger margin so it is drawn smaller.
+
+      If the PDF is too large for an email or a portal, run it through Compress PDF, which can lower the resolution of the photos inside. Choosing A4 or Letter instead of fit to image doesn't by itself make the file smaller, because the JPG data is kept as it is whatever the page size.
 faq:
   - q: How do I convert several JPGs into one PDF?
-    a: Drop all the images in at once, drag them into order, and select Create PDF. Each image becomes one page of the same PDF.
+    a: Drop all the images in at once, drag them into order, and select Create PDF. Each image becomes one page of the same PDF, named images.pdf; a single image keeps its own file name.
   - q: Why are my photos sideways in other converters?
-    a: Phone cameras often save photos with a rotation tag instead of turning the image. This tool reads the tag, so each photo is placed the right way up.
+    a: Phone cameras often save photos with a rotation tag instead of turning the image. This tool reads the tag in JPG files, so each photo is placed the right way up.
   - q: What page size should I use?
-    a: Use A4 or Letter if the PDF will be printed or uploaded to a form. Use "fit to image" to keep each page the same shape as its photo.
+    a: Use A4 or Letter if the PDF will be printed or uploaded to a form, since many portals expect one of those. Use "fit to image" to keep each page the same shape as its photo for reading on screen.
   - q: Does converting reduce image quality?
-    a: No. JPG images are copied into the PDF without re-compressing. Only the page size and position change.
+    a: No. JPG images are copied into the PDF without re-compressing, and PNG and WebP images are stored losslessly. Only the page size and position change.
   - q: Can I convert PNG or WebP images too?
     a: Yes. PNG works everywhere. WebP works in browsers that support it, which includes current versions of Chrome, Edge, Firefox and Safari.
+  - q: Why is my PDF so big?
+    a: The photos are kept at full resolution, so a PDF of ten 4 MB phone photos is about 40 MB. Run it through Compress PDF to bring the photos down to a resolution that suits the use.
+  - q: Can I add a white border around each photo?
+    a: Yes. Choose the Small (10 mm) or Large (20 mm) margin. It applies to every side of every page, including with fit to image, where it makes each page larger than its photo.
   - q: Are my photos uploaded?
     a: No. The PDF is put together in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
-related: [pdf-to-jpg, merge-pdf, compress-pdf]
+related: [pdf-to-jpg, merge-pdf, compress-pdf, rotate-pdf, resize-pdf-to-a4]
 aliases: [image to pdf, photo to pdf, png to pdf, webp to pdf, pictures to pdf, scan to pdf]
