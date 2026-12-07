@@ -44,7 +44,7 @@ export function originalFindings(s: MetadataSummary): string[] {
     );
   if (s.modifiedTime) out.push('Last-modified time (removed)');
   if (s.extraImages) out.push('Extra pictures or data after the main image (removed)');
-  if (s.iccProfile) out.push('Colour profile (not copied; colours are converted to standard sRGB)');
+  if (s.iccProfile) out.push('Colour profile (not copied; the copy is converted to standard sRGB)');
   if (s.animated) out.push('Animation (only the still image your browser shows is saved)');
   return out;
 }
