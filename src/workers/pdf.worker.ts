@@ -28,6 +28,7 @@ const PROGRESS_ARG: Partial<Record<keyof PdfEngine, number>> = {
   imagesToPdf: 2,
   inspect: 2,
   extractText: 2,
+  extractTextItems: 2,
   ocr: 3,
   compress: 2,
   renderPages: 2,

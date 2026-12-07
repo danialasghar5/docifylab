@@ -45,7 +45,7 @@ import { type PageRange, parsePageRanges } from './ranges.ts';
 import type { RasterFormat, RenderedPage } from './render.ts';
 import { type RotateSpec, rotatePdf } from './rotate.ts';
 import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
-import { extractText, type TextResult } from './text.ts';
+import { extractText, extractTextItems, type PageItems, type TextResult } from './text.ts';
 import { type ZipEntry, zipFiles } from './zip.ts';
 
 export type {
@@ -61,7 +61,7 @@ export { PdfEngineError, serializeError } from './errors.ts';
 export type { ImageDecoder, OrientationOption, PageSizeOption } from './images-to-pdf.ts';
 export type { FontReport, PageReport } from './inspect.ts';
 export type { Permissions } from './qpdf.ts';
-export type { PageText } from './text.ts';
+export type { PageItems, PageText, PositionedText } from './text.ts';
 export type {
   CompressMode,
   CompressResult,
@@ -134,6 +134,12 @@ export interface PdfEngine {
     opts?: { password?: string; pages?: PageSelection },
     onProgress?: ProgressFn,
   ): Promise<TextResult>;
+  /** Positioned text runs per page (for table and statement extraction). */
+  extractTextItems(
+    bytes: Uint8Array,
+    opts?: { password?: string; pages?: PageSelection },
+    onProgress?: ProgressFn,
+  ): Promise<{ pages: PageItems[] }>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -185,6 +191,8 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
       imagesToPdf(images, { ...opts, onProgress, decode: await decoder() }),
     inspect: (bytes, password, onProgress) => inspectPdf(bytes, { password, onProgress }),
     extractText: (bytes, opts = {}, onProgress) => extractText(bytes, { ...opts, onProgress }),
+    extractTextItems: (bytes, opts = {}, onProgress) =>
+      extractTextItems(bytes, { ...opts, onProgress }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();

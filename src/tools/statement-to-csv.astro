@@ -1,0 +1,267 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Convert to CSV" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF statement you want to convert.">
+  <label class="field">
+    Statement format
+    <select name="format">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="us">US (12/31/2026, 1,234.56)</option>
+      <option value="uk">UK, IE, AU, CA (31/12/2026, 1,234.56)</option>
+      <option value="eu">EU (31.12.2026, 1.234,56)</option>
+    </select>
+    <span class="help">How dates and amounts are written. Auto-detect says which it picked.</span>
+  </label>
+  <label class="field">
+    Account type
+    <select name="convention">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="bank">Bank account (money in raises the balance)</option>
+      <option value="card">Credit card (charges raise the balance)</option>
+    </select>
+    <span class="help">Decides which way the running balance is checked.</span>
+  </label>
+  <label class="field">
+    Date output
+    <select name="dates">
+      <option value="iso" selected>2026-12-03 (ISO)</option>
+      <option value="original">As printed on the statement</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Amount columns</legend>
+    <label class="choice"><input type="radio" name="amounts" value="split" checked /> Separate Debit and Credit</label>
+    <label class="choice"><input type="radio" name="amounts" value="signed" /> One signed Amount (money in positive)</label>
+  </fieldset>
+  <div class="grid gap-1">
+    <label class="choice">
+      <input type="checkbox" name="bom" checked aria-describedby="bom-help" />
+      Excel-friendly (UTF-8 with BOM)
+    </label>
+    <span class="help" id="bom-help">Helps Excel show £, € and accented letters. Turn off if an import rejects the file.</span>
+  </div>
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .stmt-summary { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--stmt-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .stmt-summary[data-tone='ok'] { --stmt-tone: var(--success); }
+  .stmt-summary[data-tone='warn'] { --stmt-tone: var(--danger); }
+  .stmt-summary[data-tone='none'] { --stmt-tone: var(--warning); }
+  .stmt-verdict { font-weight: 650; }
+  .stmt-figures { margin-top: 0.6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem 1rem; }
+  .stmt-figures dt { font-size: var(--text-xs); color: var(--ink-2); }
+  .stmt-figures dd { font: 500 0.8rem/1.4 var(--font-mono); }
+  .stmt-notes { margin-top: 0.5rem; }
+  .stmt-table-wrap { margin-top: 1rem; max-height: 28rem; overflow: auto; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); }
+  .stmt-table-wrap:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .stmt-table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+  .stmt-table caption { text-align: left; font-weight: 600; padding: 0.5rem 0.6rem; font-size: var(--text-sm); }
+  .stmt-table th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 600; }
+  .stmt-table th, .stmt-table td { padding: 0.35rem 0.6rem; border-top: 1px solid var(--line); vertical-align: top; }
+  .stmt-table td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+  .stmt-table th.num { text-align: right; }
+  .stmt-table tr[data-flagged] td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .stmt-table tr[data-flagged] td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
+  .stmt-table .stmt-flag { color: var(--danger); font-weight: 650; }
+</style>
+
+<script>
+  import { formatCents } from '../lib/statements/amount';
+  import type { CsvCell } from '../lib/statements/csv';
+  import {
+    type ConventionOption,
+    type CsvOptions,
+    type FormatOption,
+    type StatementResult,
+    statementCsv,
+    statementRows,
+    parseStatement,
+  } from '../lib/statements/statement';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { rename, setupTool, ToolInputError } from '../lib/workspace/tool';
+  import { note } from '../lib/workspace/ui';
+
+  const PREVIEW_LIMIT = 1000;
+  const money = (c: number | null) => (c === null ? '—' : formatCents(c, { group: true }));
+  const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+
+  function pick<T extends string>(value: FormDataEntryValue | null, allowed: readonly T[], fallback: T): T {
+    return allowed.includes(value as T) ? (value as T) : fallback;
+  }
+
+  function summary(r: StatementResult): HTMLElement {
+    const rec = r.reconciliation;
+    const box = document.createElement('section');
+    box.className = 'stmt-summary';
+    box.setAttribute('aria-label', 'Balance check');
+    const verdict = document.createElement('p');
+    verdict.className = 'stmt-verdict';
+    if (!rec.ran) {
+      box.dataset.tone = 'none';
+      verdict.textContent =
+        'Balance check could not run: this statement has no running-balance column, so there is nothing to check each row against.';
+    } else if (rec.flagged === 0) {
+      box.dataset.tone = 'ok';
+      verdict.textContent = `Balance check passed: all ${plural(rec.checked, 'row')} with a printed balance reconcile.`;
+    } else {
+      box.dataset.tone = 'warn';
+      verdict.textContent = `Balance check: ${plural(rec.flagged, 'row')} flagged. The printed balance differs from the previous balance plus this row's amounts. Check those rows against the PDF.`;
+    }
+    box.append(verdict);
+
+    const figures: [string, string][] = [];
+    if (rec.ran) {
+      figures.push(['Rows checked', rec.checked.toLocaleString('en')]);
+      figures.push(['Rows that reconcile', rec.reconciled.toLocaleString('en')]);
+      figures.push(['Rows flagged', rec.flagged.toLocaleString('en')]);
+    }
+    const openingLabel =
+      rec.openingSource === 'derived' ? 'Opening balance (worked back from the first row)' : 'Opening balance';
+    figures.push([openingLabel, money(rec.opening)]);
+    figures.push(['Closing balance', money(rec.closing)]);
+    figures.push([r.convention === 'card' ? 'Payments and credits' : 'Total money in', money(rec.totalIn)]);
+    figures.push([r.convention === 'card' ? 'Charges' : 'Total money out', money(rec.totalOut)]);
+    const dl = document.createElement('dl');
+    dl.className = 'stmt-figures';
+    for (const [k, v] of figures) {
+      const div = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.textContent = v;
+      div.append(dt, dd);
+      dl.append(div);
+    }
+    box.append(dl);
+
+    const c = rec.closingCheck;
+    if (c) {
+      box.append(
+        note(
+          c.ok
+            ? `The closing balance printed on the statement (${money(c.printed)}) matches the opening balance plus the rows.`
+            : `The closing balance printed on the statement is ${money(c.printed)}, but the opening balance plus the rows comes to ${money(c.expected)}. A row may be missing or misread.`,
+        ),
+      );
+    }
+    return box;
+  }
+
+  function table(r: StatementResult, opts: CsvOptions): HTMLElement {
+    const [head, ...rows] = statementRows(r, opts);
+    const wrap = document.createElement('div');
+    wrap.className = 'stmt-table-wrap';
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Preview of the converted rows');
+    const t = document.createElement('table');
+    t.className = 'stmt-table';
+    const caption = document.createElement('caption');
+    caption.textContent =
+      rows.length > PREVIEW_LIMIT
+        ? `Preview: first ${PREVIEW_LIMIT.toLocaleString('en')} of ${plural(rows.length, 'row')} (the CSV has them all)`
+        : `Preview: ${plural(rows.length, 'row')}`;
+    t.append(caption);
+    const text = (cell: CsvCell) => (cell === null ? '' : typeof cell === 'string' ? cell : cell.number);
+    const isNum = (cell: CsvCell | undefined) => cell !== null && typeof cell === 'object';
+    const sample = rows[0] ?? [];
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    head!.forEach((h, i) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = text(h);
+      if (isNum(sample[i]) || /^(Debit|Credit|Amount|Balance)$/.test(text(h))) th.className = 'num';
+      hr.append(th);
+    });
+    thead.append(hr);
+    const tbody = document.createElement('tbody');
+    rows.slice(0, PREVIEW_LIMIT).forEach((row, i) => {
+      const tr = document.createElement('tr');
+      const flagged = r.transactions[i]?.check.status === 'flagged';
+      if (flagged) tr.dataset.flagged = '';
+      row.forEach((cell, j) => {
+        const td = document.createElement('td');
+        const label = text(head![j] ?? '');
+        if (/^(Debit|Credit|Amount|Balance)$/.test(label)) td.className = 'num';
+        if (label === 'Balance check' && flagged) {
+          const strong = document.createElement('strong');
+          strong.className = 'stmt-flag';
+          strong.textContent = '⚠ Flagged. ';
+          td.append(strong, text(cell));
+        } else {
+          td.textContent = text(cell);
+        }
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    t.append(thead, tbody);
+    wrap.append(t);
+    return wrap;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const format = pick<FormatOption>(options.get('format'), ['auto', 'us', 'uk', 'eu'], 'auto');
+      const convention = pick<ConventionOption>(options.get('convention'), ['auto', 'bank', 'card'], 'auto');
+      const csvOpts: CsvOptions = {
+        dates: pick(options.get('dates'), ['iso', 'original'] as const, 'iso'),
+        amounts: pick(options.get('amounts'), ['split', 'signed'] as const, 'split'),
+        bom: options.get('bom') === 'on',
+      };
+
+      const { pages } = await callEngine('extractTextItems', [await fileBytes(file!), password ? { password } : {}], progress);
+      progress(1, 1, 'Checking balances');
+      const r = parseStatement(pages, { format, convention });
+      if (r.status === 'scanned') {
+        throw new ToolInputError(
+          'This PDF has no text layer: it looks like a scanned or photographed statement. Reading scans needs OCR (text recognition), which this tool does not have yet, so nothing was converted. A statement downloaded from online banking usually has text and will work.',
+        );
+      }
+      if (r.status === 'no-table') {
+        throw new ToolInputError(
+          'No transaction table was found. The tool looks for column headings such as Date, Description and Amount, Debit, Credit or Balance, with dated rows below them. This layout may not be supported yet, or the PDF may not be a statement.',
+        );
+      }
+
+      const extra = document.createElement('div');
+      extra.append(summary(r));
+      const notes = document.createElement('div');
+      notes.className = 'stmt-notes';
+      notes.append(note(r.formatNote), note(r.conventionNote));
+      if (r.columns.length > 0) notes.append(note(`Columns found: ${r.columns.join(', ')}.`));
+      for (const w of r.warnings) {
+        const n = note(w);
+        n.dataset.tone = 'warn';
+        notes.append(n);
+      }
+      extra.append(notes, table(r, csvOpts));
+
+      const rec = r.reconciliation;
+      const check = !rec.ran ? 'balance check not available' : rec.flagged === 0 ? 'all balances reconcile' : `${plural(rec.flagged, 'row')} flagged`;
+      return {
+        title: `Converted ${plural(r.transactions.length, 'transaction')}`,
+        detail: `${pagesWord(r.pageCount)} read · ${check}`,
+        files: [
+          {
+            name: rename(file!.name, '.csv'),
+            bytes: new TextEncoder().encode(statementCsv(r, csvOpts)),
+            type: 'text/csv;charset=utf-8',
+          },
+        ],
+        extra,
+      };
+    },
+  });
+</script>

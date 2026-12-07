@@ -1,0 +1,60 @@
+name: Statement to CSV
+title: Bank statement PDF to CSV, balance-checked | DocifyLab
+description: Convert a bank or credit card PDF statement to CSV for tax prep, bookkeeping or accounting imports. Every running balance is checked. Nothing is uploaded.
+lede: Turn a PDF bank or credit card statement into a CSV, with every running balance checked. Nothing is uploaded.
+summary: Convert PDF bank and card statements to CSV, with a balance check
+category: convert
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop your PDF statement into the tray, or choose it from your device.
+  - Leave Statement format and Account type on Auto-detect, or choose them yourself. If the PDF asks for a password to open, enter it.
+  - Select Convert to CSV. The tool says which format and account type it used.
+  - Read the balance check and the preview. Rows whose printed balance doesn't add up are flagged in words and in colour.
+  - Download the CSV and open it in a spreadsheet, or import it into your bookkeeping or accounting software.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your statement is read by code running in this browser tab. The PDF and the transactions in it are not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your statement stays on your device.
+  - heading: How the balance check works
+    body: |-
+      Most bank statements print a running balance after each transaction. For every such row, the tool takes the previous balance, adds money in, subtracts money out, and compares the result with the balance printed on the statement. Rows that don't match are flagged with both figures, so you can see what was expected and what the statement shows.
+
+      Amounts are handled as whole cents (or pence), never as rounded decimals, so a flagged row is a real difference, not a rounding artefact. After a flagged row the check carries on from the printed figure.
+
+      On credit card statements the balance is what you owe, so charges raise it and payments lower it. Auto-detect works out which way the balance runs from the figures themselves, or from card wording such as "minimum payment due", and tells you which it used. You can also choose it.
+
+      Many credit card statements have no running-balance column. Then the tool says the row-by-row check could not run rather than inventing balances. If the statement prints a previous and a new balance, it checks that the rows add up from one to the other instead.
+  - heading: Dates, amounts and formats
+    body: |-
+      Auto-detect reads the dates and amounts and picks US (12/31/2026, 1,234.56), UK, Irish, Australian or Canadian (31/12/2026, 1,234.56) or EU (31.12.2026, 1.234,56), and says why. If every date could be read either way, it says so; choose the format yourself if the dates come out wrong.
+
+      Dates such as "03 Dec" or "Dec 03" without a year get their year from the statement period. Negative amounts written as -12.50, (12.50), 12.50- or with DR and CR are understood, and currency symbols are removed.
+
+      The CSV always uses ISO dates (2026-12-03) unless you choose the statement's own format, and amounts with a decimal point and no thousands separators, which spreadsheets and accounting imports read reliably. Descriptions that start with =, +, - or @ get a leading apostrophe so a spreadsheet can't run them as formulas.
+  - heading: Limits
+    body: |-
+      The tool needs a statement with a text layer, like the PDFs you download from online banking. Scanned or photographed statements have no text to read, and this tool does not have OCR yet; it tells you so rather than guessing.
+
+      It looks for a row of column headings (Date, Description, Paid out, Paid in, Balance and similar) and reads the rows below them. Layouts without headings are worked out from where the numbers sit, which is less reliable, and very unusual layouts may not be read at all. Always look over the flagged rows and the preview before you rely on the file.
+
+      Statements with several currencies in one table, or foreign-currency details on extra lines, are read as a single currency; check those rows by hand. Headings and month names are recognised mainly in English, with common French, German, Spanish, Italian and Dutch ones.
+faq:
+  - q: How do I convert a bank statement PDF to Excel?
+    a: Drop the PDF in, keep Excel-friendly ticked, and select Convert to CSV. Open the downloaded CSV in Excel, Google Sheets or Numbers; it opens as a normal spreadsheet you can save as .xlsx.
+  - q: Is my bank statement uploaded anywhere?
+    a: No. The statement is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: What does a flagged row mean?
+    a: The balance printed on that row is not the previous balance plus the money in and minus the money out. Usually a row was misread or split across lines; occasionally the statement itself is wrong. Compare the row with the PDF before you use the figures.
+  - q: Why does it say the balance check could not run?
+    a: The statement has no running-balance column, which is common on credit card statements. The rows are still converted, and if the statement prints a previous and a new balance, the tool checks that the rows add up from one to the other.
+  - q: Can I import the CSV into my accounting software?
+    a: Most bookkeeping and accounting software can import a CSV with date, description and amount columns. Choose one signed Amount column or separate Debit and Credit columns to match what your software asks for. We haven't tested every product's import, so check the first import carefully.
+  - q: My statement is scanned. Can it still be converted?
+    a: Not yet. Scanned statements are pictures of text, and this tool doesn't have OCR. Download the statement again from online banking if you can; those PDFs usually contain real text.
+related: [pdf-to-text, split-pdf, unlock-pdf, compress-pdf]
+aliases: [bank statement to csv, bank statement to excel, credit card statement to csv, pdf statement converter, bank statement converter, statement to spreadsheet, pdf to csv, transactions to csv, bookkeeping, tax prep, reconcile]
