@@ -75,6 +75,7 @@ import ToolShell from '../components/ToolShell.astro';
   import { csvReport, findingsText, gaps, headline, LIMIT_NOTE, mask, position, validationLabel } from '../lib/workspace/pii-report';
   import { PRESETS, presetDetectors, type PresetId } from '../lib/pii/presets';
   import { scanPages, type ScanReport } from '../lib/pii/scan';
+  import { personalDataReceipt } from '../lib/local/receipt-summaries';
   import { rename, setupTool } from '../lib/workspace/tool';
 
   /** Items drawn on screen; the CSV always has all of them. */
@@ -239,6 +240,7 @@ import ToolShell from '../components/ToolShell.astro';
         ],
         extra,
         focus: head,
+        receipt: { result: personalDataReceipt(r, preset, addresses) },
       };
     },
   });

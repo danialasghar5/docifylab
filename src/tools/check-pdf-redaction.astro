@@ -43,6 +43,7 @@ import ToolShell from '../components/ToolShell.astro';
   import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
   import { pagesWord } from '../lib/workspace/pdf-options';
   import { findingLabel, findingReason, LIMIT_NOTE, position, reportText, verdict } from '../lib/workspace/redaction-report';
+  import { redactionReceipt } from '../lib/local/receipt-summaries';
   import { rename, setupTool } from '../lib/workspace/tool';
   import { note } from '../lib/workspace/ui';
 
@@ -196,6 +197,7 @@ import ToolShell from '../components/ToolShell.astro';
         ],
         extra,
         focus: headline,
+        receipt: { result: redactionReceipt(r) },
       };
     },
   });

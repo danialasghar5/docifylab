@@ -42,6 +42,7 @@ import ToolShell from '../components/ToolShell.astro';
   import { GROUP_LABEL, csvReport, groups, pagesLabel, references, reportText, SUMMARY_NOTE, summary } from '../lib/workspace/accessibility-report';
   import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
   import { pagesWord } from '../lib/workspace/pdf-options';
+  import { accessibilityReceipt } from '../lib/local/receipt-summaries';
   import { rename, setupTool } from '../lib/workspace/tool';
 
   /** Items listed under one finding on screen; the reports have all of them. */
@@ -151,6 +152,7 @@ import ToolShell from '../components/ToolShell.astro';
         ],
         extra,
         focus: head,
+        receipt: { result: accessibilityReceipt(r) },
       };
     },
   });

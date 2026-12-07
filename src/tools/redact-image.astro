@@ -128,6 +128,7 @@ import ToolShell from '../components/ToolShell.astro';
 <script>
   import { parseHex, toHex } from '../lib/image/redact';
   import { checkSummary, originalFindings } from '../lib/image/report';
+  import { redactImageReceipt } from '../lib/local/receipt-summaries';
   import { type LoadedImage, loadImage, redactAndCheck } from '../lib/workspace/redact-image';
   import { RegionEditor } from '../lib/workspace/region-editor';
   import { rename, setupTool, ToolInputError } from '../lib/workspace/tool';
@@ -223,13 +224,28 @@ import ToolShell from '../components/ToolShell.astro';
 
       const ext = out.format === 'jpeg' ? 'jpg' : 'png';
       const failed = summary.tone === 'fail';
+      const outName = rename(file!.name, `-redacted.${ext}`);
+      // The receipt identifies the redacted copy it checked; with no copy (check failed), the original.
+      const receiptFile = failed ? undefined : { name: outName, bytes: out.bytes };
       return {
         title: failed ? 'Redacted copy: check failed' : 'Redacted copy',
         detail: `${img.size.width.toLocaleString('en')} × ${img.size.height.toLocaleString('en')} px · ${out.format === 'jpeg' ? 'JPG' : 'PNG'} · ${regions.length === 1 ? '1 region' : `${regions.length} regions`} filled ${hex}`,
         // A copy that failed its own check isn't offered for download.
-        files: failed ? [] : [{ name: rename(file!.name, `-redacted.${ext}`), bytes: out.bytes, type: `image/${out.format}` }],
+        files: failed ? [] : [{ name: outName, bytes: out.bytes, type: `image/${out.format}` }],
         extra,
         focus: h,
+        receipt: {
+          file: receiptFile,
+          result: redactImageReceipt({
+            regions: regions.length,
+            checks: out.checks,
+            summary,
+            savedMetadata: out.metadata,
+            original: img.summary,
+            format: out.format,
+            hashed: failed ? 'original' : 'redacted copy',
+          }),
+        },
       };
     },
   });

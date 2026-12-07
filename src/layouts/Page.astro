@@ -10,8 +10,12 @@ interface Props {
   /** Shown under the lede as "Last updated". */
   updated?: { iso: string; label: string };
   jsonLd?: object[];
+  /** Let the body use the full content width (pages with lists and controls, such as /saved). */
+  wide?: boolean;
+  /** Passed to Base: false leaves out the analytics script. */
+  analytics?: boolean;
 }
-const { title, description, heading, lede, updated, jsonLd = [] } = Astro.props;
+const { title, description, heading, lede, updated, jsonLd = [], wide = false, analytics = true } = Astro.props;
 const site = Astro.site!.toString().replace(/\/$/, '');
 const path = Astro.url.pathname.replace(/\.html$/, '');
 const breadcrumb = {
@@ -23,7 +27,8 @@ const breadcrumb = {
   ],
 };
 ---
-<Base title={title} description={description} jsonLd={[breadcrumb, ...jsonLd]}>
+<Base title={title} description={description} jsonLd={[breadcrumb, ...jsonLd]} analytics={analytics}>
+  <slot name="head" slot="head" />
   <div class="mx-auto max-w-[1200px] px-5 md:px-8">
     <nav aria-label="Breadcrumb" class="pt-8 text-sm text-ink-2">
       <ol class="flex flex-wrap gap-2">
@@ -38,7 +43,7 @@ const breadcrumb = {
       {updated && <p class="mt-4 text-sm text-ink-2">Last updated <time datetime={updated.iso}>{updated.label}</time></p>}
     </header>
 
-    <article class="prose-lab mt-10 text-ink">
+    <article class:list={['prose-lab mt-10 text-ink', wide && 'max-w-none']}>
       <slot />
     </article>
   </div>

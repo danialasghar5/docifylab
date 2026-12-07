@@ -65,6 +65,7 @@ import ToolShell from '../components/ToolShell.astro';
     TRUST_HOW,
     TRUST_NOTE,
   } from '../lib/workspace/signature-report';
+  import { signatureReceipt } from '../lib/local/receipt-summaries';
   import { rename, setupTool } from '../lib/workspace/tool';
 
   let uid = 0;
@@ -189,6 +190,7 @@ import ToolShell from '../components/ToolShell.astro';
         ],
         extra,
         focus: head,
+        receipt: { result: signatureReceipt(r) },
       };
     },
   });

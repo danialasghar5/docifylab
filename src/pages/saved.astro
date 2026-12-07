@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Page from '../layouts/Page.astro';
+import { CAPS } from '../lib/local/records';
+
+// Tool names for the lists (records store only the tool's slug).
+const tools = await getCollection('tools');
+const toolNames = Object.fromEntries(tools.map((t) => [t.id, t.data.name]));
+---
+<Page
+  title="Saved on this device | DocifyLab"
+  description="Settings, verification receipts and reference collections you saved in DocifyLab. Kept in this browser only and never sent anywhere."
+  heading="Saved on this device"
+  lede="Settings, receipts and reference collections you chose to save in DocifyLab's tools."
+  wide
+  analytics={false}
+>
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="max-w-[62ch]">
+    <p>Everything on this page is stored in this browser, on this device only. It is never sent to DocifyLab or anyone else, and there is no account. Clearing this site's data in your browser's settings removes it, so download a backup below if you want to keep it.</p>
+  </div>
+
+  <div class="saved-app" data-saved data-tool-names={JSON.stringify(toolNames)}>
+    <p data-saved-error class="saved-alert" role="alert" hidden></p>
+    <noscript><p class="saved-alert">This page reads what you saved from your browser, so it needs JavaScript.</p></noscript>
+
+    <section id="presets" aria-labelledby="presets-h">
+      <h2 id="presets-h" tabindex="-1">Saved settings</h2>
+      <p class="saved-help">Tool options saved with “Save these settings as” in a tool. Settings named “Default” are used each time that tool opens. At most {CAPS.presets} on this device.</p>
+      <div data-presets class="saved-list-wrap"><p class="saved-empty">Loading…</p></div>
+    </section>
+
+    <section id="receipts" aria-labelledby="receipts-h">
+      <h2 id="receipts-h" tabindex="-1">Receipts</h2>
+      <p class="saved-help">Records of what a checking tool reported for a file, identified by the file's SHA-256 fingerprint and size. They hold counts, never the file's text or anything found in it. At most {CAPS.receipts.toLocaleString('en')} on this device.</p>
+      <div data-receipts class="saved-list-wrap"><p class="saved-empty">Loading…</p></div>
+    </section>
+
+    <section id="collections" aria-labelledby="collections-h">
+      <h2 id="collections-h" tabindex="-1">Reference collections</h2>
+      <p class="saved-help">References saved from the Research Lab tools, kept as CSL-JSON. Export a collection as BibTeX for LaTeX, or as CSL-JSON for Zotero and other reference managers. At most {CAPS.collections} on this device.</p>
+      <div data-collections class="saved-list-wrap"><p class="saved-empty">Loading…</p></div>
+    </section>
+
+    <section id="backup" aria-labelledby="backup-h">
+      <h2 id="backup-h">Back up and restore</h2>
+
+      <div class="saved-block">
+        <h3>Back up everything</h3>
+        <p class="saved-help">One JSON file with all your saved settings, receipts and collections. Keep it to restore them here or in another browser.</p>
+        <div class="saved-actions"><button type="button" class="btn-quiet" data-export>Download backup (JSON)</button></div>
+        <p class="saved-status" data-export-status role="status"></p>
+      </div>
+
+      <div class="saved-block">
+        <h3>Restore a backup</h3>
+        <p class="saved-help" id="restore-help">Adds what is in a DocifyLab backup file to what is already here. For settings and collections that exist in both, the most recently changed copy is kept; receipts already here are skipped. Each item in the file is checked first, and anything that doesn't pass is left out.</p>
+        <label class="saved-file">
+          <span>Choose a backup file (.json)</span>
+          <input type="file" accept=".json,application/json" data-import aria-describedby="restore-help" />
+        </label>
+        <p class="saved-status" data-import-status role="status"></p>
+      </div>
+
+      <div class="saved-block">
+        <h3>Import references into a new collection</h3>
+        <p class="saved-help" id="refs-help">A BibTeX (.bib) or CSL-JSON (.json) file, for example exported from Zotero, becomes a new collection. Duplicate entries in the file are left out.</p>
+        <label class="saved-field">
+          <span>Collection name (optional)</span>
+          <input type="text" maxlength="80" autocomplete="off" data-ref-name placeholder="The file's name" />
+        </label>
+        <label class="saved-file">
+          <span>Choose a .bib or .json file</span>
+          <input type="file" accept=".bib,.json,.bibtex,application/json,application/x-bibtex,text/plain" data-ref-import aria-describedby="refs-help" />
+        </label>
+        <p class="saved-status" data-ref-status role="status"></p>
+      </div>
+
+      <div class="saved-block">
+        <h3>Delete everything saved on this device</h3>
+        <p class="saved-help">Removes all saved settings, receipts and collections from this browser. Download a backup first if you might want them later.</p>
+        <div class="saved-actions"><button type="button" class="btn-quiet btn-danger" data-wipe>Delete everything…</button></div>
+        <div class="saved-confirm" data-wipe-confirm hidden>
+          <p data-wipe-summary tabindex="-1"></p>
+          <div class="saved-actions">
+            <button type="button" class="btn-quiet btn-danger" data-wipe-yes>Yes, delete everything</button>
+            <button type="button" class="btn-quiet" data-wipe-no>Cancel</button>
+          </div>
+        </div>
+        <p class="saved-status" data-wipe-status role="status"></p>
+      </div>
+    </section>
+  </div>
+</Page>
+
+<style is:global>
+  .saved-app { margin-top: 1rem; font-family: var(--font-sans); }
+  .saved-app [hidden] { display: none !important; }
+  .saved-app h2 { scroll-margin-top: 1rem; }
+  .saved-app h2:focus { outline: none; }
+  .saved-app h2:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .saved-app .saved-help { font-size: var(--text-sm); color: var(--ink-2); max-width: 70ch; }
+  .saved-app .saved-empty { font-size: var(--text-sm); color: var(--ink-2); padding: 1rem; border-radius: var(--radius-panel); border: 1px dashed var(--line); }
+  .saved-app .saved-list-wrap { margin-top: 1rem; }
+  .saved-app .saved-group + .saved-group { margin-top: 1.25rem; }
+  .saved-app .saved-group h3 { margin-top: 0; }
+  .saved-app ul.saved-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.5rem; }
+  .saved-app .saved-list > li { margin: 0; padding: 0.8rem 1rem; border-radius: var(--radius-panel); background: var(--raised); box-shadow: 0 0 0 1px var(--line); display: grid; gap: 0.45rem; }
+  .saved-app .saved-item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .saved-app .saved-item-name { font-weight: 600; overflow-wrap: anywhere; }
+  .saved-app .saved-meta { font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .saved-app .saved-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .saved-app .saved-list .saved-actions { margin-top: 0; }
+  .saved-app .btn-quiet { padding: 0.45rem 0.85rem; border-radius: var(--radius-button); font-size: var(--text-sm); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+  .saved-app .btn-quiet:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .saved-app .btn-quiet:disabled { opacity: 0.45; cursor: not-allowed; }
+  .saved-app .btn-danger { color: var(--danger); }
+  .saved-app .saved-block { margin-top: 1.5rem; }
+  .saved-app .saved-block h3 { margin-top: 0; }
+  .saved-app .saved-field, .saved-app .saved-file { display: grid; gap: 0.35rem; margin-top: 0.75rem; max-width: 28rem; font-size: var(--text-sm); font-weight: 500; }
+  .saved-app input[type='text'] { width: 100%; padding: 0.5rem 0.7rem; border-radius: var(--radius-button); border: 1px solid var(--line); background: var(--bg); font-size: var(--text-sm); }
+  .saved-app input[type='text']:focus { border-color: var(--action); }
+  .saved-app input[type='file'] { font-size: var(--text-sm); }
+  .saved-app input[type='file']::file-selector-button { margin-right: 0.75rem; padding: 0.45rem 0.85rem; border: 0; border-radius: var(--radius-button); background: transparent; color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+  .saved-app .saved-status { margin-top: 0.5rem; font-size: var(--text-sm); }
+  .saved-app .saved-status ul { margin-top: 0.35rem; font-size: var(--text-xs); color: var(--ink-2); }
+  .saved-app .saved-confirm { margin-top: 0.75rem; padding: 0.8rem 1rem; border-radius: var(--radius-panel); background: var(--raised); box-shadow: 0 0 0 1px var(--danger); }
+  .saved-app .saved-confirm p:focus { outline: none; }
+  .saved-app .saved-alert { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-button); box-shadow: 0 0 0 1px var(--danger); font-size: var(--text-sm); }
+  .saved-app details summary { cursor: pointer; font-size: var(--text-sm); color: var(--ink-2); width: fit-content; }
+  .saved-app details ul { list-style: disc; padding-left: 1.25em; margin-top: 0.4rem; font-size: var(--text-sm); }
+  .saved-app details li + li { margin-top: 0.15rem; }
+  .saved-app .saved-rename { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }
+  .saved-app .saved-rename label { display: grid; gap: 0.3rem; flex: 1 1 14rem; font-size: var(--text-sm); font-weight: 500; }
+  .saved-app .saved-more { margin-top: 0.75rem; }
+</style>
+
+<script>
+  import { setupSavedPage } from '../lib/local/saved-page';
+
+  setupSavedPage(document.querySelector<HTMLElement>('[data-saved]')!);
+</script>

@@ -11,6 +11,7 @@ import {
   type FetchLike,
   type StyleId,
 } from '../research';
+import { renderCollectionSave } from './collection-ui';
 import { callEngine, fileBytes } from './pdf-client';
 import {
   authorLine,
@@ -19,6 +20,7 @@ import {
   entriesToText,
   FIELD_LABEL,
   type FormattedEntry,
+  itemsFor,
   lookUp,
   plural,
   progressText,
@@ -390,6 +392,11 @@ export function setupReferenceTool(setup: ReferenceToolSetup) {
   const netOff = root.querySelector<HTMLElement>('[data-net-off]')!;
   announcer = root.querySelector<HTMLElement>('[data-ref-announce]');
   if (setup.outputAfterRows) rows.after(out);
+  // Save to collection sits after the output, outside it, so tools that redraw the output keep it.
+  const saveBox = document.createElement('section');
+  saveBox.className = 'ref-save';
+  saveBox.hidden = true;
+  out.after(saveBox);
 
   const fetchFn = globalThis.fetch.bind(globalThis) as unknown as FetchLike;
   let busy = false;
@@ -518,6 +525,8 @@ export function setupReferenceTool(setup: ReferenceToolSetup) {
     empty.hidden = true;
     out.hidden = true;
     out.replaceChildren();
+    saveBox.hidden = true;
+    saveBox.replaceChildren();
     summaryEl.hidden = true;
     rows.replaceChildren(...entries.map((e, i) => row(e, i + 1, lookup)));
     rows.hidden = false;
@@ -580,6 +589,7 @@ export function setupReferenceTool(setup: ReferenceToolSetup) {
     out.replaceChildren();
     setup.render({ out, entries, results, cancelled, source, options: new FormData(form) });
     out.hidden = out.childElementCount === 0;
+    renderCollectionSave(saveBox, itemsFor(entries, results));
   }
 
   runBtn.addEventListener('click', () => void run());

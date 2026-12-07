@@ -14,7 +14,7 @@ import { contactEmail, legalUpdated } from '../lib/site';
     <li>Files you open in a DocifyLab tool are read, processed and saved in your browser. They are never uploaded to us.</li>
     <li>A few Research Lab tools look up references in public databases (Crossref and OpenAlex). They send the details of each reference, never your file.</li>
     <li>There are no accounts, no cookies and no ads. We count visits with Cloudflare Web Analytics, which does not use cookies or track you across sites.</li>
-    <li>The only thing we store on your device is your light or dark theme choice.</li>
+    <li>We store your light or dark theme choice on your device. If you press a save button in a tool, the settings, receipts or reference collections you save are stored on your device too. They never leave it, and you can delete them on the <a href="/saved">Saved on this device</a> page.</li>
     <li>Our host, Cloudflare, processes standard connection data such as your IP address to deliver the site.</li>
   </ul>
 
@@ -38,10 +38,13 @@ import { contactEmail, legalUpdated } from '../lib/site';
   <p>These requests go straight from your browser to Crossref and OpenAlex, so, like any website you visit, they can see your IP address and browser details. Their handling of that data is covered by their own privacy policies, published on their websites. We don't receive or keep a copy of the references you check or the results.</p>
 
   <h2>What is stored on your device</h2>
-  <p>We store one item in your browser's local storage:</p>
+  <p>We store these items in your browser's storage on your device:</p>
   <ul>
-    <li><code>theme</code>: whether you chose the light or dark theme, so the site looks the same on your next visit. It is only set when you use the theme switch, is never sent to us, and you can clear it by clearing this site's data in your browser.</li>
+    <li><code>theme</code> (local storage): whether you chose the light or dark theme, so the site looks the same on your next visit. It is only set when you use the theme switch.</li>
+    <li><code>docifylab:presets</code> (local storage): tool settings you saved with "Save these settings as" in a tool's options, such as a compression level or a CSV format. Passwords are never saved.</li>
+    <li>The <code>docifylab</code> database (IndexedDB), with two parts. <strong>Receipts</strong>, saved with "Save receipt" after a checking tool runs: the tool's name and version, the date and time, the file's SHA-256 fingerprint and size, the counts the tool reported and, only if you tick "Include file name", the file's name. A receipt never contains your file, its text or anything found in it. <strong>Reference collections</strong>, saved with "Save to collection" in the reference tools or imported on the Saved page: the references themselves, as CSL-JSON.</li>
   </ul>
+  <p>Settings, receipts and collections are only stored when you press a save button. They stay on your device: they are never sent to DocifyLab or anyone else, there is no account and nothing is synchronised. You can see, download and delete them on the <a href="/saved">Saved on this device</a> page, which can also delete everything at once. Clearing this site's data in your browser also removes everything listed here.</p>
   <p>We don't set cookies, and we don't use local storage or similar technologies for tracking.</p>
 
   <h2>Hosting and server logs</h2>
@@ -52,7 +55,7 @@ import { contactEmail, legalUpdated } from '../lib/site';
 
   <h2>Visit statistics: Cloudflare Web Analytics</h2>
   <p>To see which pages and tools people use, DocifyLab uses <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>. A small script from Cloudflare (static.cloudflareinsights.com) runs on our content pages and reports each page view to Cloudflare: the page address, the referring page, your browser and device type, page-load timings, and your approximate country, which Cloudflare derives from your IP address. We see only aggregated counts, never individual visitors.</p>
-  <p>Cloudflare Web Analytics does not set cookies, does not use your browser's local storage and does not fingerprint your device to follow you across sites. The script is never loaded inside the tool workspaces, so it cannot see your files or anything you type into a tool. Cloudflare processes this data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. Because it uses no cookies or similar storage on your device, it does not need a consent banner, but you can block it with any content blocker without affecting the tools.</p>
+  <p>Cloudflare Web Analytics does not set cookies, does not use your browser's local storage and does not fingerprint your device to follow you across sites. The script is never loaded inside the tool workspaces, so it cannot see your files or anything you type into a tool, and it is not loaded on the Saved on this device page. Cloudflare processes this data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. Because it uses no cookies or similar storage on your device, it does not need a consent banner, but you can block it with any content blocker without affecting the tools.</p>
   <p>If we add advertising (for example Google AdSense) in future, we will update this policy before it goes live, describe what it collects and which companies receive it, and, where the law requires it (including in the UK and the European Economic Area), ask for your consent before any non-essential cookies or similar technologies are used.</p>
 
   <h2>Fonts and other resources</h2>

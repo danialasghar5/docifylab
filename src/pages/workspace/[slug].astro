@@ -18,7 +18,7 @@ const { tool } = Astro.props;
 const Tool = Object.entries(modules).find(([path]) => slugOf(path) === tool.id)![1].default;
 ---
 <Workspace title={`${tool.data.name} workspace`} services={tool.data.services}>
-  <div style={`--cat: var(--cat-${tool.data.category})`}>
+  <div data-tool={tool.id} data-tool-name={tool.data.name} style={`--cat: var(--cat-${tool.data.category})`}>
     <Tool />
   </div>
 </Workspace>

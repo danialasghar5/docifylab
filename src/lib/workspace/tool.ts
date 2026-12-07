@@ -5,6 +5,8 @@
  */
 import { formatBytes } from '../bytes';
 import { EngineError, type Progress } from './pdf-client';
+import { receiptBlock } from './receipt-ui';
+import { setupSavedSettings, workspaceTool } from './saved-settings';
 
 export interface OutputFile {
   name: string;
@@ -24,6 +26,11 @@ export interface ToolResult {
   extra?: Node;
   /** Focused once the result shows (give it tabindex="-1"). Default: the primary download. */
   focus?: HTMLElement;
+  /**
+   * Checking tools: offer a receipt of this result (counts only, never text or found values).
+   * The receipt identifies the first input file by SHA-256 and size, or `file` when given.
+   */
+  receipt?: { result: Record<string, unknown>; file?: { name: string; bytes: Uint8Array } };
 }
 
 export interface RunContext {
@@ -106,6 +113,7 @@ export function setupTool(setup: ToolSetup) {
     sync();
   });
   form.addEventListener('submit', (e) => e.preventDefault());
+  setupSavedSettings(form);
   sync();
 
   const setProgress: Progress = (done, total, text) => {
@@ -122,8 +130,22 @@ export function setupTool(setup: ToolSetup) {
     progress.hidden = false;
     setProgress(0, 1, 'Starting');
     try {
-      const out = await setup.run([...tray.files], { progress: setProgress, options: new FormData(form) });
+      const files = [...tray.files];
+      const out = await setup.run(files, { progress: setProgress, options: new FormData(form) });
       renderResult(result, out);
+      if (out.receipt && files[0]) {
+        const file = out.receipt.file ?? {
+          name: files[0].name,
+          bytes: new Uint8Array(await files[0].arrayBuffer()),
+        };
+        const block = await receiptBlock({
+          tool: workspaceTool(),
+          toolName: toolName(),
+          file,
+          result: out.receipt.result,
+        });
+        if (block) result.append(block);
+      }
       result.hidden = false;
       (out.focus ?? result.querySelector<HTMLElement>('[data-download-primary]'))?.focus();
     } catch (err) {
@@ -134,6 +156,14 @@ export function setupTool(setup: ToolSetup) {
       sync();
     }
   });
+}
+
+/** The tool's display name, from the workspace page. */
+function toolName(): string {
+  return (
+    document.querySelector<HTMLElement>('[data-tool-name]')?.dataset.toolName ??
+    document.title.replace(/ workspace$/, '')
+  );
 }
 
 function renderResult(el: HTMLElement, out: ToolResult) {

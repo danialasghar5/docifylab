@@ -44,6 +44,7 @@ import ToolShell from '../components/ToolShell.astro';
   import { headline, LIMIT_NOTE, metadataRows, reportText, revisionLines, revisionTitle, signatureLines } from '../lib/workspace/edit-report';
   import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
   import { pagesWord } from '../lib/workspace/pdf-options';
+  import { editCheckReceipt } from '../lib/local/receipt-summaries';
   import { download, rename, setupTool } from '../lib/workspace/tool';
 
   let uid = 0;
@@ -199,6 +200,7 @@ import ToolShell from '../components/ToolShell.astro';
         ],
         extra,
         focus,
+        receipt: { result: editCheckReceipt(r) },
       };
     },
   });
