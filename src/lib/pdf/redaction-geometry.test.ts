@@ -3,11 +3,15 @@ import {
   applyPoint,
   colourDistance,
   colourName,
+  composite,
+  contrastRatio,
   filledShapes,
   IDENTITY,
   multiply,
   overlapRatio,
   parsePath,
+  strokeCoverage,
+  strokeSegments,
   toHex,
   transformBox,
 } from './redaction-geometry.ts';
@@ -127,5 +131,55 @@ describe('colour', () => {
   });
   it('converts 0..255 triples to hex', () => {
     expect(toHex([255, 0, 128])).toBe('#ff0080');
+  });
+});
+
+describe('strokes', () => {
+  it('turns a closed rectangle into four segments', () => {
+    expect(strokeSegments(rect(0, 0, 10, 5), IDENTITY)).toEqual([
+      [0, 0, 10, 0],
+      [10, 0, 10, 5],
+      [10, 5, 0, 5],
+      [0, 5, 0, 0],
+    ]);
+  });
+
+  it('flattens curves into eight pieces ending at the end point', () => {
+    const segs = strokeSegments([0, 0, 0, 2, 0, 10, 10, 10, 10, 0], IDENTITY);
+    expect(segs).toHaveLength(8);
+    expect(segs[7]?.slice(2)).toEqual([10, 0]);
+  });
+
+  it('measures how much of a box a pen covers', () => {
+    const box = { x0: 0, y0: 0, x1: 10, y1: 10 };
+    const across = (y: number, half: number) => ({
+      segments: [[-5, y, 15, y]] as [number, number, number, number][],
+      half,
+    });
+    expect(strokeCoverage(box, [across(5, 6)])).toBe(1);
+    // A thin line paints one row of the ten sampled.
+    expect(strokeCoverage(box, [across(4.5, 0.3)])).toBe(0.1);
+    // Two bands painting the lowest and highest 30%: 60% together.
+    expect(strokeCoverage(box, [across(1.5, 1.5), across(8.5, 1.5)])).toBeCloseTo(0.6);
+    // A clip that keeps only the left half of the pen.
+    const clipped = { ...across(5, 6), clip: { x0: 0, y0: 0, x1: 5, y1: 10 } };
+    expect(strokeCoverage(box, [clipped])).toBe(0.5);
+  });
+});
+
+describe('compositing', () => {
+  it('blends a fill over a backdrop', () => {
+    expect(composite('#000000', 1, 'multiply', '#ffffff')).toBe('#000000');
+    expect(composite('#ffff00', 1, 'multiply', '#000000')).toBe('#000000');
+    expect(composite('#ffff00', 1, 'multiply', '#ffffff')).toBe('#ffff00');
+    expect(composite('#000000', 0.5, 'source-over', '#ffffff')).toBe('#808080');
+    expect(composite('#000000', 1, 'hue', '#ffffff')).toBeNull();
+    expect(composite(null, 1, 'multiply', '#ffffff')).toBeNull();
+  });
+
+  it('gives WCAG contrast ratios', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21);
+    expect(contrastRatio('#777777', '#777777')).toBe(1);
   });
 });

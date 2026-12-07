@@ -33,13 +33,24 @@ export function verdict(r: RedactionReport): Verdict {
   }
   const details: string[] = [];
   let headline: string;
+  const bgPages = r.pages
+    .filter((p) => p.findings.some((f) => f.reason === 'background-colour'))
+    .map((p) => p.page);
+  const background = `text drawn in the background colour (invisible) found in ${count(r.backgroundText, 'place')} on ${count(bgPages.length, 'page')} (${pageList(bgPages)}). It doesn't show on screen but can be copied or searched.`;
+  const nothingUnder =
+    r.boxes === 1
+      ? 'No recoverable text found under the 1 box we detected.'
+      : `No recoverable text found under the ${count(r.boxes, 'box', 'boxes')} we detected.`;
   if (r.recoverable > 0) {
     headline = `Recoverable text found under ${r.recoverable.toLocaleString('en')} of ${count(r.boxes, 'box', 'boxes')} on ${count(r.pagesWithFindings.length, 'page')}.`;
+    if (r.backgroundText > 0) details.push(`Also ${background}`);
+  } else if (r.backgroundText > 0) {
+    headline = `Text drawn in the background colour found in ${count(r.backgroundText, 'place')} on ${count(bgPages.length, 'page')}.`;
+    details.push(
+      `It is painted the same colour as the page behind it, so it doesn't show on screen, but it can be copied or searched. ${r.boxes > 0 ? nothingUnder : 'No redaction boxes detected.'}`,
+    );
   } else if (r.boxes > 0) {
-    headline =
-      r.boxes === 1
-        ? 'No recoverable text found under the 1 box we detected.'
-        : `No recoverable text found under the ${count(r.boxes, 'box', 'boxes')} we detected.`;
+    headline = nothingUnder;
   } else {
     headline = 'No redaction boxes detected, and no text found hidden under anything on the pages.';
   }
@@ -69,7 +80,8 @@ export function verdict(r: RedactionReport): Verdict {
     );
   }
   return {
-    tone: r.recoverable > 0 || r.unappliedRedactions > 0 ? 'found' : 'clear',
+    tone:
+      r.recoverable > 0 || r.unappliedRedactions > 0 || r.backgroundText > 0 ? 'found' : 'clear',
     headline,
     details,
   };
@@ -80,7 +92,7 @@ function pageList(pages: number[]): string {
   return `page${pages.length === 1 ? '' : 's'} ${shown}${pages.length > 12 ? ', …' : ''}`;
 }
 
-/** "Black box", "Image", "Redaction mark (not applied)", "Square annotation". */
+/** "Black box", "Black lines", "Image", "Redaction mark, not applied", "Square annotation". */
 export function findingLabel(f: RedactionFinding): string {
   switch (f.reason) {
     case 'under-box':
@@ -88,6 +100,12 @@ export function findingLabel(f: RedactionFinding): string {
       const name = colourName(f.colour);
       return `${name.charAt(0).toUpperCase()}${name.slice(1)} box${f.colour ? ` (${f.colour})` : ''}`;
     }
+    case 'under-stroke': {
+      const name = colourName(f.colour);
+      return `${name.charAt(0).toUpperCase()}${name.slice(1)} lines${f.colour ? ` (${f.colour})` : ''}`;
+    }
+    case 'background-colour':
+      return `Text in the background colour${f.colour ? ` (${f.colour})` : ''}`;
     case 'under-image':
       return 'Image';
     case 'redact-unapplied':
@@ -105,6 +123,10 @@ export function findingReason(f: RedactionFinding): string {
   switch (f.reason) {
     case 'under-box':
       return `The box is drawn on top of the text, but the text itself was not removed. Selecting, copying or searching the page reveals it.${invisible}`;
+    case 'under-stroke':
+      return `Thick lines are drawn on top of the text, but the text itself was not removed. Selecting, copying or searching the page reveals it.${invisible}`;
+    case 'background-colour':
+      return 'The text is drawn in the background colour (invisible): it is painted the same colour as the page behind it, so it disappears on screen but is still in the file and can be selected, copied or searched.';
     case 'under-image':
       return `An image is drawn on top of the text, but the text itself was not removed. Selecting, copying or searching the page reveals it.${invisible}`;
     case 'same-colour':
@@ -154,6 +176,7 @@ export function reportText(r: RedactionReport, fileName: string, when: Date): st
     `Boxes and marks detected:            ${r.boxes}`,
     `With recoverable text under them:    ${r.recoverable}`,
     `Redaction marks never applied:       ${r.unappliedRedactions}`,
+    `Text in the background colour:       ${r.backgroundText}`,
     `Pages with recoverable text:         ${r.pagesWithFindings.length > 0 ? r.pagesWithFindings.join(', ') : 'none'}`,
     `Pages without a text layer:          ${r.pagesWithoutText.length > 0 ? r.pagesWithoutText.join(', ') : 'none'}`,
     '',

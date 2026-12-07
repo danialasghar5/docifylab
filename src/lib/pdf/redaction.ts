@@ -1,14 +1,24 @@
 /**
  * Redaction check: finds text that is still in a PDF's text layer even though something is drawn
- * over it (a box, an image, an annotation), or painted in the same colour as the box behind it.
+ * over it (a box, thick strokes, an image, an annotation), or painted in the same colour as the
+ * box or page behind it.
  *
- * How: walk each page's pdf.js operator list, tracking the graphics state (CTM, clip, fill colour,
- * alpha, blend mode) and the text state (text matrix, font size, spacing), so every glyph gets a
- * box in page space and a paint order, and every filled path or image gets a box too. A glyph
- * counts as covered when something opaque drawn *after* it hides at least half its box. Paint
- * order is what tells a redaction box (drawn over text) from a shaded table header (drawn under
- * it). Annotations come from getAnnotations(): an unapplied /Redact, or a Square or Ink mark
- * sitting over text.
+ * How: walk each page's pdf.js operator list, tracking the graphics state (CTM, clip, fill and
+ * stroke colour, alpha, blend mode, line width) and the text state (text matrix, font size,
+ * spacing), so every glyph gets a box in page space and a paint order, and every filled path,
+ * stroked path or image gets a box too. A glyph counts as covered when something drawn *after* it
+ * hides at least half its box. Paint order is what tells a redaction box (drawn over text) from
+ * a shaded table header (drawn under it).
+ *
+ * "Hides" means: an opaque fill (opacity ≥ 0.9, normal blend); or a see-through or blended fill
+ * that leaves the text with almost no contrast against its surroundings (see `hides`); or, for
+ * strokes, pen bands that together paint at least half the glyph box. Images count only when they
+ * have no soft mask, colour-key mask or stencil (image) mask, because those can be transparent.
+ *
+ * Annotations come from two places: getAnnotations() for an unapplied /Redact or a Square, Ink or
+ * similar mark sitting over text (by rectangle), and the appearance streams of Highlight,
+ * Squiggly, StrikeOut and Underline annotations, walked like page content, so a black highlight
+ * hides text and a yellow one does not.
  *
  * It reads the text layer only. Text inside images, and boxes that are part of an image, are
  * beyond it; the UI says so with every result.
@@ -20,20 +30,36 @@ import {
   applyPoint,
   area,
   type Box,
+  boundsOf,
   colourDistance,
+  composite,
+  contrastRatio,
   filledShapes,
   IDENTITY,
   intersect,
+  lengthScale,
   luminance,
   type Matrix,
   multiply,
   overlapRatio,
+  type Segment,
+  strokeCoverage,
+  strokeSegments,
   toHex,
   transformBox,
 } from './redaction-geometry.ts';
 
 /** Share of a glyph's box that must be hidden for it to count as covered. */
 export const COVER_THRESHOLD = 0.5;
+/** Fill opacity at or above which a normal-blend shape counts as opaque whatever its colour. */
+export const OPAQUE_ALPHA = 0.9;
+/**
+ * WCAG contrast ratio below which text seen through a see-through or blended fill is treated as
+ * hidden: black text under 85% black is about 1.4, under a yellow Multiply highlight about 19.
+ */
+export const HIDDEN_CONTRAST = 1.5;
+/** Annotations whose appearance streams are walked for covers (the rest are judged by rectangle). */
+export const MARKUP_SUBTYPES = new Set(['Highlight', 'Squiggly', 'StrikeOut', 'Underline']);
 
 export interface Glyph {
   str: string;
@@ -53,21 +79,36 @@ export interface Glyph {
 }
 
 export interface Cover {
-  kind: 'box' | 'image';
+  /** shading: a gradient fill; only used as what lies behind text, never as a cover over it. */
+  kind: 'box' | 'image' | 'stroke' | 'shading';
+  /** Bounding box (for strokes, of the pen bands), trimmed to the clip. */
   box: Box;
   order: number;
   colour: string | null;
   /** Polygon area ÷ bounding-box area. */
   fillRatio: number;
+  /** Constant opacity (ca for fills, CA for strokes). */
+  alpha: number;
+  /** pdf.js / canvas blend mode name; 'source-over' is normal. */
+  blend: string;
+  /** Stroke geometry: segments in page space and half the pen width. */
+  segments?: Segment[];
+  half?: number;
+  /** Set when drawn by a markup annotation's appearance stream (e.g. "Highlight"). */
+  annotation?: string;
 }
 
 export type FindingReason =
-  /** Text sits under an opaque box drawn after it. */
+  /** Text sits under a box drawn after it. */
   | 'under-box'
+  /** Text sits under thick strokes drawn after it (a heavy pen line, hatching, scribble). */
+  | 'under-stroke'
   /** Text sits under an image drawn after it. */
   | 'under-image'
   /** Text is painted on a box of the same colour. */
   | 'same-colour'
+  /** Text is painted in the colour of the page behind it (white on a white page). */
+  | 'background-colour'
   /** A /Redact annotation marks the area, but the redaction was never applied. */
   | 'redact-unapplied'
   /** A drawn annotation (Square, Ink…) sits over the text. */
@@ -121,6 +162,8 @@ export interface RedactionReport {
   boxes: number;
   /** Boxes and marks with recoverable text under them. */
   recoverable: number;
+  /** Runs of text painted in the page's background colour (not counted in `recoverable`). */
+  backgroundText: number;
   /** /Redact annotations that were never applied (with or without text under them). */
   unappliedRedactions: number;
   /** Pages with at least one finding that has text. */
@@ -147,8 +190,11 @@ interface State {
   stroke: string | null;
   fillAlpha: number;
   strokeAlpha: number;
-  /** Blend mode other than normal, or a soft mask: what is drawn doesn't simply hide what's below. */
-  blended: boolean;
+  /** Canvas blend mode name; 'source-over' is normal. */
+  blend: string;
+  /** A soft mask is in force: what is drawn may be transparent anywhere. */
+  softMask: boolean;
+  lineWidth: number;
   font: FontInfo;
   fontSize: number;
   fontDirection: number;
@@ -175,7 +221,9 @@ function initialState(): State {
     stroke: '#000000',
     fillAlpha: 1,
     strokeAlpha: 1,
-    blended: false,
+    blend: 'source-over',
+    softMask: false,
+    lineWidth: 1,
     font: DEFAULT_FONT,
     fontSize: 0,
     fontDirection: 1,
@@ -208,12 +256,16 @@ export interface WalkResult {
 /**
  * Walks an operator list (pdf.js "oplist" intent, so not optimised) and returns glyph and
  * cover boxes in the space `base` maps user space to (the viewport for real pages).
+ * `annotationSubtype` names the subtype of each annotation id, for lists built with annotation
+ * appearances included: only markup annotations' drawings become covers; other annotations are
+ * skipped (they are judged by rectangle instead).
  */
 export function walkOperatorList(
   list: { fnArray: number[]; argsArray: unknown[] },
   OPS: Ops,
   base: readonly number[],
   fontOf: (id: string) => FontInfo | undefined,
+  annotationSubtype: (id: string) => string | undefined = () => undefined,
 ): WalkResult {
   const glyphs: Glyph[] = [];
   const covers: Cover[] = [];
@@ -221,9 +273,12 @@ export function walkOperatorList(
   let s = initialState();
   const stack: State[] = [];
   let pendingClip = false;
-  const opaque = () => s.fillAlpha >= 0.9 && !s.blended;
+  /** Subtype of the annotation whose appearance is being drawn, or null for page content. */
+  let annot: string | null = null;
+  let outer: { s: State; stack: State[] } | null = null;
   const toPage = (m: readonly number[]) => multiply(base, m);
   const clipTo = (b: Box): Box | null => (s.clip ? intersect(s.clip, b) : b);
+  const skipAnnot = () => annot !== null && !MARKUP_SUBTYPES.has(annot);
 
   const addCover = (
     kind: Cover['kind'],
@@ -231,18 +286,46 @@ export function walkOperatorList(
     order: number,
     colour: string | null,
     fillRatio = 1,
+    extra: Partial<Cover> = {},
   ) => {
-    if (!b || !opaque()) return;
+    // A soft mask can make any part transparent; what it shows can't be told from here.
+    if (!b || s.softMask || skipAnnot()) return;
     const clipped = clipTo(b);
-    if (clipped) covers.push({ kind, box: clipped, order, colour, fillRatio });
+    if (!clipped) return;
+    covers.push({
+      kind,
+      box: clipped,
+      order,
+      colour,
+      fillRatio,
+      alpha: kind === 'stroke' ? s.strokeAlpha : s.fillAlpha,
+      blend: s.blend,
+      ...(annot !== null ? { annotation: annot } : {}),
+      ...extra,
+    });
   };
 
   const unitSquare = (order: number, kind: Cover['kind'], colour: string | null) =>
     addCover(kind, transformBox(toPage(s.ctm), { x0: 0, y0: 0, x1: 1, y1: 1 }), order, colour);
 
+  /** pdf.js brackets an image that has /SMask or /Mask with save, gs [[SMask, false]], …, restore. */
+  const maskedImage = (i: number): boolean => {
+    let j = i - 1;
+    if (list.fnArray[j] === OPS.beginMarkedContentProps) j--;
+    const a = list.argsArray[j] as unknown[] | undefined;
+    const pairs = a?.[0] as [string, unknown][] | undefined;
+    return (
+      list.fnArray[j] === OPS.setGState &&
+      list.fnArray[j - 1] === OPS.save &&
+      pairs?.length === 1 &&
+      pairs[0]?.[0] === 'SMask' &&
+      pairs[0]?.[1] === false
+    );
+  };
+
   const showText = (order: number, items: GlyphArg[]) => {
     const { font, fontSize } = s;
-    if (fontSize === 0) return;
+    if (fontSize === 0 || annot !== null) return;
     const vertical = font.vertical;
     const was = fontSize * (font.matrix[0] || 0.001);
     const em = fontSize * Math.abs((font.matrix[3] || 0.001) * 1000);
@@ -369,8 +452,9 @@ export function walkOperatorList(
           const [key, value] = pair;
           if (key === 'ca' && typeof value === 'number') s.fillAlpha = value;
           else if (key === 'CA' && typeof value === 'number') s.strokeAlpha = value;
-          else if (key === 'BM') s.blended = typeof value === 'string' && value !== 'source-over';
-          else if (key === 'SMask') s.blended = s.blended || !!value;
+          else if (key === 'LW' && typeof value === 'number') s.lineWidth = value;
+          else if (key === 'BM') s.blend = typeof value === 'string' ? value : 'source-over';
+          else if (key === 'SMask') s.softMask = !!value;
           else if (key === 'Font' && Array.isArray(value)) {
             s.font = fontOf(String(value[0])) ?? DEFAULT_FONT;
             setSize(s, Number(value[1]));
@@ -443,12 +527,34 @@ export function walkOperatorList(
           paint === OPS.eoFillStroke ||
           paint === OPS.closeFillStroke ||
           paint === OPS.closeEOFillStroke;
+        const strokes =
+          paint === OPS.stroke ||
+          paint === OPS.closeStroke ||
+          paint === OPS.fillStroke ||
+          paint === OPS.eoFillStroke ||
+          paint === OPS.closeFillStroke ||
+          paint === OPS.closeEOFillStroke;
         const evenOdd =
           paint === OPS.eoFill || paint === OPS.eoFillStroke || paint === OPS.closeEOFillStroke;
         if (data && data.length > 0) {
           const shapes = filledShapes(data, toPage(s.ctm), evenOdd);
           if (fills) {
             for (const shape of shapes) addCover('box', shape.box, i, s.fill, shape.fillRatio);
+          }
+          // Width 0 is a hairline: the thinnest line the device can draw.
+          if (strokes && s.lineWidth > 0) {
+            const segments = strokeSegments(data, toPage(s.ctm));
+            const half = (s.lineWidth * lengthScale(toPage(s.ctm))) / 2;
+            if (segments.length > 0) {
+              const b = boundsOf(
+                segments.flatMap(([x0, y0, x1, y1]) => [
+                  [x0, y0],
+                  [x1, y1],
+                ]),
+              );
+              const band = { x0: b.x0 - half, y0: b.y0 - half, x1: b.x1 + half, y1: b.y1 + half };
+              addCover('stroke', band, i, s.stroke, 1, { segments, half });
+            }
           }
           if (pendingClip && shapes.length > 0) {
             const all = shapes.reduce((acc, sh) => ({
@@ -469,15 +575,58 @@ export function walkOperatorList(
       }
       case OPS.paintImageXObject:
       case OPS.paintInlineImageXObject:
-        imageCount++;
-        unitSquare(i, 'image', null);
+        if (annot === null) imageCount++;
+        // An image with a soft mask or colour-key mask (a logo or signature on a transparent
+        // background) may be see-through anywhere; only fully opaque images count as covers.
+        if (!maskedImage(i)) unitSquare(i, 'image', null);
         break;
       case OPS.paintImageMaskXObject:
-        imageCount++;
-        unitSquare(i, 'image', s.fill);
+        // A stencil mask paints the fill colour only where its bits are set, which can be a
+        // small part of its rectangle; it is not treated as a cover.
+        if (annot === null) imageCount++;
         break;
       case OPS.paintSolidColorImageMask:
         unitSquare(i, 'box', s.fill);
+        break;
+      case OPS.setLineWidth:
+        s.lineWidth = Math.abs(Number(args[0]) || 0);
+        break;
+      case OPS.shadingFill:
+        // A gradient fills the clip (or the page): something behind later text, colour unknown.
+        addCover(
+          'shading',
+          s.clip ?? transformBox(base, { x0: -1e6, y0: -1e6, x1: 1e6, y1: 1e6 }),
+          i,
+          null,
+        );
+        break;
+      case OPS.beginAnnotation: {
+        const [id, rect, transform, matrix] = args as [string, number[] | null, number[], number[]];
+        // The appearance starts from a fresh graphics state, whatever the page content left.
+        outer = { s, stack: [...stack] };
+        s = initialState();
+        s.ctm = multiply(transform ?? IDENTITY, matrix ?? IDENTITY);
+        if (rect && rect.length === 4) {
+          const [a = 0, b = 0, c = 0, d = 0] = rect;
+          s.clip = transformBox(base, {
+            x0: Math.min(a, c),
+            y0: Math.min(b, d),
+            x1: Math.max(a, c),
+            y1: Math.max(b, d),
+          });
+        }
+        annot = annotationSubtype(String(id)) ?? '';
+        pendingClip = false;
+        break;
+      }
+      case OPS.endAnnotation:
+        if (outer) {
+          s = outer.s;
+          stack.splice(0, stack.length, ...outer.stack);
+          outer = null;
+        }
+        annot = null;
+        pendingClip = false;
         break;
       default:
         break;
@@ -516,6 +665,8 @@ export function isRedactionStyle(c: Cover, pageArea: number): boolean {
   const h = c.box.y1 - c.box.y0;
   return (
     c.kind === 'box' &&
+    solid(c) &&
+    c.annotation === undefined &&
     c.fillRatio >= 0.85 &&
     w >= 3 &&
     h >= 3 &&
@@ -529,7 +680,28 @@ export function isRedactionStyle(c: Cover, pageArea: number): boolean {
 function canHide(c: Cover): boolean {
   const w = c.box.x1 - c.box.x0;
   const h = c.box.y1 - c.box.y0;
-  return c.fillRatio >= 0.6 && w >= 2 && h >= 2;
+  return c.kind !== 'stroke' && c.fillRatio >= 0.6 && w >= 2 && h >= 2;
+}
+
+/** Opaque whatever its colour: opacity ≥ 0.9 and normal blending. */
+function solid(c: Cover): boolean {
+  return c.alpha >= OPAQUE_ALPHA && c.blend === 'source-over';
+}
+
+/**
+ * Whether cover `c`, painted over a glyph of colour `text` on `backdrop`, hides it. Opaque covers
+ * always do (shadings never: they only ever sit behind text). A see-through or blended cover hides
+ * the glyph when, after compositing it over both the text colour and the backdrop, the two
+ * results have a contrast ratio below HIDDEN_CONTRAST. Unknown colours (images, patterns), an
+ * unknown backdrop and blend modes other than normal, multiply, darken, lighten and screen don't.
+ */
+export function hides(c: Cover, text: string | null, backdrop: string | null): boolean {
+  if (c.kind === 'shading') return false;
+  if (solid(c)) return true;
+  if (backdrop === null) return false;
+  const t = composite(c.colour, c.alpha, c.blend, text ?? '#000000');
+  const b = composite(c.colour, c.alpha, c.blend, backdrop);
+  return t !== null && b !== null && contrastRatio(t, b) < HIDDEN_CONTRAST;
 }
 
 /** Joins glyphs into readable text: spaces at gaps, new lines when the baseline moves. */
@@ -581,8 +753,9 @@ export function analyzePage(
     annotation?: string;
     glyphs: Glyph[];
   };
-  const byCover = new Map<Cover | AnnotationMark, Bucket>();
-  const bucket = (key: Cover | AnnotationMark, init: () => Bucket) => {
+  /** Keyed by the cover or mark, or by a string for runs of text in the background colour. */
+  const byCover = new Map<Cover | AnnotationMark | string, Bucket>();
+  const bucket = (key: Cover | AnnotationMark | string, init: () => Bucket) => {
     let b = byCover.get(key);
     if (!b) {
       b = init();
@@ -594,28 +767,121 @@ export function analyzePage(
   let invisible: Glyph[] = [];
   const offPage: Glyph[] = [];
 
+  const strokes = covers.filter((c) => c.kind === 'stroke');
+  /** One background-colour finding per text-showing operation. */
+  const runs = new Map<number, string>();
+
   for (const g of glyphs) {
-    // Topmost opaque thing drawn after the glyph that hides most of it.
-    let over: Cover | null = null;
+    // What the glyph is painted on: the topmost opaque thing drawn before it under most of it.
+    // `tint` is the topmost see-through or blended one, if any.
     let under: Cover | null = null;
+    let tint: Cover | null = null;
     for (const c of hiders) {
+      if (c.order >= g.order) continue;
       if (overlapRatio(g.box, c.box) < COVER_THRESHOLD) continue;
-      if (c.order > g.order) {
-        if (!over || c.order > over.order) over = c;
-      } else if (c.order < g.order) {
+      if (c.kind === 'shading' || solid(c)) {
         if (!under || c.order > under.order) under = c;
+      } else if (!tint || c.order > tint.order) tint = c;
+    }
+    // Colour behind the glyph: white paper when nothing is under it, unknown over images.
+    const backdrop = under ? (under.kind === 'box' ? under.colour : null) : '#ffffff';
+    // Topmost thing drawn after the glyph that hides most of it.
+    let over: Cover | null = null;
+    for (const c of hiders) {
+      if (c.order <= g.order || (over && c.order < over.order)) continue;
+      if (overlapRatio(g.box, c.box) < COVER_THRESHOLD) continue;
+      if (hides(c, g.colour, backdrop)) over = c;
+    }
+    // Otherwise, strokes drawn after it that together paint at least half of it.
+    if (!over) {
+      const pens = strokes.filter(
+        (c) => c.order > g.order && intersect(g.box, c.box) && hides(c, g.colour, backdrop),
+      );
+      const bands = pens.map((c) => ({
+        segments: c.segments ?? [],
+        half: c.half ?? 0,
+        clip: c.box,
+      }));
+      if (pens.length > 0 && strokeCoverage(g.box, bands) >= COVER_THRESHOLD) {
+        // Report it under the stroke that paints most of it (the later one on a tie).
+        let best = -1;
+        for (let k = 0; k < pens.length; k++) {
+          const c = pens[k] as Cover;
+          const share = strokeCoverage(g.box, bands.slice(k, k + 1));
+          if (share > best || (share === best && c.order > (over?.order ?? -1))) {
+            best = share;
+            over = c;
+          }
+        }
       }
     }
     // An invisible glyph under an image is the usual OCR layer on a scan, not a redaction.
     if (over && over.kind === 'image' && g.invisible) over = null;
     if (over) {
-      const cover = over;
+      const cover: Cover = over;
       bucket(cover, () => ({
-        reason: cover.kind === 'image' ? 'under-image' : 'under-box',
+        reason: cover.annotation
+          ? 'under-annotation'
+          : cover.kind === 'image'
+            ? 'under-image'
+            : cover.kind === 'stroke'
+              ? 'under-stroke'
+              : 'under-box',
         box: cover.box,
         colour: cover.colour,
+        ...(cover.annotation ? { annotation: cover.annotation } : {}),
         glyphs: [],
       })).glyphs.push(g);
+      continue;
+    }
+    // Text in the colour of the page itself: no box under it, or a page-sized background,
+    // seen through any tint drawn on top of that (null when it can't be told).
+    let pageColour: string | null =
+      under === null
+        ? '#ffffff'
+        : under.kind === 'box' && area(under.box) >= 0.85 * pageArea
+          ? under.colour
+          : null;
+    if (tint && pageColour !== null && (!under || tint.order > under.order)) {
+      pageColour =
+        tint.kind === 'box' ? composite(tint.colour, tint.alpha, tint.blend, pageColour) : null;
+    }
+    // A heavy line drawn before the text (a bar behind a heading) is behind it too.
+    const onPen = () => {
+      const pens = strokes.filter(
+        (c) => c.order < g.order && solid(c) && intersect(g.box, c.box) !== null,
+      );
+      const bands = pens.map((c) => ({
+        segments: c.segments ?? [],
+        half: c.half ?? 0,
+        clip: c.box,
+      }));
+      return pens.length > 0 && strokeCoverage(g.box, bands) >= COVER_THRESHOLD;
+    };
+    if (
+      !g.invisible &&
+      pageColour !== null &&
+      colourDistance(g.colour, pageColour) <= 0.08 &&
+      !onPen()
+    ) {
+      let k = runs.get(g.order);
+      if (!k) {
+        k = `run:${g.order}`;
+        runs.set(g.order, k);
+      }
+      const b = bucket(k, () => ({
+        reason: 'background-colour',
+        box: g.box,
+        colour: g.colour,
+        glyphs: [],
+      }));
+      b.box = {
+        x0: Math.min(b.box.x0, g.box.x0),
+        y0: Math.min(b.box.y0, g.box.y0),
+        x1: Math.max(b.box.x1, g.box.x1),
+        y1: Math.max(b.box.y1, g.box.y1),
+      };
+      b.glyphs.push(g);
       continue;
     }
     if (
@@ -661,7 +927,7 @@ export function analyzePage(
     const found = [...b.glyphs].sort((x, y) => x.order - y.order);
     const t = joinGlyphs(found);
     if (t === '' && b.reason !== 'redact-unapplied') continue;
-    if ('kind' in cover) reported.add(key(cover.box));
+    if (typeof cover === 'object' && 'kind' in cover) reported.add(key(cover.box));
     findings.push({
       page,
       reason: b.reason,
@@ -689,7 +955,7 @@ export function analyzePage(
     charCount: text.reduce((n, g) => n + g.str.replace(/\s/g, '').length, 0),
     imageCount: walk.imageCount,
     imageOnly: text.length === 0 && walk.imageCount > 0,
-    boxes: distinct.size + findings.length,
+    boxes: distinct.size + findings.filter((f) => f.reason !== 'background-colour').length,
     findings,
     invisibleChars: invisible.reduce((n, g) => n + g.str.replace(/\s/g, '').length, 0),
     invisibleSample: sample(invisible),
@@ -722,6 +988,7 @@ function fontLookup(page: PDFPageProxy): (id: string) => FontInfo | undefined {
 }
 
 interface RawAnnotation {
+  id?: string;
   subtype?: string;
   rect?: number[];
   color?: ArrayLike<number> | null;
@@ -868,9 +1135,14 @@ export async function checkRedaction(
       opts.onProgress?.(i - 1, n, `Checking page ${i}`);
       const page = await doc.getPage(i);
       const viewport = page.getViewport({ scale: 1 });
-      const list = await page.getOperatorList({ annotationMode: lib.AnnotationMode.DISABLE });
-      const walk = walkOperatorList(list, lib.OPS, viewport.transform, fontLookup(page));
       const rawAnnots = (await page.getAnnotations({ intent: 'display' })) as RawAnnotation[];
+      const subtypes = new Map(rawAnnots.map((a) => [String(a.id), a.subtype ?? '']));
+      // Annotation appearances are included so markup annotations (highlights) can be judged
+      // by what they actually paint; the walk skips every other annotation's drawing.
+      const list = await page.getOperatorList({ annotationMode: lib.AnnotationMode.ENABLE });
+      const walk = walkOperatorList(list, lib.OPS, viewport.transform, fontLookup(page), (id) =>
+        subtypes.get(id),
+      );
       comments += rawAnnots.filter((a) => clean(a.contentsObj?.str)).length;
       fields += rawAnnots.filter((a) =>
         typeof a.fieldValue === 'string' ? a.fieldValue.trim() !== '' : false,
@@ -881,7 +1153,12 @@ export async function checkRedaction(
     }
     opts.onProgress?.(n, n, 'Done');
     const recoverable = pages.reduce(
-      (k, p) => k + p.findings.filter((f) => f.text !== '').length,
+      (k, p) =>
+        k + p.findings.filter((f) => f.text !== '' && f.reason !== 'background-colour').length,
+      0,
+    );
+    const backgroundText = pages.reduce(
+      (k, p) => k + p.findings.filter((f) => f.reason === 'background-colour').length,
       0,
     );
     const unapplied = pages.reduce(
@@ -894,6 +1171,7 @@ export async function checkRedaction(
       pages,
       boxes: pages.reduce((k, p) => k + p.boxes, 0),
       recoverable,
+      backgroundText,
       unappliedRedactions: unapplied,
       pagesWithFindings: pages
         .filter((p) => p.findings.some((f) => f.text !== ''))

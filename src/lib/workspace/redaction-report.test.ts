@@ -40,6 +40,7 @@ const report = (over: Partial<RedactionReport> = {}): RedactionReport => ({
   pages: [page(1)],
   boxes: 0,
   recoverable: 0,
+  backgroundText: 0,
   unappliedRedactions: 0,
   pagesWithFindings: [],
   pagesWithoutText: [],
@@ -70,6 +71,36 @@ describe('verdict', () => {
       const v2 = verdict(r);
       expect(`${v2.headline} ${v2.details.join(' ')} ${LIMIT_NOTE}`).not.toMatch(banned);
     }
+  });
+
+  it('reports text in the background colour separately from boxes', () => {
+    const bg = finding({ reason: 'background-colour', colour: '#ffffff', text: 'Hidden' });
+    const alone = verdict(
+      report({
+        boxes: 2,
+        backgroundText: 1,
+        pages: [page(1, { findings: [bg] })],
+        pagesWithFindings: [1],
+      }),
+    );
+    expect(alone.tone).toBe('found');
+    expect(alone.headline).toBe('Text drawn in the background colour found in 1 place on 1 page.');
+    expect(alone.details.join(' ')).toMatch(/No recoverable text found under the 2 boxes/);
+    const both = verdict(
+      report({
+        boxes: 2,
+        recoverable: 1,
+        backgroundText: 1,
+        pages: [page(1, { findings: [finding(), bg] })],
+        pagesWithFindings: [1],
+      }),
+    );
+    expect(both.headline).toBe('Recoverable text found under 1 of 2 boxes on 1 page.');
+    expect(both.details.join(' ')).toMatch(
+      /background colour \(invisible\) found in 1 place on 1 page \(page 1\)/,
+    );
+    for (const v of [alone, both])
+      expect(`${v.headline} ${v.details.join(' ')}`).not.toMatch(banned);
   });
 
   it('explains a PDF with no text layer', () => {
@@ -104,6 +135,13 @@ describe('finding wording', () => {
     expect(findingLabel(finding())).toBe('Black box (#000000)');
     expect(findingLabel(finding({ colour: '#ffffff' }))).toBe('White box (#ffffff)');
     expect(findingLabel(finding({ reason: 'under-image', colour: null }))).toBe('Image');
+    expect(findingLabel(finding({ reason: 'under-stroke' }))).toBe('Black lines (#000000)');
+    expect(findingLabel(finding({ reason: 'background-colour', colour: '#ffffff' }))).toBe(
+      'Text in the background colour (#ffffff)',
+    );
+    expect(findingReason(finding({ reason: 'background-colour' }))).toMatch(
+      /drawn in the background colour \(invisible\)/,
+    );
     expect(findingLabel(finding({ reason: 'under-annotation', annotation: 'Ink' }))).toBe(
       'Ink annotation',
     );
@@ -112,6 +150,8 @@ describe('finding wording', () => {
   it('gives a reason for each kind without safety language', () => {
     for (const reason of [
       'under-box',
+      'under-stroke',
+      'background-colour',
       'under-image',
       'same-colour',
       'redact-unapplied',
