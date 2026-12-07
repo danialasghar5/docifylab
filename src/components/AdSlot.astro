@@ -1,0 +1,39 @@
+---
+/**
+ * A reserved advertising slot. It renders nothing unless PUBLIC_ADS is set:
+ *   PUBLIC_ADS=preview  dashed placeholders labelled with their size (for layout review)
+ *   PUBLIC_ADS=on       empty reserved containers for the ad script to fill
+ * Each slot reserves its most common creative height up front (min-height per breakpoint),
+ * so a late or unfilled ad never shifts the page (CLS). Slots never sit inside or beside the
+ * workspace: only in the article rail, between article sections and after related tools.
+ */
+interface Props {
+  /** Where the slot sits; used as data-ad-slot for the ad script. */
+  name: string;
+  /** 'rect' 300×250 / 336×280, 'tall' 300×600 (sticky rail), 'banner' 728×90 desktop and 320×100 mobile. */
+  shape: 'rect' | 'tall' | 'banner';
+  class?: string;
+}
+const { name, shape, class: className } = Astro.props;
+const mode = import.meta.env.PUBLIC_ADS ?? 'off';
+const label = { rect: '300 × 250 / 336 × 280', tall: '300 × 600', banner: '728 × 90 · 320 × 100 on mobile' }[shape];
+---
+{mode !== 'off' && (
+  <aside class:list={['ad-slot', `ad-${shape}`, { 'is-preview': mode === 'preview' }, className]} data-ad-slot={name} aria-label="Advertisement">
+    <span class="ad-label">Advertisement</span>
+    <div class="ad-box">{mode === 'preview' && <span class="ad-size">{name} · {label}</span>}</div>
+  </aside>
+)}
+
+<style>
+  .ad-slot { display: grid; justify-items: center; gap: 0.35rem; }
+  .ad-label { font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--ink-2); }
+  .ad-box { width: 100%; display: grid; place-items: center; }
+  .ad-rect .ad-box { max-width: 336px; min-height: 280px; }
+  .ad-tall .ad-box { max-width: 300px; min-height: 600px; }
+  .ad-banner .ad-box { max-width: 728px; min-height: 100px; }
+  @media (min-width: 48rem) { .ad-banner .ad-box { min-height: 90px; } }
+  .ad-tall { position: sticky; top: 1.5rem; }
+  .is-preview .ad-box { border: 1.5px dashed var(--line); border-radius: 8px; background: color-mix(in oklab, var(--surface) 60%, transparent); }
+  .ad-size { font: 500 0.75rem/1.3 var(--font-mono); color: var(--ink-2); text-align: center; padding: 0.5rem; }
+</style>

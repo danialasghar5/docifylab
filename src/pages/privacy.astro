@@ -1,0 +1,85 @@
+---
+import Page from '../layouts/Page.astro';
+import { contactEmail, legalUpdated } from '../lib/site';
+---
+<Page
+  title="Privacy policy | DocifyLab"
+  description="How DocifyLab handles your data: files are processed in your browser and never uploaded, what reference lookups send to Crossref and OpenAlex, and what is stored on your device."
+  heading="Privacy policy"
+  lede="DocifyLab is built so that your documents never leave your device. This policy explains exactly what does leave it, and when."
+  updated={legalUpdated}
+>
+  <h2>The short version</h2>
+  <ul>
+    <li>Files you open in a DocifyLab tool are read, processed and saved in your browser. They are never uploaded to us.</li>
+    <li>A few Research Lab tools look up references in public databases (Crossref and OpenAlex). They send the details of each reference, never your file.</li>
+    <li>There are no accounts, no cookies and no ads. We count visits with Cloudflare Web Analytics, which does not use cookies or track you across sites.</li>
+    <li>The only thing we store on your device is your light or dark theme choice.</li>
+    <li>Our host, Cloudflare, processes standard connection data such as your IP address to deliver the site.</li>
+  </ul>
+
+  <h2>Who we are</h2>
+  <p>DocifyLab (docifylab.org) is a set of free document and research tools built by Danial Asghar. In this policy, "we" and "us" mean DocifyLab. For any privacy question, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+
+  <h2>Your files stay in your browser</h2>
+  <p>When you open a tool, your browser downloads the tool's code from DocifyLab. Your files are then read, processed and saved inside your browser on your own device. There is no upload step, and no copy of your file is sent to or kept on any server we run.</p>
+  <p>The processing happens in a separate workspace page whose security policy only allows it to load DocifyLab's own files. For the reference tools described below it may also contact Crossref and OpenAlex, and nothing else. You can read more in <a href="/#privacy">how your files stay on your device</a>.</p>
+  <p>Text you type or paste into a tool, such as numbers in a statistics calculator, is handled the same way: it stays in your browser unless the tool's page says it sends something.</p>
+
+  <h2>Reference lookups: what is sent to Crossref and OpenAlex</h2>
+  <p>These tools can look references up in two public scholarly databases, <a href="https://www.crossref.org/">Crossref</a> and <a href="https://openalex.org/">OpenAlex</a>:</p>
+  <ul>
+    <li><a href="/check-references">Check references</a>: every check uses a lookup.</li>
+    <li><a href="/reference-converter">Reference converter</a> and <a href="/pdf-to-bibtex">PDF to BibTeX</a>: lookups are on by default and can be switched off before you run the tool.</li>
+    <li><a href="/extract-references-from-pdf">Extract references from PDF</a>: lookups are off unless you switch them on.</li>
+  </ul>
+  <p>For each reference, your browser sends either its DOI or a short search made from the reference itself: its first author, title, journal and year, or, if those can't be read, up to 300 characters of the reference text. Nothing else from your document is sent, and the file itself is never sent. Each tool says this on its page before it runs.</p>
+  <p>Each request also carries a DocifyLab contact address ({contactEmail}), which Crossref and OpenAlex ask well-behaved tools to include. It identifies DocifyLab as the tool making the request, not you.</p>
+  <p>These requests go straight from your browser to Crossref and OpenAlex, so, like any website you visit, they can see your IP address and browser details. Their handling of that data is covered by their own privacy policies, published on their websites. We don't receive or keep a copy of the references you check or the results.</p>
+
+  <h2>What is stored on your device</h2>
+  <p>We store one item in your browser's local storage:</p>
+  <ul>
+    <li><code>theme</code>: whether you chose the light or dark theme, so the site looks the same on your next visit. It is only set when you use the theme switch, is never sent to us, and you can clear it by clearing this site's data in your browser.</li>
+  </ul>
+  <p>We don't set cookies, and we don't use local storage or similar technologies for tracking.</p>
+
+  <h2>Hosting and server logs</h2>
+  <p>DocifyLab is a static website hosted on Cloudflare. To deliver pages and protect the site from abuse, Cloudflare processes standard connection data when your browser requests a page, such as your IP address, browser user agent, the page requested and the time. This is the same information any web host receives. It does not include your files, which never reach the server. Cloudflare handles this data under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
+
+  <h2>No accounts or advertising</h2>
+  <p>You don't need an account, and we don't ask for your name or email to use any tool. DocifyLab does not show advertising, and nothing on the site builds a profile of you.</p>
+
+  <h2>Visit statistics: Cloudflare Web Analytics</h2>
+  <p>To see which pages and tools people use, DocifyLab uses <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>. A small script from Cloudflare (static.cloudflareinsights.com) runs on our content pages and reports each page view to Cloudflare: the page address, the referring page, your browser and device type, page-load timings, and your approximate country, which Cloudflare derives from your IP address. We see only aggregated counts, never individual visitors.</p>
+  <p>Cloudflare Web Analytics does not set cookies, does not use your browser's local storage and does not fingerprint your device to follow you across sites. The script is never loaded inside the tool workspaces, so it cannot see your files or anything you type into a tool. Cloudflare processes this data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. Because it uses no cookies or similar storage on your device, it does not need a consent banner, but you can block it with any content blocker without affecting the tools.</p>
+  <p>If we add advertising (for example Google AdSense) in future, we will update this policy before it goes live, describe what it collects and which companies receive it, and, where the law requires it (including in the UK and the European Economic Area), ask for your consent before any non-essential cookies or similar technologies are used.</p>
+
+  <h2>Fonts and other resources</h2>
+  <p>The site's fonts, scripts and styles are served from DocifyLab's own domain. We don't load them from third-party services.</p>
+
+  <h2>Legal basis (UK and EU)</h2>
+  <p>Under the UK GDPR and the EU GDPR, the limited personal data involved here, such as connection data processed to serve the site and send lookups you ask for, is processed on the basis of our legitimate interest in running a secure, working website and understanding, in aggregate, how it is used (Cloudflare Web Analytics), and to provide the lookup you requested.</p>
+
+  <h2>Your rights</h2>
+  <p>Depending on where you live, you may have the right to:</p>
+  <ul>
+    <li>ask whether we hold personal data about you and get a copy of it;</li>
+    <li>ask us to correct or delete it;</li>
+    <li>object to or restrict how we process it;</li>
+    <li>receive it in a portable format;</li>
+    <li>know what categories of personal information are collected and whether they are sold or shared (as under the California Consumer Privacy Act and similar US state laws). We do not sell or share personal information for advertising;</li>
+    <li>not be treated differently for exercising these rights;</li>
+    <li>complain to a data protection authority, such as the Information Commissioner's Office in the UK or your local authority in the EU.</li>
+  </ul>
+  <p>Because we don't keep your files, the references you check or any account data, we usually hold nothing that identifies you. To make a request, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. For data processed by Cloudflare, Crossref or OpenAlex, you can also contact them directly.</p>
+
+  <h2>Children</h2>
+  <p>DocifyLab is a general-audience site and is not directed at children under 13. We don't knowingly collect personal information from children. If you believe a child has sent us personal information, contact us and we will delete it.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If the way DocifyLab handles data changes, we will update this page and the "Last updated" date before the change takes effect. Significant changes, such as adding advertising or analytics, will be described here first.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. See also our <a href="/terms">terms of use</a>.</p>
+</Page>

@@ -1,0 +1,37 @@
+---
+import Page from '../layouts/Page.astro';
+import { creator } from '../lib/site';
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About DocifyLab',
+    url: `${site}/about`,
+    about: { '@type': 'Organization', name: 'DocifyLab', url: site, founder: creator },
+  },
+];
+---
+<Page
+  title="About DocifyLab | Document and research tools that run on your device"
+  description="DocifyLab makes precise PDF and research tools that run in your browser, never upload your files, and check their own results. Built by Danial Asghar."
+  heading="About DocifyLab"
+  lede="Precision document and research tools that run on your device and check their own results."
+  jsonLd={jsonLd}
+>
+  <h2>What DocifyLab is</h2>
+  <p>DocifyLab is a free set of tools for the everyday work around documents and research: merging, compressing, splitting and converting PDFs, pulling tables and text out of them, checking that a redaction really hides what it should, and, in the Research Lab, checking references, converting citation styles and running research-methods calculations.</p>
+  <p>Each tool does one job carefully. Where it can, it checks its own output before handing it back: a compressed PDF is measured against the size you asked for, a statement conversion checks every running balance, and a reference check shows exactly which details differ from the published record. When a tool can't be sure, it says so.</p>
+
+  <h2>Your files stay on your device</h2>
+  <p>DocifyLab tools run in your browser. Your files are read, processed and saved on your own device, and are never uploaded to our servers. A few Research Lab tools look references up in the public Crossref and OpenAlex databases; they send the details of each reference, never the file, and they tell you before they run.</p>
+  <p>The homepage explains <a href="/#privacy">how your files stay on your device</a>, and the <a href="/privacy">privacy policy</a> sets out exactly what is sent, what is stored and who can see it.</p>
+
+  <h2>Methods and sources</h2>
+  <p>Numbers you put in a paper should be numbers you can defend. The research-methods calculators show their working step by step, name the method they used and cite the published sources behind it, and give you a methods sentence you can adapt for your write-up. Reference checks link each match to its DOI so you can see the evidence yourself.</p>
+  <p>Our tools report findings, not guarantees. We would rather show you how a result was reached than ask you to trust it.</p>
+
+  <h2>Who builds it</h2>
+  <p>DocifyLab is designed and built by <a href={creator.url} rel="author">{creator.name}</a>. If something is wrong, unclear or missing, please <a href="/contact">get in touch</a>.</p>
+</Page>

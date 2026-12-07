@@ -1,0 +1,109 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { iconPath } from '../lib/icons';
+import { upcoming } from '../lib/upcoming';
+import type { Hub } from '../lib/hubs';
+
+interface Props { hub: Hub }
+const { hub } = Astro.props;
+
+const site = Astro.site!.toString().replace(/\/$/, '');
+const entries = await getCollection('tools');
+const known = new Set(entries.map((e) => e.id));
+const groups = hub.groups.map((g) => {
+  const inCat = entries.filter((e) => e.data.category === g.category);
+  const live = inCat.filter((e) => e.data.status !== 'planned').sort((a, b) => a.data.phase - b.data.phase || a.data.name.localeCompare(b.data.name));
+  const planned = [
+    ...inCat.filter((e) => e.data.status === 'planned').map((e) => e.data.name),
+    ...upcoming.filter((u) => u.category === g.category && !known.has(u.slug)).map((u) => u.name),
+  ];
+  return { ...g, live, planned };
+}).filter((g) => g.live.length || g.planned.length);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: hub.name,
+    url: `${site}/${hub.slug}`,
+    description: hub.description,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: groups.flatMap((g) => g.live).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.data.name, url: `${site}/${e.id}` })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: hub.name, item: `${site}/${hub.slug}` },
+    ],
+  },
+];
+---
+<Base title={hub.title} description={hub.description} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-[1200px] px-5 md:px-8">
+    <nav aria-label="Breadcrumb" class="pt-8 text-sm text-ink-2">
+      <ol class="flex flex-wrap gap-2">
+        <li><a href="/" class="text-ink-2 hover:text-ink">Home</a> <span aria-hidden="true">/</span></li>
+        <li aria-current="page" class="text-ink">{hub.name}</li>
+      </ol>
+    </nav>
+    <header class="mt-6">
+      <h1 class="display max-w-[20ch] text-[clamp(2.2rem,5vw,var(--text-4xl))]">{hub.name}</h1>
+      <div class="prose-lab mt-4 text-lg text-ink-2">{hub.intro.map((p) => <p>{p}</p>)}</div>
+    </header>
+
+    {groups.map((g) => (
+      <section class="hub-group mt-14" aria-labelledby={`g-${g.category}`} style={`--cat: var(--cat-${g.category})`}>
+        <h2 id={`g-${g.category}`} class="display text-2xl">{g.heading}</h2>
+        <p class="mt-1 max-w-[60ch] text-ink-2">{g.blurb}</p>
+        {g.live.length > 0 && (
+          <ul class="mt-5 grid gap-x-8 gap-y-1 md:grid-cols-2">
+            {g.live.map((e) => (
+              <li>
+                <a href={`/${e.id}`} class="hub-link">
+                  <span class="hub-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(e.id, e.data.category)} /></svg>
+                  </span>
+                  <span>
+                    <span class="block font-semibold text-ink">{e.data.name}</span>
+                    <span class="block text-sm text-ink-2">{e.data.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {g.planned.length > 0 && <p class="mt-4 text-sm text-ink-2"><span class="font-semibold text-ink">Coming next:</span> {g.planned.join(', ')}.</p>}
+      </section>
+    ))}
+
+    <p class="mt-16 max-w-[60ch] text-sm text-ink-2">Every tool runs in your browser. <a href="/#privacy" class="text-action underline underline-offset-2">How your files stay on your device</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .hub-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    align-items: start;
+    padding: 0.75rem 0.5rem;
+    border-radius: var(--radius-button);
+    text-decoration: none;
+    border-top: 1px solid var(--line);
+  }
+  .hub-link:hover, .hub-link:focus-visible { background: var(--surface); }
+  .hub-icon {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 8px;
+    color: var(--cat);
+    background: color-mix(in oklab, var(--cat) 13%, var(--raised));
+  }
+</style>

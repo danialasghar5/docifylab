@@ -18,7 +18,7 @@ interface Props {
 }
 const { slug, name, summary, category, linked, live, aliases = [], compact = false } = Astro.props;
 // Pills: research + methods share Research Lab; checkers sit with Security until the two-level pills (§11.4).
-const filter = ['research', 'methods'].includes(category) ? 'research' : category === 'verify' ? 'security' : category;
+const filter = ['research', 'methods', 'ai'].includes(category) ? 'research' : category === 'verify' ? 'security' : category;
 const badge = !live ? 'Coming soon' : ['research', 'methods', 'ai'].includes(category) ? 'New' : null;
 const Tag = linked ? 'a' : 'div';
 ---
