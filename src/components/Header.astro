@@ -33,7 +33,7 @@ const all = groups.map((g) => ({ ...g, tools: catalog.filter((t) => g.cats.inclu
 const menus = [
   { id: 'convert', label: 'Convert PDF', columns: [{ title: 'Convert to PDF', tools: convertTo }, { title: 'Convert from PDF', tools: convertFrom }], wide: false, hubs: [['/pdf-tools', 'All PDF tools']] },
   { id: 'research', label: 'Research Lab', columns: [{ title: 'References and manuscripts', tools: references }, { title: 'Research calculators', tools: calculators }], wide: false, hubs: [['/research-lab', 'All Research Lab tools']] },
-  { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true, hubs: [['/pdf-tools', 'PDF tools'], ['/research-lab', 'Research Lab'], ['/portal-tools', 'Portal & ID tools']] },
+  { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true, hubs: [['/pdf-tools', 'Document tools'], ['/research-lab', 'Research Lab'], ['/portal-tools', 'Portal & ID tools']] },
 ];
 ---
 <header class="site-header relative z-30 border-b border-line bg-bg">

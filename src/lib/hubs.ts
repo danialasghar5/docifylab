@@ -13,12 +13,12 @@ export interface Hub {
 export const hubs: Hub[] = [
   {
     slug: 'pdf-tools',
-    name: 'PDF tools',
-    title: 'PDF tools that run on your device | DocifyLab',
+    name: 'Document tools',
+    title: 'Document tools: PDF, scan and image tools that run on your device | DocifyLab',
     description:
-      'Merge, split, compress, convert, protect and check PDFs in your browser. Files are processed on your device and never uploaded.',
+      'Merge, split, compress, convert, protect, redact and check PDFs, scans and images in your browser. Files are processed on your device and never uploaded.',
     intro: [
-      'Every tool here opens your PDF in this browser tab and writes the result back to your device. There is no upload step, so contracts, statements and medical letters never leave your computer.',
+      'Every tool here opens your PDF, scan or image in this browser tab and writes the result back to your device. There is no upload step, so contracts, statements and medical letters never leave your computer.',
       'Where a job can go wrong quietly, the tool checks its own work: the statement converter reconciles running balances, the compressor reports the size it reached, and the redaction checker shows any text still hiding under black boxes.',
     ],
     groups: [
