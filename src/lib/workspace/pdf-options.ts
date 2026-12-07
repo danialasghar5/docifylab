@@ -9,6 +9,8 @@ import type {
   PageText,
   ProtectOptions,
   RasterFormat,
+  ResizeOptions,
+  ResizeResult,
   SplitMode,
 } from '../pdf';
 import { PdfEngineError } from '../pdf/errors';
@@ -231,6 +233,30 @@ export function rotateSpecFrom(opts: Opts): { angle: 90 | 180 | 270; pages?: str
     | 270;
   const pages = pageSelection(opts, 'pages to rotate');
   return pages ? { angle, pages } : { angle };
+}
+
+// ---- Resize page size ----
+
+export const PAPER_NAMES = { a4: 'A4', letter: 'US Letter' } as const;
+
+export function resizeOptionsFrom(opts: Opts): ResizeOptions {
+  return {
+    size: choice(opts, 'size', ['a4', 'letter'] as const, 'a4'),
+    fit: choice(opts, 'fit', ['fit', 'fill'] as const, 'fit'),
+    marginMm: Number(choice(opts, 'margin', ['0', '5', '10'] as const, '0')),
+    orientation: choice(opts, 'orientation', ['auto', 'portrait', 'landscape'] as const, 'auto'),
+  };
+}
+
+/** One line per file, e.g. "3 pages resized, 1 already A4". */
+export function resizeSummary(
+  r: Pick<ResizeResult, 'resized' | 'unchanged'>,
+  size: ResizeOptions['size'],
+): string {
+  const name = PAPER_NAMES[size];
+  if (r.resized === 0) return `Every page is already ${name}, so nothing changed`;
+  const done = `${pagesWord(r.resized)} resized to ${name}`;
+  return r.unchanged ? `${done}, ${r.unchanged} already ${name}` : done;
 }
 
 // ---- Protect ----

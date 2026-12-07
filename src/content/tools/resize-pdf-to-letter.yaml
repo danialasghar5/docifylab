@@ -1,0 +1,46 @@
+name: Resize PDF to US Letter
+title: Resize PDF pages to US Letter on your device | DocifyLab
+description: Put every page of a PDF on US Letter (8.5 × 11 in), scaled to fit and centred. Text stays sharp. Runs in your browser; nothing is uploaded.
+lede: Put A4 and odd-sized pages on US Letter, so the whole file prints and files as one size.
+summary: Put every page on US Letter, 8.5 × 11 inches
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: resize-pdf-to-a4
+preset:
+  size: letter
+steps:
+  - Drop your PDF into the tray, or choose it from your device. US Letter is already selected.
+  - Choose Fit to keep every page whole, or Fill to cover the sheet and crop the edges.
+  - Keep each page's own orientation, or make every page portrait or landscape, and pick a margin.
+  - Select Resize PDF, then download the file and check a page that changed size.
+sections:
+  - heading: When you need US Letter
+    body: |-
+      US Letter, 8.5 × 11 inches, is the standard paper size in the United States and Canada. Forms and portals there often assume it: court e-filing systems commonly expect Letter-size pages, employers and schools usually print what you submit on Letter paper, and official forms designed in the US are laid out for it.
+
+      Documents from elsewhere are usually A4, which is slightly narrower and taller. Printed on Letter without resizing, an A4 page either has its top and bottom cut off or is shrunk by the printer in a way you can't predict. Legal-size pages (8.5 × 14 in) and phone scans cause the same problems.
+  - heading: How A4 becomes Letter
+    body: |-
+      In Fit mode, a portrait A4 page is scaled to about 94% so its full height fits on Letter, then centred, leaving a thin white band at each side. Nothing is cut off. In Fill mode it is scaled to cover the sheet, and about 13 mm is trimmed from the top and from the bottom; that suits pages with wide margins, but check that no text sits near the edges.
+
+      The page is placed as it is, not redrawn as a picture, so text stays sharp and selectable. Pages that are already Letter in the right orientation are left exactly as they were. A margin of 5 or 10 mm (about 0.2 or 0.4 in) keeps resized content clear of the printer's unprintable edge.
+  - heading: Limits
+    body: |-
+      Links, comments and form fields on a resized page are moved and scaled with it, and form fields keep working. Links to a spot inside the document may land slightly off on resized pages. Accessibility tags may no longer line up with resized pages. Fill mode hides whatever falls outside the sheet. Unlock password-protected PDFs first with Unlock PDF.
+  - heading: What happens to your file
+    body: |-
+      Resizing runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Will an A4 document look smaller on Letter?
+    a: Slightly, in Fit mode. A4 is taller than Letter, so a portrait A4 page is scaled to about 94% to fit, which is hard to notice when reading.
+  - q: Can I go back to A4?
+    a: Yes. Choose A4 in the same tool. Pages that are already A4 are left as they are, and the rest are fitted to A4.
+  - q: Does it work with landscape pages?
+    a: Yes. With "Keep each page's own", landscape pages go on landscape Letter (11 × 8.5 in). Content is never rotated.
+related: [resize-pdf-to-a4, compress-pdf-to-1mb, merge-pdf, rotate-pdf]
+aliases: [letter size, 8.5 x 11, us letter, a4 to letter]

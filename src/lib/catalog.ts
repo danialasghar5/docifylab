@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { categories } from '../content.config';
 import type { Category } from './categories';
 import { upcoming } from './upcoming';
+import { isVariant } from './workspace/preset';
 
 export interface CatalogTool {
   slug: string;
@@ -16,10 +17,15 @@ export interface CatalogTool {
   phase: number;
 }
 
-/** Every tool: content entries (linked) plus roadmap tools without a page yet. */
+/**
+ * Every tool: content entries (linked) plus roadmap tools without a page yet. Landing pages that
+ * reuse another tool's workspace (e.g. /compress-pdf-to-500kb) are left out: they are reached from
+ * their tool's page and search, not from grids and menus.
+ */
 export async function getCatalog(): Promise<CatalogTool[]> {
-  const entries = await getCollection('tools');
-  const known = new Set(entries.map((e) => e.id));
+  const all = await getCollection('tools');
+  const entries = all.filter((e) => !isVariant(e.id, e.data));
+  const known = new Set(all.map((e) => e.id));
   return [
     ...entries.map((e) => ({
       slug: e.id,

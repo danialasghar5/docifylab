@@ -55,6 +55,18 @@ const tools = defineCollection({
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     /** Slugs of related tools (missing slugs are ignored at render time). */
     related: z.array(z.string()).default([]),
+    /**
+     * Landing pages only: embed this tool's workspace (src/tools/<workspace>.astro) instead of one
+     * of their own, with `preset` passed to it as option values. See src/lib/workspace/preset.ts.
+     */
+    workspace: z.string().optional(),
+    /** Option values for the embedded workspace's form, by field name, e.g. { target: '1' }. */
+    preset: z.record(z.string(), z.string()).default({}),
+    /**
+     * On a tool with landing pages: a compact list of them under the workspace, also shown on each
+     * landing page (minus itself). Every page listed must set `workspace:` to this tool.
+     */
+    variants: z.object({ label: z.string(), pages: z.array(z.string()).min(1) }).optional(),
     /** Search aliases for the ⌘K filter, e.g. ["shrink", "reduce size"]. */
     aliases: z.array(z.string()).default([]),
   }),

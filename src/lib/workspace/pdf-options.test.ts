@@ -12,6 +12,8 @@ import {
   percentSaved,
   protectOptionsFrom,
   renderOptionsFrom,
+  resizeOptionsFrom,
+  resizeSummary,
   rotateSpecFrom,
   splitModeFrom,
   splitPlan,
@@ -181,6 +183,38 @@ describe('rotate', () => {
   });
 });
 
+describe('resize', () => {
+  it('maps the form with A4, fit, no margin and automatic orientation as defaults', () => {
+    expect(resizeOptionsFrom(form({}))).toEqual({
+      size: 'a4',
+      fit: 'fit',
+      marginMm: 0,
+      orientation: 'auto',
+    });
+    expect(
+      resizeOptionsFrom(
+        form({ size: 'letter', fit: 'fill', margin: '10', orientation: 'landscape' }),
+      ),
+    ).toEqual({ size: 'letter', fit: 'fill', marginMm: 10, orientation: 'landscape' });
+    expect(resizeOptionsFrom(form({ size: 'a3', margin: '7' }))).toMatchObject({
+      size: 'a4',
+      marginMm: 0,
+    });
+  });
+
+  it('summarises what changed', () => {
+    expect(resizeSummary({ resized: 3, unchanged: 1 }, 'a4')).toBe(
+      '3 pages resized to A4, 1 already A4',
+    );
+    expect(resizeSummary({ resized: 1, unchanged: 0 }, 'letter')).toBe(
+      '1 page resized to US Letter',
+    );
+    expect(resizeSummary({ resized: 0, unchanged: 2 }, 'a4')).toBe(
+      'Every page is already A4, so nothing changed',
+    );
+  });
+});
+
 describe('protect', () => {
   const all = { allowPrint: 'on', allowCopy: 'on', allowEdit: 'on' };
 
@@ -197,9 +231,9 @@ describe('protect', () => {
     expect(protectOptionsFrom(form({ ...all, password: ' a b ', confirm: ' a b ' }))).toEqual({
       userPassword: ' a b ',
     });
-    expect(() => protectOptionsFrom(form({ ...all, password: 'secret-1', confirm: 'secret-2' }))).toThrow(
-      /^(?!.*secret).*$/,
-    );
+    expect(() =>
+      protectOptionsFrom(form({ ...all, password: 'secret-1', confirm: 'secret-2' })),
+    ).toThrow(/^(?!.*secret).*$/);
   });
 
   it('maps unchecked permissions and requires an owner password for them', () => {

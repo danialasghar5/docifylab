@@ -34,11 +34,11 @@ export type ImageDecoder = (
   kind: ImageKind,
 ) => Promise<{ bytes: Uint8Array; kind: 'jpeg' | 'png' }>;
 
-const PAGE_SIZES: Record<'a4' | 'letter', [number, number]> = {
+export const PAGE_SIZES: Record<'a4' | 'letter', [number, number]> = {
   a4: [595.28, 841.89],
   letter: [612, 792],
 };
-const MM_TO_PT = 72 / 25.4;
+export const MM_TO_PT = 72 / 25.4;
 
 export function sniffImage(bytes: Uint8Array): ImageKind {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';

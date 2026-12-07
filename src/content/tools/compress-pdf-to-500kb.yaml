@@ -1,0 +1,50 @@
+name: Compress PDF to 500 KB
+title: Compress a PDF to under 500 KB on your device | DocifyLab
+description: Fit a CV, cover letter or form under a 500 KB upload limit. Tries settings and keeps the gentlest that fits. Runs in your browser; nothing is uploaded.
+lede: Fit a CV, cover letter or signed form under 500 KB, without uploading it anywhere.
+summary: Shrink a PDF to fit a 500 KB upload limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: compress-pdf
+preset:
+  target: custom
+  customMb: '0.5'
+steps:
+  - Drop your PDF into the tray, or choose it from your device. The target is already set to 500 KB (0.5 MB).
+  - Leave the other options as they are for most documents. Tick "Turn pages into images" only for scans.
+  - Select Compress PDF and wait while the tool tries settings and measures each result.
+  - Compare the size before and after, then download the file and check any photos or logos in it.
+sections:
+  - heading: Where 500 KB limits turn up
+    body: |-
+      500 KB is a typical limit for CVs, cover letters and short supporting statements on job application systems, and for documents attached to online forms such as permit applications, insurance claims and school enrolment. Some court and tribunal e-filing systems, and some university admissions portals, also set limits around this size for individual documents.
+
+      A CV exported straight from a word processor is often well under 500 KB. The ones that go over usually contain a profile photo, a logo, a decorative background or a page that was scanned rather than exported.
+  - heading: How the tool gets under 500 KB
+    body: |-
+      A lossless pass comes first. It recompresses the file's internal streams and drops unused parts, which alone is sometimes enough. If not, the photos and scanned pages inside are resized and saved again as JPEG. The tool tries settings between quality 85 at 200 DPI and quality 35 at 72 DPI and keeps the gentlest one that lands under 500,000 bytes.
+
+      Your text stays text: it remains sharp, selectable and readable by applicant-tracking software. Pages are only turned into images if you tick that option and nothing gentler reaches the target.
+  - heading: What to expect at 500 KB
+    body: |-
+      For a CV or letter with a photo or logo, the change is usually hard to spot: the photo is brought down to a sensible screen resolution and the text is untouched. Scanned documents of around five to ten pages often fit at 100 to 150 DPI, which stays comfortable to read. Long colour scans may need stronger settings and will look softer.
+  - heading: If it won't fit
+    body: |-
+      The tool says when it couldn't reach 500 KB and offers the smallest file it made. For an exported CV, the usual culprit is a very large photo or background image; replacing it at a smaller size in your editor and exporting again often fixes it. For scans, rescan in grayscale at 150 DPI, remove blank or duplicate pages with Split PDF, or tick "Turn pages into images".
+  - heading: What happens to your file
+    body: |-
+      Compression runs in this browser tab. Your PDF is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files, including the compression engine itself. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your document stays on your device.
+faq:
+  - q: Will compressing my CV affect applicant-tracking systems?
+    a: Not in the normal modes. Text stays as real text, so software that reads CVs sees the same words. Only the optional "turn pages into images" fallback would remove the text layer, and it is off unless you tick it.
+  - q: My CV is only text. Why is it over 500 KB?
+    a: Embedded fonts can add size, but usually there is an image somewhere, such as a photo, a logo or a background. PDF Inspector shows what the file contains.
+  - q: Is 500 KB the same as 0.5 MB?
+    a: For this tool, yes. It aims for 500,000 bytes, which is also under 512,000 bytes if a form counts in units of 1,024.
+related: [compress-pdf, pdf-inspector, merge-pdf, resize-pdf-to-a4]
+aliases: [500kb, 500 kb, half a megabyte, 0.5 mb, cv size]

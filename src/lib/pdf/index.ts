@@ -43,6 +43,7 @@ import {
 } from './qpdf.ts';
 import { type PageRange, parsePageRanges } from './ranges.ts';
 import type { RasterFormat, RenderedPage } from './render.ts';
+import { type ResizeOptions, type ResizeResult, resizePdf } from './resize.ts';
 import { type RotateSpec, rotatePdf } from './rotate.ts';
 import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
 import { extractText, extractTextItems, type PageItems, type TextResult } from './text.ts';
@@ -74,6 +75,8 @@ export type {
   ProtectOptions,
   RasterFormat,
   RenderedPage,
+  ResizeOptions,
+  ResizeResult,
   RotateSpec,
   SpecimenReport,
   SplitMode,
@@ -120,6 +123,8 @@ export interface PdfEngine {
     onProgress?: ProgressFn,
   ): Promise<SplitOutput[]>;
   rotate(bytes: Uint8Array, spec: RotateSpec): Promise<Uint8Array>;
+  /** Puts every page on A4 or US Letter, keeping content vector. */
+  resize(bytes: Uint8Array, opts: ResizeOptions, onProgress?: ProgressFn): Promise<ResizeResult>;
   removePages(bytes: Uint8Array, pages: PageSelection): Promise<Uint8Array>;
   extractPages(bytes: Uint8Array, pages: PageSelection): Promise<Uint8Array>;
   reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array>;
@@ -184,6 +189,7 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     merge: mergePdfs,
     split: (bytes, mode, fileName, onProgress) => splitPdf(bytes, mode, { fileName, onProgress }),
     rotate: rotatePdf,
+    resize: resizePdf,
     removePages,
     extractPages,
     reorderPages,

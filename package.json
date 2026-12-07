@@ -36,6 +36,7 @@
     "@biomejs/biome": "^2.6.10",
     "@playwright/test": "^1.65.2",
     "vitest": "^5.1.2",
-    "wcag-contrast": "^3.0.0"
+    "wcag-contrast": "^3.0.0",
+    "yaml": "^2.9.1"
   }
 }
