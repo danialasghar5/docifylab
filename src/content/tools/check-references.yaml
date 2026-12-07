@@ -10,29 +10,83 @@ network: public-apis
 services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf,text/plain,.txt
 steps:
-  - Paste your reference list, or drop a paper PDF. The PDF is read on your device to find the reference section.
+  - Paste your reference list, or drop a paper PDF or a .txt file. A PDF is read on your device to find the reference section.
   - Check the list of entries we found. Fix any that were split or joined wrongly.
-  - Select Check references. Each entry's details are sent to Crossref and OpenAlex, one entry at a time.
-  - Review each result. Matched entries show the DOI. Entries with wrong details show what differs. Entries that were not found come with suggestions.
-  - Copy the corrected references in your style, or download them as BibTeX or RIS.
+  - Select Check references. Each entry's details are sent to Crossref and OpenAlex, up to four entries at a time.
+  - Review each result. Matched entries show the record and its DOI. Entries with wrong details show what differs. Entries that were not found come with suggestions.
+  - Copy the corrected references in your style, or download them as text, BibTeX or RIS.
 sections:
   - heading: What each result means
     body: |
-      Matched means Crossref or OpenAlex has a record whose title, first author and year agree with your reference. We show the DOI and a confidence score. A year that is off by one is still a match; we note it, because online-first and print years often differ.
+      Matched means Crossref or OpenAlex has a record that we accept as the same work, and nothing important disagrees with your reference. We show the record's title, authors, year, journal and DOI, and a confidence score. Small differences, such as a year that is off by one or a different page number, are listed under the record but do not change the result.
 
-      Details differ means we found the work, but something in your reference doesn't agree with the record: the year, the first author, the journal, or the DOI. We show your version next to the record so you can see what to fix.
+      Details differ means we found the work, but at least one important detail disagrees with the record: a different DOI, a title that is clearly different, a year that is off by two or more, a first author who is not on the record at all, or a different journal. We show your version next to the record so you can see what to fix.
 
-      Not found means no matching record was found in Crossref or OpenAlex. That does not prove the reference is invented. It is a prompt to look it up yourself.
+      Not found means no record in Crossref or OpenAlex passed the matching rules below. That does not prove the reference is invented. It is a prompt to look it up yourself, and the result comes with suggestions on where.
 
-      Not checked means a service didn't answer in time. Run the check again later.
+      Couldn't check means a service returned an error or did not answer, even after retries, and no record was found elsewhere. Run the check again in a minute. If you cancel a run, entries that were still waiting are marked Not checked.
+  - heading: How a record is found
+    body: |
+      Each entry is first read into fields: authors, title, journal, year, volume, issue, pages and DOI. The reader understands the common layouts of APA, Harvard, IEEE, MLA, Chicago and Vancouver well enough to search with them; when a field can't be read, the whole entry text is used instead.
+
+      If the entry has a DOI, we ask Crossref for that DOI. If Crossref doesn't know it, we ask OpenAlex. A DOI that resolves always counts as the same work, and any disagreement becomes a listed difference. When the DOI leads to a work with a clearly different title, we also search by text, and use that result instead if its title matches well.
+
+      Without a DOI, or when the DOI isn't registered anywhere, we run a bibliographic search in Crossref and score its top three results. If none of them is a strong match (title score of 0.85 or more and overall score of 0.8 or more), we also search OpenAlex by title and score its top three. When the best match comes from OpenAlex and has a DOI, we fetch the Crossref record for that DOI, because Crossref carries the publisher's metadata and the retraction and correction notices.
+  - heading: How the match score is calculated
+    body: |
+      Every candidate record gets four scores between 0 and 1.
+
+      Title: the Sørensen–Dice coefficient of the two titles' word sets, after lower-casing, removing accents and punctuation, and dropping common short words in English, German, French and Spanish. Because a title read from text can pick up stray words, we also count the share of the record's title words that appear anywhere in your entry, scaled by 0.95 (0.9 when no title was read), and keep the higher score. That second measure is skipped when the record's title has fewer than three words or looks like the journal's name.
+
+      First author: 1 when your first author's family name matches the record's first author, 0.5 when that name appears elsewhere in the record's author list, and 0 when it doesn't appear. Name particles such as van, von and de are ignored.
+
+      Year: 1 for the same year, 0.5 when one year apart, 0 otherwise.
+
+      Journal: the higher of the Dice coefficient and an abbreviation check, so "Nat. Rev. Neurosci." counts as a full match for Nature Reviews Neuroscience.
+
+      A record is accepted as the same work when it was found through your DOI, when its title score is 0.85 or more, or when its title score is 0.6 or more and either the first author or the year matches exactly. The overall score is a weighted average of the scores that could be calculated; a field missing from your entry or the record is left out and the remaining weights are rescaled.
+    formula:
+      - overall = (0.55 × title + 0.20 × first author + 0.15 × year + 0.10 × journal) ÷ (sum of the weights used)
+      - confidence = overall, plus 0.10 when found through your DOI with no important difference, capped at 100%
+    after: |
+      Example 1. "Diekelmann, S., & Born, J. (2009). The memory function of sleep. Nat. Rev. Neurosci., 11, 114–126." against the Crossref record for 10.1038/nrn2762, published in 2010: title 1, first author 1, year 0.5, journal 1. Overall = 0.55 + 0.20 + 0.075 + 0.10 = 0.925, shown as Confidence 93%. The result is Matched, with the year listed as a small difference: "Off by one year. Often the online-first year versus the print year."
+
+      Example 2. The same reference with the authors swapped and the year given as 2012: title 1, first author 0.5 (Born is on the record, but second), year 0, journal 1. Overall = 0.55 + 0.10 + 0 + 0.10 = 0.75, shown as Confidence 75%. The result is Details differ, because a year off by two is an important difference.
+
+      Example 3. A real title and authors with someone else's DOI, such as the LeCun, Bengio and Hinton "Deep learning" paper cited with the DOI of the Diekelmann paper. The DOI resolves to a work with a different title, so we search by text, find the right paper, and report Details differ with the note "The record has a different DOI."
   - heading: Retractions, corrections and expressions of concern
     body: |
-      For every match with a Crossref record, we read the update notices Crossref publishes. These include notices deposited by publishers and Retraction Watch data that Crossref now distributes. If a work has been retracted, corrected or given an expression of concern, we show the notice and its date.
+      For every match with a Crossref record, we read the update notices attached to it. Crossref lists these in the record's updated-by field, and each notice says where it came from: the publisher, through Crossmark, or Retraction Watch, whose database Crossref now distributes. Related-work links that name a retraction, correction or expression of concern are read too.
 
-      A correction is not a reason to drop a source. Read the notice and decide whether it changes what you cite.
+      Notices are ranked. A retraction, partial retraction, withdrawal or removal outranks an expression of concern, which outranks a correction, corrigendum, erratum, addendum or clarification. A reinstatement dated after the latest retraction is shown as "Retracted and later reinstated". If the DOI you cited is itself a retraction or correction notice, we say so, because you probably meant to cite the original work.
+
+      For example, the 1998 Lancet paper by Wakefield and colleagues is flagged as: "Retracted on 2010-02-06 (notice DOI 10.1016/s0140-6736(10)60175-4). Check the notice before citing this work. Source: Retraction Watch via Crossref." When a match has only an OpenAlex record, its is_retracted flag is used instead, without a date.
+
+      A correction is not a reason to drop a source. Read the notice and decide whether it changes what you cite. No flag does not mean a work is sound: notices reach Crossref only when a publisher deposits them or Retraction Watch records them.
+  - heading: Why real references come back as not found
+    body: |
+      Crossref holds records for works that have a Crossref DOI, which covers most journal articles from established publishers. OpenAlex adds many works without one. Some real sources are still missing from both, or are hard to match:
+
+      Books, book chapters and edited volumes, especially older ones and those from smaller publishers. Theses and dissertations, which usually live only in a university repository. Reports, policy papers, standards, preprints on small servers and other grey literature. Regional and national journals that don't register DOIs. Web pages, datasets and software. Titles translated into English when the record holds the original language, or the other way round.
+
+      For books, theses, chapters, reports and web pages, the result suggests a library catalogue such as WorldCat or the publisher's site. Other common causes are a typo in the title, an entry that was split or joined wrongly when read from the PDF, and an entry whose title could not be read, in which case the search used the whole text.
+  - heading: Accuracy and limits
+    body: |
+      The scores compare words, not meaning. Two different papers by the same first author in the same year, with titles that share most of their words, can be accepted as the same work. A Matched result that lists a title difference deserves a look.
+
+      The exported list uses the record's details for both Matched and Details differ entries. If a Details differ entry was found only through a wrong DOI, the record may be a different work, so fix or remove those entries before you use the export. Entries that were not found are exported from the details read from your text, and in BibTeX they carry a "% check" comment.
+
+      The tool checks that a reference points to a real record and that its details agree. It cannot tell whether the source supports the sentence it is cited for, and it is not a plagiarism or AI-writing detector.
+  - heading: Speed and rate limits
+    body: |
+      A run checks at most 300 entries; split longer lists. Up to four entries are looked up at the same time, and no more than four requests are in flight at once. Each request waits up to 15 seconds.
+
+      If a service answers that it is busy (HTTP 429), returns a server error or can't be reached, the request is retried up to three times. We wait for the time the service asks for, or else 0.5, 1 and then 2 seconds plus a little random delay, never more than 30 seconds. Requests carry DocifyLab's project contact address, not yours, as Crossref and OpenAlex ask of automated tools. Each row fills in as soon as its entry finishes, so rows don't always complete in list order. Cancel stops the run and keeps the results so far.
   - heading: What leaves your device
     body: |
-      Your PDF is read in your browser and never uploaded. For each reference we send its DOI, or a short search made from its authors, title, journal and year, to the public Crossref and OpenAlex APIs. Nothing else from your document is sent, and we don't keep a copy of your list.
+      Your PDF is read in your browser with PDF.js and never uploaded. For each reference we send either its DOI, or a search of at most 300 characters made from the first author's family name, the title, the journal and the year, to the public Crossref and OpenAlex APIs. The OpenAlex search uses the title alone when one was read. When the fields can't be read, the start of the entry's own text is sent instead.
+
+      The workspace runs in a frame that can only load DocifyLab's own files and contact api.crossref.org and api.openalex.org. Nothing else from your document is sent, and we don't keep a copy of your list.
 faq:
   - q: How do I know if a reference is real?
     a: Look it up in a citation index. This tool searches Crossref and OpenAlex, which together cover most journal articles and many books and conference papers. A match with the same title, authors and year is strong evidence the work exists. If nothing matches, search for the exact title in Google Scholar, a library catalogue or the journal's website before you decide.
@@ -41,11 +95,15 @@ faq:
   - q: Can this detect citations made up by ChatGPT or other AI tools?
     a: It finds the most common signs. AI-generated references often have a plausible title that matches no record, real authors attached to the wrong paper, or a DOI that belongs to a different work. Each of these shows up as not found or as details that differ. A missing record is not proof, so check those entries by hand.
   - q: How do I check if a paper has been retracted?
-    a: Run your references through this check. For each match, we read Crossref's update notices, which include Retraction Watch data, and flag retractions, corrections and expressions of concern with the notice date and DOI.
+    a: Run your references through this check. For each match with a Crossref record, we read its update notices, which include publisher notices and Retraction Watch data, and flag retractions, corrections and expressions of concern with the notice date and DOI where they are given.
+  - q: What does the confidence percentage mean?
+    a: It is the weighted match score between your entry and the record, with the title counting most. It is not a probability that the reference is correct. A Details differ result can still show a high confidence when everything except, say, the DOI agrees.
   - q: Is my paper uploaded anywhere?
     a: No. The PDF is read on your device. Only each reference's DOI or a short search made from its own details is sent to Crossref and OpenAlex.
   - q: Why is the year marked as different when the rest matches?
     a: Many journals publish online months before the print issue, so the same article can carry two years. A one-year difference is still counted as a match. Use the year your style guide asks for; APA uses the year of the version you read.
+  - q: Can I check a reference list from Word or Google Docs?
+    a: Yes. Copy the list and paste it into the box, one reference per line or as a numbered list. You can also save it as a .txt file and drop that in.
 related: [extract-references-from-pdf, pdf-to-bibtex, reference-converter, manuscript-checker]
 aliases:
   [

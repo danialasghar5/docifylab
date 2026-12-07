@@ -10,32 +10,72 @@ network: public-apis
 services: [Crossref, OpenAlex]
 accept: text/plain,.txt
 steps:
-  - Paste your reference list in any common style.
-  - Choose the style you need, such as APA 7 or IEEE.
-  - We look each reference up in Crossref and OpenAlex to get complete details, then format it in the new style.
-  - Check entries marked as not found, then copy the list or download BibTeX or RIS.
+  - Paste your reference list in any common style, one reference per line or as a numbered list. You can also drop a .txt file.
+  - Choose the style you need, such as APA 7th edition or IEEE.
+  - Select Convert. We look each reference up in Crossref and OpenAlex to get complete details, then format it in the new style on your device.
+  - 'Check entries marked "Check: from your text only", then copy the list or download it as text, HTML, BibTeX or RIS.'
 sections:
   - heading: Why references are looked up
     body: |
-      Converting styles well needs the full details, not just the text you pasted. IEEE wants initials and abbreviated journal names; APA wants the full journal name and a DOI link. Looking each reference up fills in what the original style left out.
+      Converting styles well needs the full details, not just the text you pasted. MLA and Chicago author-date want authors' full first names, which APA and IEEE lists reduce to initials. IEEE and Vancouver use abbreviated journal names, while APA, MLA and Harvard want the full name. APA, MLA, Chicago and Harvard add a DOI link. None of that can be recovered from a list that left it out, so each reference is looked up first.
 
-      Entries that can't be found are converted from the details we could read in your text, and marked so you can check them.
+      The lookup uses the same matching as Check references: a DOI in the entry is tried first, then a bibliographic search scored on title, first author, year and journal. Entries that can't be found are converted from the details we could read in your text, and marked so you can check them.
+
+      You can turn the lookup off. Then nothing is sent, and every entry is converted from the text alone.
+  - heading: The six styles
+    body: |
+      The formatting runs on your device with citation-js and official Citation Style Language (CSL) styles, the same style definitions used by Zotero and Mendeley. The list offers:
+
+      APA 7th edition. IEEE, from the CSL style for the IEEE Reference Guide (version 11.29.2023). MLA 9th edition. Harvard (Cite Them Right). Chicago author-date, from the CSL style for the Chicago Manual of Style, 18th edition. Vancouver, the numbered style used in medicine (NLM).
+
+      Text is written in US English. Author–date styles and MLA sort the list alphabetically by author; IEEE and Vancouver keep the order you pasted and number the entries. Changing the style after a run reformats the same results without looking anything up again.
+    formula:
+      - 'APA 7       Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2), 114–126. https://doi.org/10.1038/nrn2762'
+      - 'IEEE        [1] S. Diekelmann and J. Born, “The memory function of sleep,” Nat Rev Neurosci, vol. 11, no. 2, pp. 114–126, Jan. 2010, doi: 10.1038/nrn2762.'
+      - 'MLA 9       Diekelmann, Susanne, and Jan Born. “The Memory Function of Sleep.” Nature Reviews Neuroscience, vol. 11, no. 2, Jan. 2010, pp. 114–26, https://doi.org/10.1038/nrn2762.'
+      - 'Harvard     Diekelmann, S. and Born, J. (2010) “The memory function of sleep,” Nature Reviews Neuroscience, 11(2), pp. 114–126. Available at: https://doi.org/10.1038/nrn2762.'
+      - 'Chicago     Diekelmann, Susanne, and Jan Born. 2010. “The Memory Function of Sleep.” Nature Reviews Neuroscience 11 (2): 114–26. https://doi.org/10.1038/nrn2762.'
+      - 'Vancouver   1. Diekelmann S, Born J. The memory function of sleep. Nat Rev Neurosci. 2010 Jan 4;11(2):114–26. doi:10.1038/nrn2762'
+    after: |
+      The same reference, matched to its Crossref record, in each of the six styles. The full first names in MLA and Chicago, the abbreviated journal name in IEEE and Vancouver, and the month and day come from the record, not from a short APA entry. MLA and Chicago switch the title to title case; APA, Harvard and Vancouver keep sentence case.
+  - heading: What to check before you submit
+    body: |
+      Title case. APA, Harvard and Vancouver print titles in sentence case, but CSL styles can't reliably lower-case a title, so a title that is stored in Title Case stays that way. Fix those by hand, keeping proper nouns capitalised.
+
+      Italics. Copy list and Download .txt give plain text, so journal and book titles lose their italics. Download .html keeps italics and a hanging indent; open it in a browser and copy from there into Word or Google Docs.
+
+      Entries read from text only. When a reference isn't found, the converter has only what your text gave: initials instead of first names, the journal name as you wrote it, and a guessed type (article, book, chapter, thesis, conference paper, report or web page). Abbreviated journal names in IEEE and Vancouver come only from a Crossref record, so an unmatched entry keeps whatever name you pasted.
+
+      Unusual sources. Standards, patents, software, datasets, legal cases and archival material need fields that a plain reference list rarely holds. Compare those entries with your style guide or the publisher's instructions.
+
+      In-text citations. The converter produces the reference list only. If you move between an author–date style and a numbered one, you also need to change the citations in your text.
+  - heading: Exports
+    body: |
+      Copy list and Download .txt give the formatted list with a blank line between entries. Download .html gives a standalone page with the list. BibTeX (.bib) and RIS (.ris) give the same entries as data for a reference manager; in BibTeX, entries that were not matched carry a "% check" comment line.
+
+      Files take the name of a source file when you dropped one, such as notes-references.bib, and references.bib otherwise.
   - heading: What leaves your device
     body: |
-      Each reference's DOI, or a short search made from its authors, title and year, is sent to the public Crossref and OpenAlex APIs. The formatting itself runs on your device using the official Citation Style Language styles.
+      With the lookup on, each reference's DOI, or a short search made from its first author, title, journal and year, is sent to the public Crossref and OpenAlex APIs. A run looks up at most 300 entries. With the lookup off, nothing is sent.
+
+      The formatting itself runs on your device. The workspace runs in a frame that can only load DocifyLab's own files and contact api.crossref.org and api.openalex.org.
 faq:
   - q: How do I convert APA references to IEEE?
-    a: Paste your APA list, choose IEEE, and copy the result. The list is renumbered in the order you pasted it.
+    a: Paste your APA list, choose IEEE, and select Convert. The list is numbered in the order you pasted it, so reorder it first if your paper cites sources in a different order.
   - q: Can I convert a whole bibliography at once?
-    a: Yes. Paste the full list; each entry is converted separately and you can copy them all together.
+    a: Yes. Paste the full list; each entry is converted separately and you can copy them all together. With the lookup on, a run takes up to 300 entries, so split longer lists.
   - q: Which citation styles are supported?
     a: APA 7th edition, IEEE, MLA 9th edition, Harvard (Cite Them Right), Chicago author-date and Vancouver. You can also export BibTeX and RIS.
   - q: Why did a reference come out with missing details?
     a: It wasn't found in Crossref or OpenAlex, so we used only what we could read in your text. Books and theses are often not indexed. Add the missing details by hand.
   - q: Is the formatting accurate enough to submit?
-    a: The styles follow the official CSL definitions that Zotero and Mendeley also use. Check the output against your department's guide, especially for unusual source types.
+    a: The styles follow the official CSL definitions that Zotero and Mendeley also use. Check the output against your department's guide, especially title case, italics and unusual source types.
+  - q: Why are the titles in MLA in capitals but not in APA?
+    a: MLA and Chicago use title case, so the converter capitalises the main words. APA uses sentence case, and the converter keeps the title as the record stores it, which is usually sentence case already.
   - q: Can I import the result into Zotero or EndNote?
     a: Yes. Download BibTeX for Zotero, JabRef or Overleaf, or RIS for EndNote and Mendeley.
-related: [check-references, pdf-to-bibtex, extract-references-from-pdf]
+  - q: Does it convert in-text citations too?
+    a: No. It converts the reference list only. Change the citations in your text yourself, or let your reference manager do it after you import the BibTeX or RIS file.
+related: [check-references, pdf-to-bibtex, extract-references-from-pdf, apa-statistics-formatter]
 aliases:
   [citation converter, apa to ieee, ieee to apa, mla to apa, harvard referencing, bibtex to apa]

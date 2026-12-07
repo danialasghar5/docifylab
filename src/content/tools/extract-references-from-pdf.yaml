@@ -11,28 +11,74 @@ services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf
 steps:
   - Drop a paper PDF. It is read on your device.
-  - We find the References or Bibliography heading and split the list into entries. Line breaks and hyphenated words are joined.
-  - Check the entries and fix any that were split or joined wrongly.
-  - Copy the list as plain text, or look the entries up to get them in APA, IEEE, BibTeX or RIS.
+  - We find the References or Bibliography heading and split the list into entries. Line breaks and hyphenated words are joined. With lookups off, the list appears straight away.
+  - Check the entries in the box and fix any that were split or joined wrongly, then select Get references again.
+  - Copy the list as written, or pick a citation style, and download it as text, BibTeX or RIS. Turn on the lookup if you want full details from Crossref and OpenAlex.
 sections:
-  - heading: How references are found
+  - heading: How the reference section is found
     body: |
-      We look for the last heading named References, Bibliography, Works Cited, Literature Cited or Reference List, including common translations, and stop at the next Appendix or Acknowledgements heading.
+      The PDF's text is read page by page with PDF.js, in your browser. We then look for a line that holds only a reference heading: References, Reference List, References Cited, Bibliography, Select Bibliography, Works Cited, Literature Cited, Cited Literature or Sources. A section number or letter in front ("7. References", "VII References", "A. Bibliography") and a colon after it are allowed. Common headings in other languages are recognised too, including Literaturverzeichnis, Références, Referencias, Bibliografía, Referências, Riferimenti bibliografici, Literatuurlijst, Kaynakça, Daftar Pustaka, Список литературы, المراجع and 参考文献.
 
-      Entries are split by their numbering ([1] or 1.) or, for author–year lists, by hanging indents and where each entry starts and ends. Words broken across lines are rejoined, and DOIs broken across lines are put back together.
+      We use the last such heading that has real text in the next few lines, because a table of contents near the start often lists "References" too. The section ends at the next heading such as Appendix, Acknowledgements, Supplementary material, Supporting information, Author contributions, Funding, Conflicts of interest, Competing interests, Data availability, Ethics statement, About the authors, Notes or Endnotes, or the end of the document.
+
+      If no heading is found, nothing is guessed: the tool asks you to copy the list from the PDF and paste it instead. That way a whole paper is never mistaken for a reference list.
+  - heading: How entries are split
+    body: |
+      Page furniture is removed first: lines that hold only a page number, "Page 3 of 12" or "– 12 –". A bare number is kept if the line before it ends in a DOI or web address that was broken across lines.
+
+      Numbered lists are split by their numbers. If two or more lines start with [1], [2] and so on, each bracket starts an entry. For lists numbered 1. or 1) or (1), a number only starts an entry when it is the next number in sequence, so "2. ed." or a wrapped "12." in the middle of an entry doesn't split it.
+
+      Author–year lists (APA, Harvard, Chicago author-date) have no numbers, so the boundary is worked out from the text. A new entry starts when the entry so far looks complete, meaning it has a year (or n.d.) and ends with a full stop, bracket, DOI or web address, and the next line starts like an author name: "Surname, A.", "Surname AB," (Vancouver), "van der Berg, J." or an organisation followed by a year in brackets. After a wider gap between lines, which the reader turns into a blank line, either sign on its own is enough. In pasted text, a hanging indent is used when there is one.
+
+      Lines within an entry are joined. A lowercase word broken with a hyphen at the end of a line is rejoined without the hyphen ("experi-" and "ment" become "experiment"). A hyphen followed by a capital is kept ("Smith-" and "Jones" become "Smith-Jones"). A DOI or web address broken after a slash, dot, hyphen or similar character is joined without a space. Fragments shorter than 10 characters are dropped.
+    formula:
+      - '[1] S. Diekelmann and J. Born, "The memory func-'
+      - 'tion of sleep," Nat. Rev. Neurosci., vol. 11, no. 2, pp. 114-126, 2010, doi: 10.1038/'
+      - 'nrn2762.'
+      - '12'
+      - '[2] Y. LeCun, Y. Bengio, and G. Hinton, "Deep learning," Nature, vol. 521, pp. 436-444, 2015.'
+      - 'Appendix A'
+    after: |
+      From the lines above, which follow a References heading, the tool returns two entries. The page number 12 is dropped, "func-tion" is rejoined, the DOI is put back together, and the Appendix heading ends the section:
+
+      [1] S. Diekelmann and J. Born, "The memory function of sleep," Nat. Rev. Neurosci., vol. 11, no. 2, pp. 114-126, 2010, doi: 10.1038/nrn2762.
+
+      [2] Y. LeCun, Y. Bengio, and G. Hinton, "Deep learning," Nature, vol. 521, pp. 436-444, 2015.
+  - heading: Output formats
+    body: |
+      "As written in the PDF" gives each entry's own text, renumbered [1], [2] and so on in the order it appears in the paper. The original numbers are removed, so author–year lists get numbers too; delete them if you don't want them.
+
+      You can also choose one of six citation styles: APA 7th edition, IEEE, MLA 9th edition, Harvard (Cite Them Right), Chicago author-date or Vancouver. BibTeX (.bib) and RIS (.ris) downloads are always available. With the lookup off, these are built only from the fields we could read in the text, so author first names may be initials and journal names may stay abbreviated. With the lookup on, entries found in Crossref or OpenAlex use the full record instead.
+  - heading: Common problems and fixes
+    body: |
+      Two-column pages. The text is read line by line across the whole page, so on a two-column reference list a line in the left column and a line at the same height in the right column can be joined. You will see two references run together. Copy the list one column at a time from your PDF viewer and paste it into the box instead.
+
+      Hyphenated words. A real hyphen that falls at a line break, as in "self-" and "report", is removed along with soft hyphens, giving "selfreport". Search the box for words like this before you export.
+
+      Two entries joined, or one split in two. This happens most in author–year lists where an entry has no year, or a line starts with something that looks like an author name. Edit the box so each entry is on its own line, or numbered, and run again.
+
+      Scanned PDFs. If no page has a text layer, the tool says so. Run OCR on the PDF first, or paste the list from another copy of the paper. A PDF with text on some pages and scans on others will only yield what is on the text pages.
+
+      Footnote citations. Papers that cite only in footnotes, with no reference section, have no heading to find. Copy the footnotes and paste them.
   - heading: What leaves your device
     body: |
-      Extracting the list happens entirely on your device; nothing is sent. Lookups are optional. If you choose them, each reference's DOI or a short search made from its own details is sent to Crossref and OpenAlex. The PDF itself is never sent.
+      Extracting the list happens entirely on your device; nothing is sent. Lookups are optional and off by default. If you turn them on, each reference's DOI, or a short search made from its first author, title, journal and year, is sent to Crossref and OpenAlex. The PDF itself is never sent.
+
+      The workspace runs in a frame that can only load DocifyLab's own files and contact api.crossref.org and api.openalex.org, and it only contacts those two when the lookup is on.
 faq:
   - q: How do I copy references from a PDF without broken lines?
-    a: Drop the PDF here. We join wrapped lines and hyphenated words and give you one entry per line, ready to paste.
+    a: Drop the PDF here. We join wrapped lines and hyphenated words and give you one entry per line, ready to paste. Check words that had a real hyphen at a line break, because the hyphen may have been removed.
   - q: Why are two references joined into one?
-    a: Some layouts have no numbering and no indent, so the boundary has to be guessed from where an entry ends and the next author name begins. Edit the list before you copy or export it.
+    a: Some layouts have no numbering and no indent, so the boundary has to be guessed from where an entry ends and the next author name begins. Two-column pages can also join lines from both columns. Edit the list before you copy or export it.
   - q: Can it read references from a scanned PDF?
-    a: Only if the PDF has a text layer. Run OCR on it first.
+    a: Only if the PDF has a text layer. Run OCR on it first, or paste the reference list from another copy.
+  - q: Why does it say no References heading was found?
+    a: The heading must sit on a line of its own and use one of the recognised names, such as References, Bibliography or Works Cited. Headings drawn as images, or merged into another line by the page layout, are missed. Copy the list from the PDF and paste it into the box instead.
   - q: Is my PDF uploaded?
-    a: No. Extraction runs in your browser. Only if you choose lookups are reference details sent to Crossref and OpenAlex.
+    a: No. Extraction runs in your browser. Only if you turn on lookups are reference details sent to Crossref and OpenAlex.
+  - q: Can I get the references in APA or IEEE format?
+    a: Yes. Pick the style under Text format after the list is read. For complete details such as full author names and journal titles, turn on the lookup first.
   - q: Can I check whether the references are real?
-    a: Yes. Send the list to Check references, which looks each one up and flags retractions.
+    a: Yes. Send the list to Check references, which looks each one up, shows what differs from the record, and flags retractions.
 related: [pdf-to-bibtex, check-references, reference-converter, pdf-to-text]
 aliases: [citation extractor, copy references, bibliography from pdf, reference list]
