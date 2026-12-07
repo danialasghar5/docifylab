@@ -30,6 +30,13 @@ const WORKED_EXAMPLE = [
 const BROKEN_LINE = 'Signature broken: the signed bytes have changed';
 
 describe('worked example (quoted on the page)', () => {
+  it('uses the warning tone when page content changed after an intact signature', async () => {
+    const h = headline(await verifyPdfSignatures(pageEdit(formFill(rsaSigned()))));
+    expect(h.text).toBe('1 signature found: 1 intact.');
+    expect(h.tone).toBe('unverified');
+    expect(headline(await verifyPdfSignatures(formFill(rsaSigned()))).tone).toBe('intact');
+  });
+
   it('produces the quoted lines for the offer letter: signed, form filled, then page edited', async () => {
     const r = await verifyPdfSignatures(pageEdit(formFill(rsaSigned())));
     const lines = reportText(r, 'offer-letter.pdf', WHEN).split('\n');

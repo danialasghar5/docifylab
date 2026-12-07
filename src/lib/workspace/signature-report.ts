@@ -61,16 +61,18 @@ export function headline(r: SignatureReport): Headline {
     n('unverified') && `${n('unverified')} couldn't be verified`,
   ].filter(Boolean);
   const changedAfter = r.signatures.filter((s) => s.coverage && !s.coverage.wholeFile).length;
-  if (
+  const pageChangedAfter =
     changedAfter > 0 &&
     r.signatures.some((s) =>
       s.coverage?.later.some((c) => c.pageContent.length > 0 || c.pagesAdded > 0),
-    )
-  )
+    );
+  if (pageChangedAfter)
     details.unshift(
       'Page content was changed after at least one signature. See the coverage under each signature.',
     );
-  const tone = n('broken') > 0 ? 'broken' : n('unverified') > 0 ? 'unverified' : 'intact';
+  // An intact signature on a page that changed later is not an all-clear: show the warning colour.
+  const tone =
+    n('broken') > 0 ? 'broken' : n('unverified') > 0 || pageChangedAfter ? 'unverified' : 'intact';
   return {
     tone,
     text: `${count(r.signatures.length, 'signature')} found: ${parts.join(', ')}.`,
