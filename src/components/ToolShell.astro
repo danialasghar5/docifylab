@@ -2,7 +2,8 @@
 /**
  * Layout for a file tool inside a workspace page: tray, options panel with the
  * run button, progress, and results. Pair with setupTool() from
- * src/lib/workspace/tool.ts. Options go in the default slot as named inputs.
+ * src/lib/workspace/tool.ts. Options go in the default slot as named inputs;
+ * anything in the "main" slot sits under the tray (e.g. an editor for the file).
  */
 import SpecimenTray from './SpecimenTray.astro';
 
@@ -20,6 +21,7 @@ const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro
 <div data-tool-shell class="grid gap-6 lg:grid-cols-[1fr_20rem]">
   <div class="tool-main min-w-0">
     <SpecimenTray accept={accept} kind={kind} multiple={multiple} capacityMb={capacityMb} />
+    <slot name="main" />
     <div data-progress class="mt-4" hidden>
       <div class="h-2 overflow-hidden rounded-full bg-surface"><div data-bar class="h-full w-0 rounded-full bg-[var(--cat,var(--action))] transition-[width] duration-300"></div></div>
       <p data-label role="status" class="mt-2 font-mono text-xs text-ink-2"></p>
