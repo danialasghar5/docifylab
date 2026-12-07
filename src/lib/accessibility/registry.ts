@@ -272,7 +272,7 @@ export const CHECKS: readonly CheckMeta[] = [
     area: 'structure',
     matterhorn: ['09-001'],
     wcag: ['1.3.2', '2.4.3'],
-    fix: 'Compare the order below with the page. Fix it in the source (text boxes and floating objects are the usual cause) or move tags in the Acrobat Pro Tags panel or Reading Order tool.',
+    fix: 'Compare the structure order listed here with the page. Fix it in the source (text boxes and floating objects are the usual cause) or move tags in the Acrobat Pro Tags panel or Reading Order tool.',
   },
   {
     id: 'contrast',
