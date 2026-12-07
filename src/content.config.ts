@@ -50,7 +50,18 @@ const tools = defineCollection({
     /** Numbered how-to steps (a real sequence). */
     steps: z.array(z.string()).min(2),
     /** Below-fold explanatory sections. Body is plain text; blank lines split paragraphs. */
-    sections: z.array(z.object({ heading: z.string(), body: z.string() })).default([]),
+    sections: z
+      .array(
+        z.object({
+          heading: z.string(),
+          body: z.string(),
+          /** Optional display lines shown after the body: formulas or a worked calculation, one step per line. */
+          formula: z.array(z.string()).optional(),
+          /** Optional text after the formula block (e.g. what the result means). Blank lines split paragraphs. */
+          after: z.string().optional(),
+        }),
+      )
+      .default([]),
     /** Visible FAQ; also emitted as FAQPage JSON-LD with identical text. */
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     /** Slugs of related tools (missing slugs are ignored at render time). */
