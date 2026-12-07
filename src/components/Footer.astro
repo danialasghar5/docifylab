@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import { creator } from '../lib/site';
 const year = new Date().getFullYear();
 ---
 <footer class="mt-24 border-t border-line">
@@ -20,7 +19,7 @@ const year = new Date().getFullYear();
         <li><a href="/terms" class="text-ink-2 hover:text-ink">Terms</a></li>
         <li><a href="/contact" class="text-ink-2 hover:text-ink">Contact</a></li>
       </ul>
-      <span class="mt-2">© {year} DocifyLab · Built by <a href={creator.url} rel="author" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink hover:decoration-current">{creator.name}</a></span>
+      <span class="mt-2">© {year} DocifyLab</span>
       <span class="text-xs md:text-right">Citation styles from the <a href="https://citationstyles.org/" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">Citation Style Language</a> project, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">CC BY-SA 3.0</a></span>
     </nav>
   </div>
