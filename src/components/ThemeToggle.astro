@@ -18,10 +18,10 @@
     btn?.setAttribute('aria-pressed', String(dark));
   };
   sync();
+  new MutationObserver(sync).observe(root, { attributeFilter: ['data-theme'] });
   btn?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     localStorage.setItem('theme', next);
-    sync();
   });
 </script>

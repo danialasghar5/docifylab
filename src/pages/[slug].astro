@@ -193,4 +193,9 @@ if (t.faq.length) {
     if (e.origin !== location.origin || e.source !== frame?.contentWindow) return;
     if (e.data?.type === 'workspace-height' && frame) frame.style.height = `${Math.ceil(e.data.height)}px`;
   });
+  // Keep the workspace on this page's theme (toggle, system change, or first load).
+  const sendTheme = () =>
+    frame?.contentWindow?.postMessage({ type: 'theme', theme: document.documentElement.dataset.theme }, location.origin);
+  frame?.addEventListener('load', sendTheme);
+  new MutationObserver(sendTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 </script>

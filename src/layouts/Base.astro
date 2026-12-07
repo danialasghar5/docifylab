@@ -28,13 +28,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '') || '/', Ast
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <!-- Set theme before first paint: saved choice, else system preference. -->
-    <script is:inline>
-      (() => {
-        const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <script is:inline src="/theme-init.js"></script>
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
     <slot name="head" />
   </head>

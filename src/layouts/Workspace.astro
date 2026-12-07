@@ -47,6 +47,13 @@ const csp = [
       addEventListener('storage', (e) => {
         if (e.key === 'theme' && e.newValue) document.documentElement.dataset.theme = e.newValue;
       });
+      // The host page also sends its theme, so the frame never disagrees with it.
+      addEventListener('message', (e) => {
+        if (e.origin !== location.origin || e.source !== parent) return;
+        if (e.data?.type === 'theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
+          document.documentElement.dataset.theme = e.data.theme;
+        }
+      });
     </script>
   </body>
 </html>
