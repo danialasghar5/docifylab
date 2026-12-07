@@ -29,37 +29,53 @@ sections:
     body: |-
       A PDF page is a list of drawing instructions: draw this text here, fill this rectangle there. The tool reads those instructions in order and works out where every character and every filled box lands on the page, following each page's rotation and any scaling or moved content.
 
-      A character counts as recoverable when an opaque box, image or drawn mark painted after it covers at least half of it. Order matters: a shaded table heading is drawn before its text, so it is not flagged; a redaction box drawn over text is. Text painted the same colour as the box behind it, which is what a black highlight does, is flagged too.
+      A character counts as recoverable when something painted after it hides at least half of it: an opaque box or image, a dark box drawn see-through or with a blend mode such as Multiply that leaves the text unreadable, or heavy pen strokes such as a thick marker line or scribbled hatching. Order matters: a shaded table heading is drawn before its text, so it is not flagged; a redaction box drawn over text is. Text painted the same colour as the box behind it, which is what a black highlight does, is flagged too.
 
-      Redaction annotations that were marked but never applied are listed, with any text under them, as are square, ink and similar annotations sitting over text. Invisible text, such as an OCR layer, and text placed outside the visible page are noted separately.
+      Text drawn in the background colour, such as white text on a white page with nothing behind it, is reported as a separate kind of finding: there is no box, but the text is invisible on screen and still in the file.
+
+      Redaction annotations that were marked but never applied are listed, with any text under them, as are square, ink and similar annotations sitting over text. Highlight, underline, squiggly and strike-out annotations are judged by what they actually draw: a black highlight is reported, a yellow one is not. Invisible text, such as an OCR layer, and text placed outside the visible page are noted separately.
 
       The result states what was found, for example "Recoverable text found under 3 of 14 boxes on 2 pages". Each finding shows the page, where the box is, its colour, the recovered text with a Copy button and the reason. The downloadable report repeats all of it with the file name and the time of the check.
   - heading: The criteria, exactly
     body: |-
-      Each character gets a box on the page: as wide as its advance width, and from 0.2 em below the baseline to 0.8 em above it, which covers capitals and descenders. Each filled shape or image gets its own box, trimmed to any clipping area in force when it was drawn. Positions are in points (1/72 inch) from the top-left of the page.
+      Each character gets a box on the page: as wide as its advance width, and from 0.2 em below the baseline to 0.8 em above it, which covers capitals and descenders. Each filled shape or image gets its own box, trimmed to any clipping area in force when it was drawn. Each stroked line gets a band as wide as its pen, with square ends. Positions are in points (1/72 inch) from the top-left of the page.
     formula:
       - 'covered  = area(character ∩ cover) ÷ area(character) ≥ 0.5'
       - '           and the cover is drawn after the character'
       - ''
-      - 'a cover counts when  fill opacity ≥ 0.9, normal blend mode,'
-      - '                     no soft mask, at least 2 × 2 pt, and its'
-      - '                     outline fills ≥ 60% of its bounding box'
+      - 'a filled shape counts when  at least 2 × 2 pt, outline fills'
+      - '                            ≥ 60% of its bounding box, no soft mask,'
+      - '                            and either opacity ≥ 0.9 with normal'
+      - '                            blending, or contrast(text, surroundings)'
+      - '                            seen through it < 1.5 : 1'
+      - ''
+      - 'strokes count when  the pen bands drawn after the character'
+      - '                    together paint ≥ 50% of its box'
+      - ''
+      - 'an image counts when  opacity ≥ 0.9, normal blending, and no'
+      - '                      soft mask, colour-key mask or image mask'
       - ''
       - 'same colour  = largest difference in R, G or B ≤ 0.08'
       - '               (about 20 on the 0–255 scale)'
     after: |-
       Worked example: a character whose box is 6 points wide and 12 points tall has an area of 72 square points. A black box drawn afterwards that starts 3 points into it hides 3 × 12 = 36 square points, exactly half, so the character is reported. A box that hides only the bottom 5 points hides 6 × 5 = 30 square points, 42%, so it is not: most of the character still shows above the box.
 
-      For the same-colour test, black text (#000000) on a box filled #141414 counts as the same colour; on #151515 it does not. Images painted after text count as covers as well, except over invisible text, because an invisible OCR layer sitting under the scanned image of its own page is normal, not a redaction.
+      See-through and blended fills. A fill with opacity below 0.9, or drawn with the Multiply, Darken, Lighten or Screen blend mode, is worked out the way a PDF viewer mixes colours: once over the text's colour and once over what is behind the text (the box under it, or white paper when there is none). If the two results have a WCAG contrast ratio below 1.5 : 1, the text can't be read and the fill counts as a cover. Black text under black at 85% opacity comes to about 1.4 : 1, so it is reported; under black at 30% it is about 10 : 1, and under a yellow Multiply highlight about 19.6 : 1, so those are not. Fills with a soft mask, or a blend mode other than those four and normal, are treated as see-through.
 
-      The box count in the result covers boxes that look like redactions, plus any box or mark with a finding. A box looks like a redaction when it is a filled rectangle at least 3 points on each side, dark (relative luminance 0.2 or less, the WCAG measure, so black, dark grey and mid grey up to about #7a7a7a), and smaller than 85% of the page, which rules out page backgrounds.
+      Strokes. Lines drawn with a pen count when, sampling 100 points evenly across a character's box, at least half fall inside the bands of strokes drawn after it. Several strokes add up, so hatching or a scribble counts as well as one thick marker line. A 1 point border around a paragraph, a table rule or a strike-through line paints far less than half of a 12 point character, so frames and rules are not reported. A line with width 0 (a hairline) never counts, and dash patterns are ignored: a dashed line is measured as if solid. Strokes follow the same opacity, blend and soft-mask rules as fills.
 
-      For annotations, a /Redact mark is always listed, with or without text under it. Square, Circle, Polygon, Ink, PolyLine, FreeText and Stamp annotations are listed when at least half of a character lies inside their rectangle.
+      For the same-colour test, black text (#000000) on a box filled #141414 counts as the same colour; on #151515 it does not. Opaque images painted after text count as covers as well, except over invisible text, because an invisible OCR layer sitting under the scanned image of its own page is normal, not a redaction. An image with a soft mask or colour-key mask (a PNG logo or signature with a transparent background) or an image mask (a one-colour stencil) is never treated as a cover, because the check doesn't measure which of its pixels are see-through.
+
+      Text in the background colour. Visible text (not drawn in an invisible render mode) whose colour is within 0.08 of what is behind it is reported as "text drawn in the background colour". Behind it means white paper when nothing is drawn under the character, or a box covering at least 85% of the page, mixed with any see-through fill on top of that. Text on an image, gradient, pattern or heavy line is not judged this way, and text on a smaller box is the same-colour case above. Each run of text drawn by one instruction is one finding; these are not counted as boxes.
+
+      The box count in the result covers boxes that look like redactions, plus any box, stroke or mark with a finding. A box looks like a redaction when it is an opaque filled rectangle at least 3 points on each side, dark (relative luminance 0.2 or less, the WCAG measure, so black, dark grey and mid grey up to about #7a7a7a), and smaller than 85% of the page, which rules out page backgrounds.
+
+      For annotations, a /Redact mark is always listed, with or without text under it. Square, Circle, Polygon, Ink, PolyLine, FreeText and Stamp annotations are listed when at least half of a character lies inside their rectangle. Highlight, Underline, Squiggly and StrikeOut annotations are judged by their appearance, the shapes and lines they actually draw, using the same rules as page content; when a file has no appearance for one, the one PDF.js builds is used (a highlight is its colour drawn with Multiply at its opacity).
   - heading: Known false alarms and blind spots
     body: |-
-      Things that can be reported although nothing was meant to be hidden. A logo, signature or stamp image with a transparent background placed over typed text: the tool measures the image's rectangle, not which of its pixels are see-through. A FreeText comment or Stamp annotation lying over text, even if it is drawn see-through. A form or template that paints a white box over old text before printing new text on top: the old text really is still in the file, but it may be harmless boilerplate. Read the recovered text before you treat a finding as a leak.
+      Things that can be reported although nothing was meant to be hidden. An opaque image, such as a JPEG photo or a logo with a solid background, placed over typed text: the tool measures the image's rectangle. A FreeText comment or Stamp annotation lying over text, even if it is drawn see-through. Decorative heavy lines or dense hatching drawn over text on purpose. White or pale text on a background the tool can't see, such as one drawn with a soft mask or an unusual blend mode, which is reported as text in the background colour. A form or template that paints a white box over old text before printing new text on top: the old text really is still in the file, but it may be harmless boilerplate. Read the recovered text before you treat a finding as a leak.
 
-      Things that can be missed. A cover drawn as a thick stroked line rather than a filled shape, since only fills count. A black box drawn with a blend mode such as Multiply, or with opacity below 0.9, which can look solid on screen but is treated as see-through. A box that hides less than half of each character, such as one that only strikes through the middle. Text painted white on a white page with no box behind it, and text hidden only by a clipping path. Highlight and other annotation types not in the list above. Text inside images, as in scans, and anything in hidden layers.
+      Things that can be missed. A cover saved as an image with transparency, or as an image mask, even when its pixels are solid where the text is: images with a soft mask, colour-key mask or image mask never count, because the check doesn't measure their pixels. A see-through fill with a soft mask or a blend mode other than Multiply, Darken, Lighten and Screen. Several see-through layers stacked on each other, since each is judged on its own, and a box and strokes that each hide less than half of a character. A box or lines that hide less than half of each character, such as a single strike-through. Text hidden only by a clipping path, and text in the background colour on an image, gradient or pattern. Annotation types not in the lists above. Text inside images, as in scans, and anything in hidden layers.
 
       Because of these, an empty result is a statement about what this method looked for, not a guarantee about the document.
   - heading: Why black boxes fail
@@ -73,7 +89,7 @@ sections:
     body: |-
       This checks the PDF's text layer only. Text that was already flattened into an image, as in a scan or a page saved as a picture, can't be assessed: there is no text to find, and the tool says so. A box that is part of an image, rather than a shape drawn on the page, can't be assessed either.
 
-      Shapes with partial transparency or a blend mode (such as a highlighter) are treated as not hiding the text, because the text shows through them. Hidden layers, form field values and comments are listed under other places information can remain, but the text in them is not checked against boxes.
+      Shapes with partial transparency or a blend mode (such as a highlighter) count only when the text seen through them is left with almost no contrast, as under a black Multiply box; a yellow highlight is treated as not hiding the text, because the text shows through it. Images with transparency are never treated as covers. Hidden layers, form field values and comments are listed under other places information can remain, but the text in them is not checked against boxes.
 
       A finding is a strong sign, not a ruling: open the page and look. And when the check finds nothing, that describes the text layer and the boxes it detected, not everything in the file.
 faq:
@@ -89,8 +105,12 @@ faq:
     a: Covering text with a white box hides it the same way a black box does, and leaves it in the file the same way. The tool reports every opaque box over text and gives its colour, so you can tell a deliberate cover-up from a layout quirk.
   - q: What should I do if text is found?
     a: Go back to the original, remove the text with a redaction tool that deletes the content rather than covering it, save a new copy and check that copy again. Don't send the file with findings in it.
-  - q: Why is my company logo flagged?
-    a: An image drawn on top of text counts as a cover, and the tool measures the image's whole rectangle, including transparent parts. If the recovered text is just the line the logo overlaps, it is a false alarm; if it is something you meant to hide, it is a real finding.
+  - q: Is a logo or signature over text flagged?
+    a: Only when the image is opaque. A logo or signature with a transparent background (an image with a soft mask, a colour-key mask or an image mask) is never treated as a cover, so it isn't flagged. An opaque image, such as a JPEG with a white background, is measured by its whole rectangle; if the recovered text is just the line it overlaps, it is a false alarm, and if it is something you meant to hide, it is a real finding.
+  - q: Does a black highlight or marker pen count?
+    a: Yes. A highlight annotation is judged by what it draws, so a black one is reported and a yellow one is not. A box drawn see-through or with a blend mode such as Multiply counts when the text under it is left with a contrast ratio below 1.5 to 1. Thick pen lines, hatching and scribbles count when together they paint at least half of a character; thin borders and table rules don't.
+  - q: What is text drawn in the background colour?
+    a: Text painted the same colour as the page behind it, usually white text on a white page. It doesn't show on screen, but anyone can select, copy or search it. The tool lists it as its own kind of finding, separate from boxes.
   - q: Can I just print the redacted PDF to a new PDF instead?
     a: Printing to PDF or saving a copy often keeps the text layer, boxes and all, so the text stays recoverable. Flattening every page to an image removes the text layer but also makes the document unsearchable and inaccessible to screen readers. A proper redaction tool that deletes the content is the better fix; check its output here afterwards.
 related: [redact-pdf, pdf-to-text, pdf-inspector, protect-pdf]

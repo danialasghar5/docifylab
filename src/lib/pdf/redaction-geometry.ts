@@ -184,6 +184,117 @@ export function filledShapes(
   return shapes.filter((_, i) => !drop.has(i));
 }
 
+/** A straight piece of a stroked path, in page space: [x0, y0, x1, y1]. */
+export type Segment = [number, number, number, number];
+
+/**
+ * The straight segments a stroke follows, in the space `m` maps to. Curves are flattened into
+ * eight pieces; closePath adds the segment back to the start of its subpath.
+ */
+export function strokeSegments(data: ArrayLike<number>, m: readonly number[]): Segment[] {
+  const out: Segment[] = [];
+  let cur: [number, number] | null = null;
+  let start: [number, number] | null = null;
+  const toPage = (p: [number, number]) => {
+    if (cur) out.push([cur[0], cur[1], p[0], p[1]]);
+    cur = p;
+  };
+  const to = (x: number, y: number) => toPage(applyPoint(m, x, y));
+  const at = (k: number) => data[k] as number;
+  let i = 0;
+  while (i < data.length) {
+    const op = data[i++];
+    if (op === MOVE) {
+      cur = applyPoint(m, at(i), at(i + 1));
+      start = cur;
+      i += 2;
+    } else if (op === LINE) {
+      to(at(i), at(i + 1));
+      i += 2;
+    } else if (op === CURVE || op === QUAD) {
+      const n = op === CURVE ? 3 : 2;
+      const pts: [number, number][] = [];
+      for (let k = 0; k < n; k++) pts.push(applyPoint(m, at(i + 2 * k), at(i + 2 * k + 1)));
+      i += 2 * n;
+      // An affine map keeps a Bézier curve a Bézier curve, so flatten in page space.
+      const from: [number, number] = cur ?? pts[0] ?? [0, 0];
+      cur ??= from;
+      for (let t = 1; t <= 8; t++) toPage(bezier([from, ...pts], t / 8));
+    } else if (op === CLOSE) {
+      if (cur && start && (cur[0] !== start[0] || cur[1] !== start[1])) {
+        out.push([cur[0], cur[1], start[0], start[1]]);
+        cur = start;
+      }
+    } else break;
+  }
+  return out;
+}
+
+/** de Casteljau point on a Bézier curve of any degree. */
+function bezier(points: readonly (readonly [number, number])[], t: number): [number, number] {
+  let pts = points.map(([x, y]) => [x, y] as [number, number]);
+  while (pts.length > 1) {
+    const next: [number, number][] = [];
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const [x0, y0] = pts[k] as [number, number];
+      const [x1, y1] = pts[k + 1] as [number, number];
+      next.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+    }
+    pts = next;
+  }
+  return pts[0] ?? [0, 0];
+}
+
+/** Scale a matrix applies to lengths (geometric mean of its axes), for line widths. */
+export function lengthScale(m: readonly number[]): number {
+  const [a = 1, b = 0, c = 0, d = 1] = m;
+  return Math.sqrt(Math.abs(a * d - b * c));
+}
+
+/**
+ * True when (x, y) lies on the band a pen `half` × 2 wide paints along the segment. Ends are
+ * treated as square caps (extended by `half`), which also fills the corners where segments join.
+ */
+export function onStroke(seg: Segment, half: number, x: number, y: number): boolean {
+  const [x0, y0, x1, y1] = seg;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return Math.abs(x - x0) <= half && Math.abs(y - y0) <= half;
+  const ux = dx / len;
+  const uy = dy / len;
+  const along = (x - x0) * ux + (y - y0) * uy;
+  const across = Math.abs((y - y0) * ux - (x - x0) * uy);
+  return across <= half && along >= -half && along <= len + half;
+}
+
+/**
+ * Share of `box` that a set of strokes paints, 0..1, estimated on a 10 × 10 grid of points
+ * spread evenly across the box. Strokes drawn on top of each other count once. A stroke paints
+ * nothing outside its `clip`, when given.
+ */
+export function strokeCoverage(
+  box: Box,
+  strokes: readonly { segments: readonly Segment[]; half: number; clip?: Box }[],
+): number {
+  const N = 10;
+  const w = box.x1 - box.x0;
+  const h = box.y1 - box.y0;
+  if (w <= 0 || h <= 0 || strokes.length === 0) return 0;
+  let hit = 0;
+  for (let i = 0; i < N; i++) {
+    const x = box.x0 + ((i + 0.5) * w) / N;
+    for (let j = 0; j < N; j++) {
+      const y = box.y0 + ((j + 0.5) * h) / N;
+      const paints = (s: (typeof strokes)[number]) =>
+        (!s.clip || (x >= s.clip.x0 && x <= s.clip.x1 && y >= s.clip.y0 && y <= s.clip.y1)) &&
+        s.segments.some((seg) => onStroke(seg, s.half, x, y));
+      if (strokes.some(paints)) hit++;
+    }
+  }
+  return hit / (N * N);
+}
+
 // ---- colour ----
 
 /** '#rrggbb' → [r, g, b] in 0..1, or null. */
@@ -219,6 +330,44 @@ export function colourDistance(a: string | null, b: string | null): number {
   const y = parseHex(b);
   if (!x || !y) return 1;
   return Math.max(Math.abs(x[0] - y[0]), Math.abs(x[1] - y[1]), Math.abs(x[2] - y[2]));
+}
+
+/** WCAG contrast ratio between two colours, 1 (none) to 21 (black on white). */
+export function contrastRatio(a: string, b: string): number {
+  const x = luminance(a);
+  const y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Canvas blend modes (as pdf.js names them) that `composite` can work out. */
+const BLENDS: Record<string, (src: number, dst: number) => number> = {
+  'source-over': (s) => s,
+  multiply: (s, d) => s * d,
+  darken: (s, d) => Math.min(s, d),
+  lighten: (s, d) => Math.max(s, d),
+  screen: (s, d) => s + d - s * d,
+};
+
+/**
+ * What a backdrop colour looks like with `fill` painted over it at `alpha` in `blend` mode
+ * (PDF separable blending: (1 − α)·backdrop + α·B(fill, backdrop)). Null when the blend mode is
+ * not one of those above or a colour is unknown.
+ */
+export function composite(
+  fill: string | null,
+  alpha: number,
+  blend: string,
+  backdrop: string,
+): string | null {
+  const f = parseHex(fill);
+  const d = parseHex(backdrop);
+  const mix = BLENDS[blend];
+  if (!f || !d || !mix) return null;
+  const a = Math.max(0, Math.min(1, alpha));
+  return toHex(
+    [0, 1, 2].map((k) => (1 - a) * (d[k] as number) + a * mix(f[k] as number, d[k] as number)),
+    1,
+  );
 }
 
 /** Plain name for a fill colour: black, dark grey, grey, light grey, white, or "coloured". */
