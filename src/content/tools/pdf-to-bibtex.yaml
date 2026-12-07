@@ -10,32 +10,82 @@ network: public-apis
 services: [Crossref, OpenAlex]
 accept: application/pdf,.pdf
 steps:
-  - Drop a paper PDF. It is read on your device and the reference section is found automatically.
-  - Check the entries we found. Fix any that were split or joined wrongly.
-  - Choose whether to look up each reference in Crossref and OpenAlex for complete details, or use only what is in the PDF.
-  - Download the .bib file, or copy the entries.
+  - Drop a paper PDF, or paste a reference list. A PDF is read on your device and the reference section is found automatically.
+  - Check the entries we found in the box. Fix any that were split or joined wrongly.
+  - Choose whether to look up each reference in Crossref and OpenAlex for complete details (on by default), or use only what is in the text.
+  - Select Make BibTeX, then download the .bib file or copy the entries from the preview.
 sections:
   - heading: Why look references up
     body: |
-      A reference list in a PDF is formatted text, not data. Reading it directly gives you the fields we can recognise, but journal names may be abbreviated and author first names reduced to initials.
+      A reference list in a PDF is formatted text, not data. Reading it directly gives you the fields we can recognise, but journal names may be abbreviated, author first names reduced to initials, and the entry type guessed from a few words.
 
-      Looking each entry up in Crossref and OpenAlex fills in full author names, the full journal title, volume, issue, pages and DOI. Entries that can't be found keep the details read from the PDF, and are marked so you can check them.
-  - heading: What leaves your device
+      Looking each entry up in Crossref and OpenAlex fills in full author names, the full journal title, volume, issue, pages, ISSN, publisher and DOI from the publisher's own record. Entries that can't be found keep the details read from the text, and are marked so you can check them.
+
+      The lookup uses the same matching as Check references: a DOI in the entry is tried first, then a bibliographic search scored on title, first author, year and journal. A record only replaces your text when it passes the matching rules, so a weak search hit doesn't overwrite a reference with the wrong paper.
+  - heading: What the .bib file contains
     body: |
-      The PDF never leaves your device. If you choose to look references up, each reference's DOI, or a short search made from its authors, title and year, is sent to the public Crossref and OpenAlex APIs. Nothing else from the paper is sent. If you skip the lookup, nothing is sent at all.
+      Each entry is written by citation-js from CSL-JSON, the data format of the Citation Style Language. For a matched journal article you get author, journal, doi, issn, number (the issue), year, month, pages, publisher, title and volume. Page ranges use the BibTeX double hyphen. The month is written as a number, and a publication day is dropped, because many BibTeX tools reject a day in the month field.
+
+      Capitalised words after the first word of a title are wrapped in braces, such as {DNA} or {Alzheimer}, so BibTeX styles that change title case keep them as written. Organisation authors are wrapped in double braces, such as {{World Health Organization}}, so they are not split into a first and last name.
+    formula:
+      - '@article{Diekelmann2010memory,'
+      - '  author = {Diekelmann, Susanne and Born, Jan},'
+      - '  journal = {Nature Reviews Neuroscience},'
+      - '  doi = {10.1038/nrn2762},'
+      - '  issn = {1471-003X},'
+      - '  number = {2},'
+      - '  year = {2010},'
+      - '  month = {1},'
+      - '  pages = {114--126},'
+      - '  publisher = {{Springer Science and Business Media LLC}},'
+      - '  title = {The memory function of sleep},'
+      - '  volume = {11},'
+      - '}'
+    after: |
+      This is the entry produced for "Diekelmann, S., & Born, J. (2010). The memory function of sleep. Nature Reviews Neuroscience, 11(2), 114–126." after it matched its Crossref record. The initials in the reference became full first names, and the ISSN and publisher came from the record.
+  - heading: Cite keys and duplicates
+    body: |
+      Cite keys are made from the first author's family name, the year and the first word of the title, skipping a leading A or The. The example above gets Diekelmann2010memory; LeCun, Bengio and Hinton's "Deep learning" (2015) gets LeCun2015Deep. An organisation author contributes its first word (World2023Global), and an entry with no author starts with the year.
+
+      Keys in one file are always unique. When two entries would get the same key, the first keeps it and the next ones get b, c, d and so on: Diekelmann2010memory, then Diekelmann2010memoryb. The suffix follows the list order, not the order of publication, so if you need Diekelmann2010a and Diekelmann2010b style keys, rename them in your reference manager or editor.
+
+      If you change a key, change it in your LaTeX \cite commands too. Keys are not kept between runs, so a different list can give the same work a different suffix.
+  - heading: Entry types
+    body: |
+      The BibTeX type follows the record's type. Journal articles become @article, conference papers @inproceedings, book chapters @inbook, books @book and reports @techreport. Theses come out as @misc with the university in the school field; change the type to @phdthesis or @mastersthesis if your style needs it. Web pages and anything of unknown type also become @misc.
+
+      For entries read only from text, the type is guessed. A book is recognised from words such as Press, Publishers, Edition or ISBN; "Scribner" on its own is not enough, so such a book may come out as @misc. Check the type of every unmatched entry.
+  - heading: Entries marked "% check"
+    body: |
+      When the lookup is on, any entry that was not matched in Crossref or OpenAlex gets a comment line above it: "% check: entry 4 was not matched in Crossref or OpenAlex. Its fields were read from the reference text." BibTeX and biber skip text outside entries, so the file still compiles. The note above the preview lists the entry numbers.
+
+      With the lookup off, no entries are marked, because every entry was read from the text. Treat the whole file as a draft and check authors, journal names and pages before you use it.
   - heading: Limits
     body: |
-      Scanned PDFs without a text layer have no text to read; run OCR first. Two-column layouts and unusual reference styles can split or join entries wrongly, so check the list before downloading.
+      Scanned PDFs without a text layer have no text to read; run OCR first. The reference section must have a heading such as References or Bibliography on its own line. Two-column reference lists can join lines from both columns, and unusual reference styles can split or join entries wrongly, so check the list in the box before you make the file.
+
+      A lookup can return a record whose details differ from the reference, for example a different year. The file then uses the record's details, which are usually right, but not always: a DOI cited by mistake can lead to a different work. Run the list through Check references if you need to see every difference.
+
+      The file holds references only. It does not include abstracts, keywords or links to full text, and it doesn't know which entries you cite in your own document.
+  - heading: What leaves your device
+    body: |
+      The PDF never leaves your device. If you choose to look references up, each reference's DOI, or a short search made from its first author, title, journal and year, is sent to the public Crossref and OpenAlex APIs. Nothing else from the paper is sent. If you skip the lookup, nothing is sent at all.
+
+      The workspace runs in a frame that can only load DocifyLab's own files and contact api.crossref.org and api.openalex.org. A lookup handles up to 300 entries per run.
 faq:
   - q: How do I get BibTeX for all the references in a paper?
-    a: Drop the paper's PDF here. We find the reference section, split it into entries, look each one up, and give you one .bib file with every entry.
+    a: Drop the paper's PDF here. We find the reference section, split it into entries, look each one up, and give you one .bib file with every entry, named after the PDF, such as paper-references.bib.
   - q: Is the PDF uploaded?
     a: No. The PDF is read in your browser. If you turn on lookups, only each reference's own details are sent to Crossref and OpenAlex.
   - q: Why are some entries missing a DOI?
-    a: Not every work has a DOI, and books, theses and some regional journals are often not indexed. Those entries keep the details read from the PDF.
+    a: Not every work has a DOI, and books, theses and some regional journals are often not indexed. Those entries keep the details read from the PDF and are marked with a "% check" comment.
   - q: Can I import the file into Zotero, Mendeley or Overleaf?
-    a: Yes. All three accept .bib files. If your reference manager prefers RIS, download RIS instead.
+    a: Yes. All three accept .bib files; in Overleaf, upload it to your project and point \bibliography or \addbibresource at it. If your reference manager prefers RIS, use Extract references from PDF or the Reference converter, which offer a RIS download.
+  - q: How are the cite keys chosen?
+    a: First author's family name, year and the first word of the title, such as Diekelmann2010memory. Duplicate keys get b, c and so on added to the later entries.
   - q: Does it work with scanned PDFs?
     a: Only if the PDF has a text layer. Run OCR on a scanned PDF first, then use this tool.
+  - q: Does the file work with biblatex as well as BibTeX?
+    a: Yes. The entry types and fields used here are standard BibTeX, which biblatex and biber read. biblatex prefers a journaltitle field, but it accepts journal as an alias.
 related: [extract-references-from-pdf, check-references, reference-converter]
 aliases: [bibtex from pdf, bib file, references to bibtex, latex citations]
