@@ -46,7 +46,7 @@ sections:
       A page counts as having text if it holds at least one character other than a space, whether it is visible or not. So a scanned page with a typed page number or a stamp added later will show only that, and isn't flagged as a scan. Scans that were already run through OCR, as many scanner apps and office copiers do, carry an invisible text layer behind the image; this tool extracts that layer like any other text, with whatever recognition mistakes it contains.
   - heading: Limits
     body: |-
-      Pages with two or more columns may come out with lines from different columns mixed together, because lines are read across the whole page. Tables become lines of text separated by spaces, not a spreadsheet; use PDF table to CSV for those. Sideways text on an upright page, such as a rotated table, may come out one fragment per line.
+      Two-column pages are read one column at a time. When the text on a page splits into a left and a right column with a clear gap between them that runs at least half the height of the text, the left column is read top to bottom, then the right; a title, header or footer that runs across both columns stays where it is. A page is only read as two columns when each column is at least 30% of the text width and mostly made of lines of words that fill it, and at most one line in five crosses the gap, so tables and forms stay row by row. Pages with three or more columns, or columns that don't meet those tests, are read across the whole page and may come out with lines from different columns mixed together. Tables become lines of text separated by spaces, not a spreadsheet; use PDF table to CSV for those. Sideways text on an upright page, such as a rotated table, may come out one fragment per line.
 
       Running headers, footers, page numbers and footnotes are kept, in the position they sit on the page. Words hyphenated at the end of a line keep their hyphen and line break.
 
@@ -58,8 +58,8 @@ faq:
     a: Drop the PDF in and select Extract text. The text appears page by page; select Copy all text, or download it as a plain text file.
   - q: Why does my PDF have no text?
     a: The pages are probably scanned images. Their words are pictures, not text. The tool lists those pages; OCR to turn them into text is coming soon.
-  - q: Why is the text from my two-column paper out of order?
-    a: The tool reads lines from top to bottom across the whole page, so side-by-side columns can be interleaved. Copy one column at a time from a PDF reader if the order matters.
+  - q: Why is the text from my multi-column paper out of order?
+    a: Two-column pages are read one column at a time, but pages with three or more columns, or columns too narrow or too short to be recognised, are read from top to bottom across the whole page, so side-by-side columns can be interleaved. Copy one column at a time from a PDF reader if the order matters.
   - q: Why does the extracted text look like gibberish?
     a: The PDF's fonts don't say which letter each shape stands for, so the characters come out wrong. The page looks normal because the shapes are right. Only OCR, which reads the shapes, can recover such text.
   - q: Can I extract text from a password-protected PDF?
