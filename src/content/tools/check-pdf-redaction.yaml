@@ -113,5 +113,5 @@ faq:
     a: Text painted the same colour as the page behind it, usually white text on a white page. It doesn't show on screen, but anyone can select, copy or search it. The tool lists it as its own kind of finding, separate from boxes.
   - q: Can I just print the redacted PDF to a new PDF instead?
     a: Printing to PDF or saving a copy often keeps the text layer, boxes and all, so the text stays recoverable. Flattening every page to an image removes the text layer but also makes the document unsearchable and inaccessible to screen readers. A proper redaction tool that deletes the content is the better fix; check its output here afterwards.
-related: [redact-pdf, pdf-to-text, pdf-inspector, protect-pdf]
+related: [find-personal-data-in-pdf, redact-pdf, pdf-to-text, pdf-inspector, protect-pdf]
 aliases: [check redaction, verify redaction pdf, redaction checker, find hidden text under black boxes, unredact test, redaction check, failed redaction, black box text, subject access request, foia, disclosure]
