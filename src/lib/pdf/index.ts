@@ -6,6 +6,7 @@
  * Errors are PdfEngineError with a stable `code`; use serializeError() when posting them back,
  * because custom Error fields do not survive structured cloning.
  */
+import { type SignatureReport, verifyPdfSignatures } from '../signature/verify.ts';
 import {
   type CompressMode,
   type CompressResult,
@@ -51,6 +52,8 @@ import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
 import { extractText, extractTextItems, type PageItems, type TextResult } from './text.ts';
 import { type ZipEntry, zipFiles } from './zip.ts';
 
+export type { RevisionChange } from '../signature/changes.ts';
+export type { CertSummary, SignatureCheck, SignatureReport } from '../signature/verify.ts';
 export type {
   CodecSource,
   CodecTarget,
@@ -177,6 +180,12 @@ export interface PdfEngine {
     opts?: { password?: string },
     onProgress?: ProgressFn,
   ): Promise<EditReport>;
+  /** Checks every digital signature and document timestamp (Verify PDF signature). */
+  verifySignatures(
+    bytes: Uint8Array,
+    opts?: { password?: string },
+    onProgress?: ProgressFn,
+  ): Promise<SignatureReport>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -234,6 +243,13 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     checkRedaction: (bytes, opts = {}, onProgress) =>
       checkRedaction(bytes, { ...opts, onProgress }),
     checkEdits: (bytes, opts = {}, onProgress) => checkEdits(bytes, { ...opts, onProgress }),
+    // qpdf decrypts only to read the names and reasons; signatures are checked on the original bytes.
+    verifySignatures: (bytes, opts = {}, onProgress) =>
+      verifyPdfSignatures(bytes, {
+        ...opts,
+        onProgress,
+        decrypt: config.qpdf ? unlock : undefined,
+      }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();
