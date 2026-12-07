@@ -165,3 +165,40 @@ export async function extractText(
     await closePdfJs(doc);
   }
 }
+
+export interface PageItems {
+  /** 1-based page number. */
+  page: number;
+  /** Page size in points, after rotation. */
+  width: number;
+  height: number;
+  /** Text runs in top-down page space; whitespace-only runs are dropped. */
+  items: PositionedText[];
+}
+
+/**
+ * Positioned text runs for each page, for tools that rebuild tables (columns need x positions,
+ * which extractText's plain text loses). Scanned pages come back with no items.
+ */
+export async function extractTextItems(
+  bytes: Uint8Array,
+  opts: { password?: string; pages?: string | number[]; onProgress?: ProgressFn } = {},
+): Promise<{ pages: PageItems[] }> {
+  const doc = await openPdfJs(bytes, { password: opts.password });
+  try {
+    const wanted = resolvePages(opts.pages, doc.numPages);
+    const pages: PageItems[] = [];
+    for (const [i, n] of wanted.entries()) {
+      opts.onProgress?.(i, wanted.length, `Reading page ${n}`);
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: 1 });
+      const items = (await getPositionedText(page)).filter((t) => t.str.trim() !== '');
+      pages.push({ page: n, width: viewport.width, height: viewport.height, items });
+      page.cleanup();
+    }
+    opts.onProgress?.(wanted.length, wanted.length, 'Done');
+    return { pages };
+  } finally {
+    await closePdfJs(doc);
+  }
+}
