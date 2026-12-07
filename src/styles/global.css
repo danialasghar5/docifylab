@@ -127,7 +127,7 @@
     max-width: 62ch;
   }
   /* Avoid one-word last lines in running text. */
-  p { text-wrap: pretty; }
+  p, li { text-wrap: pretty; }
   .prose-lab p + p { margin-top: 0.9em; }
   /* Long-form pages (about, privacy, terms): headings in the sans display face, lists and links. */
   .prose-lab h2 {
