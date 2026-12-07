@@ -9,7 +9,8 @@ interface Props {
   jsonLd?: object[];
 }
 const { title, description, jsonLd = [] } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '') || '/', Astro.site);
+// build.format 'file' makes the build-time path end in .html; canonical URLs are extensionless.
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/', Astro.site);
 ---
 <!doctype html>
 <html lang="en">
