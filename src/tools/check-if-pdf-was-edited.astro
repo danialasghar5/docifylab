@@ -1,0 +1,205 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Check for edits" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF you want to check.">
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Only needed for PDFs that ask for a password to open.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .ec-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--ec-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .ec-verdict[data-tone='strong'] { --ec-tone: var(--danger); }
+  .ec-verdict[data-tone='check'] { --ec-tone: var(--warning); }
+  .ec-verdict[data-tone='clear'] { --ec-tone: var(--ink-2); }
+  .ec-headline { font-weight: 650; }
+  .ec-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .ec-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .ec-limit { color: var(--ink-2); }
+  .ec-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .ec-list { margin-top: 0.4rem; display: grid; gap: 0.6rem; }
+  .ec-item { padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
+  .ec-item[data-strength='strong'] { box-shadow: inset 4px 0 0 var(--danger), inset 0 0 0 1px var(--line); }
+  .ec-item[data-strength='check'] { box-shadow: inset 4px 0 0 var(--warning), inset 0 0 0 1px var(--line); }
+  .ec-strength { font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
+  .ec-title { margin-top: 0.1rem; font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
+  .ec-where { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .ec-detail { margin-top: 0.35rem; font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .ec-changes { margin-top: 0.35rem; display: grid; gap: 0.2rem; padding-left: 1.1rem; list-style: disc; font-size: var(--text-sm); }
+  .ec-save-btn { margin-top: 0.5rem; }
+  .ec-help { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .ec-meta { margin-top: 0.4rem; display: grid; gap: 0.4rem; font-size: var(--text-sm); }
+  .ec-meta dt { font-weight: 600; }
+  .ec-meta dd { color: var(--ink-2); overflow-wrap: anywhere; }
+  .ec-notes { margin-top: 0.4rem; display: grid; gap: 0.4rem; padding-left: 1.1rem; list-style: disc; font-size: var(--text-sm); color: var(--ink-2); }
+</style>
+
+<script>
+  import type { EditReport, EditSignal, RevisionSummary } from '../lib/pdf';
+  import { STRENGTH_LABEL } from '../lib/pdf/edit-signals';
+  import { headline, LIMIT_NOTE, metadataRows, reportText, revisionLines, revisionTitle, signatureLines } from '../lib/workspace/edit-report';
+  import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { download, rename, setupTool } from '../lib/workspace/tool';
+
+  let uid = 0;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function section(title: string): HTMLElement {
+    const s = el('section');
+    const h = el('h3', 'ec-h', title);
+    h.id = `ec-h-${++uid}`;
+    s.setAttribute('aria-labelledby', h.id);
+    s.append(h);
+    return s;
+  }
+
+  function verdictBox(r: EditReport): { box: HTMLElement; focus: HTMLElement } {
+    const v = headline(r);
+    const box = el('section', 'ec-verdict');
+    box.dataset.tone = v.tone;
+    box.setAttribute('aria-label', 'Result of the edit check');
+    const h = el('p', 'ec-headline', v.headline);
+    h.tabIndex = -1;
+    box.append(h);
+    for (const d of v.details) box.append(el('p', '', d));
+    box.append(el('p', 'ec-limit', LIMIT_NOTE));
+    return { box, focus: h };
+  }
+
+  function signalItem(s: EditSignal): HTMLLIElement {
+    const li = el('li', 'ec-item');
+    li.dataset.strength = s.strength;
+    li.append(
+      el('p', 'ec-strength', STRENGTH_LABEL[s.strength]),
+      el('p', 'ec-title', s.title),
+      el('p', 'ec-where', s.where),
+      el('p', 'ec-detail', s.detail),
+    );
+    return li;
+  }
+
+  function signalsList(r: EditReport): HTMLElement | null {
+    if (r.signals.length === 0) return null;
+    const s = section('Signals, strongest first');
+    const ol = el('ol', 'ec-list');
+    for (const sig of r.signals) ol.append(signalItem(sig));
+    s.append(ol);
+    return s;
+  }
+
+  function savesList(r: EditReport, original: Uint8Array, name: string): HTMLElement {
+    const s = section('Saves in this file');
+    if (r.revisions.length > 1) {
+      s.append(el('p', 'ec-help', 'Each earlier save is a complete PDF inside this one. Download it to see the document as it was before the later saves.'));
+    }
+    const ol = el('ol', 'ec-list');
+    for (const rev of r.revisions) ol.append(saveItem(rev, r.revisions.length, original, name));
+    s.append(ol);
+    return s;
+  }
+
+  function saveItem(rev: RevisionSummary, total: number, original: Uint8Array, name: string): HTMLLIElement {
+    const li = el('li', 'ec-item');
+    li.append(el('p', 'ec-title', revisionTitle(rev, total)));
+    const lines = revisionLines(rev);
+    if (lines.length) {
+      const ul = el('ul', 'ec-changes');
+      for (const l of lines) ul.append(el('li', '', l));
+      li.append(ul);
+    }
+    if (rev.index < total) {
+      const btn = el('button', 'btn-quiet ec-save-btn', `Download save ${rev.index}`);
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Download the file as it was at save ${rev.index}`);
+      btn.addEventListener('click', () =>
+        download({ name: rename(name, `-save-${rev.index}-of-${total}.pdf`), bytes: original.slice(0, rev.end), type: 'application/pdf' }),
+      );
+      li.append(btn);
+    }
+    return li;
+  }
+
+  function signaturesBlock(r: EditReport): HTMLElement | null {
+    if (r.signatures.length === 0) return null;
+    const s = section('Signatures');
+    const ul = el('ul', 'ec-notes');
+    for (const l of signatureLines(r)) ul.append(el('li', '', l));
+    const p = el('p', 'ec-help', 'Only the signed byte ranges are read here. To check the certificate and whether the signed bytes still match, use ');
+    const a = el('a', '', 'Verify PDF signature');
+    a.href = '/verify-pdf-signature';
+    a.target = '_top';
+    p.append(a, '.');
+    s.append(ul, p);
+    return s;
+  }
+
+  function metadataBlock(r: EditReport): HTMLElement | null {
+    const rows = metadataRows(r);
+    const hist = r.metadata.xmp?.history ?? [];
+    if (rows.length === 0 && hist.length === 0) return null;
+    const s = section('Metadata');
+    const dl = el('dl', 'ec-meta');
+    const add = (k: string, v: string) => {
+      const d = el('div');
+      d.append(el('dt', '', k), el('dd', '', v));
+      dl.append(d);
+    };
+    for (const [k, v] of rows) add(k, v);
+    hist.forEach((e, i) =>
+      add(`XMP history ${i + 1}`, [e.action ?? 'event', e.softwareAgent, e.when].filter(Boolean).join(', ')),
+    );
+    s.append(dl);
+    return s;
+  }
+
+  function notesBlock(r: EditReport): HTMLElement | null {
+    if (r.notes.length === 0) return null;
+    const s = section('What couldn’t be read');
+    const ul = el('ul', 'ec-notes');
+    for (const n of r.notes) ul.append(el('li', '', n));
+    s.append(ul);
+    return s;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const bytes = await fileBytes(file!);
+      // The engine takes ownership of `bytes`; keep a copy to cut earlier saves from.
+      const original = bytes.slice();
+      const r = await callEngine('checkEdits', [bytes, password ? { password } : {}], progress);
+
+      const extra = el('div');
+      const { box, focus } = verdictBox(r);
+      extra.append(box);
+      for (const part of [signalsList(r), savesList(r, original, file!.name), signaturesBlock(r), metadataBlock(r), notesBlock(r)])
+        if (part) extra.append(part);
+
+      const saves = r.revisions.length;
+      return {
+        title: 'Edit check',
+        detail: `${pagesWord(r.pageCount)} · ${saves === 1 ? '1 save' : `${saves} saves`} · ${r.signals.length === 1 ? '1 signal' : `${r.signals.length} signals`}`,
+        files: [
+          {
+            name: rename(file!.name, '-edit-check.txt'),
+            bytes: new TextEncoder().encode(reportText(r, file!.name, new Date())),
+            type: 'text/plain;charset=utf-8',
+          },
+        ],
+        extra,
+        focus,
+      };
+    },
+  });
+</script>

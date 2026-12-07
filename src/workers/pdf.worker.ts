@@ -30,6 +30,7 @@ const PROGRESS_ARG: Partial<Record<keyof PdfEngine, number>> = {
   extractText: 2,
   extractTextItems: 2,
   checkRedaction: 2,
+  checkEdits: 2,
   ocr: 3,
   compress: 2,
   resize: 2,
@@ -48,7 +49,9 @@ function buffers(value: unknown, found = new Set<ArrayBuffer>(), depth = 0): Set
   return found;
 }
 
-self.onmessage = async (e: MessageEvent<{ id: number; method: keyof PdfEngine; args: unknown[] }>) => {
+self.onmessage = async (
+  e: MessageEvent<{ id: number; method: keyof PdfEngine; args: unknown[] }>,
+) => {
   const { id, method, args } = e.data;
   const call = [...args];
   const at = PROGRESS_ARG[method];

@@ -15,6 +15,7 @@ import {
   type Rasterizer,
   type TargetResult,
 } from './compress.ts';
+import { checkEdits, type EditReport } from './edit-check.ts';
 import { PdfEngineError, type ProgressFn } from './errors.ts';
 import {
   type ImageDecoder,
@@ -42,8 +43,8 @@ import {
   unlock,
 } from './qpdf.ts';
 import { type PageRange, parsePageRanges } from './ranges.ts';
-import type { RasterFormat, RenderedPage } from './render.ts';
 import { checkRedaction, type RedactionReport } from './redaction.ts';
+import type { RasterFormat, RenderedPage } from './render.ts';
 import { type ResizeOptions, type ResizeResult, resizePdf } from './resize.ts';
 import { type RotateSpec, rotatePdf } from './rotate.ts';
 import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
@@ -58,6 +59,16 @@ export type {
   Rasterizer,
   RasterPage,
 } from './compress.ts';
+export type {
+  AnnotationOverText,
+  ChangeKind,
+  EditSignal,
+  MetadataSummary,
+  RetypeFinding,
+  RevisionSummary,
+  SignatureSummary,
+  Strength,
+} from './edit-signals.ts';
 export type { PdfErrorCode, ProgressFn, SerializedError } from './errors.ts';
 export { PdfEngineError, serializeError } from './errors.ts';
 export type { ImageDecoder, OrientationOption, PageSizeOption } from './images-to-pdf.ts';
@@ -74,6 +85,7 @@ export type { PageItems, PageText, PositionedText } from './text.ts';
 export type {
   CompressMode,
   CompressResult,
+  EditReport,
   ImageInput,
   ImagesToPdfOptions,
   MergeInput,
@@ -159,6 +171,12 @@ export interface PdfEngine {
     opts?: { password?: string },
     onProgress?: ProgressFn,
   ): Promise<RedactionReport>;
+  /** Save history, metadata, fonts and covered text: signals that a PDF was changed after it was made. */
+  checkEdits(
+    bytes: Uint8Array,
+    opts?: { password?: string },
+    onProgress?: ProgressFn,
+  ): Promise<EditReport>;
   ocr(
     bytes: Uint8Array,
     pages: number[],
@@ -213,7 +231,9 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     extractText: (bytes, opts = {}, onProgress) => extractText(bytes, { ...opts, onProgress }),
     extractTextItems: (bytes, opts = {}, onProgress) =>
       extractTextItems(bytes, { ...opts, onProgress }),
-    checkRedaction: (bytes, opts = {}, onProgress) => checkRedaction(bytes, { ...opts, onProgress }),
+    checkRedaction: (bytes, opts = {}, onProgress) =>
+      checkRedaction(bytes, { ...opts, onProgress }),
+    checkEdits: (bytes, opts = {}, onProgress) => checkEdits(bytes, { ...opts, onProgress }),
     ocr: async (bytes, pages, opts = {}, onProgress) => {
       if (!config.ocr) throw new PdfEngineError('NOT_CONFIGURED', 'OCR assets are not configured.');
       const { renderPages } = await browser();
