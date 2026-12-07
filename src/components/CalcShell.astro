@@ -14,8 +14,8 @@ interface Props {
   formLabel: string;
   /** Shown instead of the results while the form has errors. */
   emptyText?: string;
-  /** "side": form beside results on wide screens; "stack": form above results. */
-  layout?: 'side' | 'stack';
+  /** "side": narrow form beside results; "even": form and results share the width (question flows); "stack": form above results. */
+  layout?: 'side' | 'even' | 'stack';
 }
 const {
   submitLabel,
@@ -24,7 +24,7 @@ const {
   layout = 'side',
 } = Astro.props;
 ---
-<div data-calc class:list={['calc options grid gap-6', layout === 'side' && 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]']}>
+<div data-calc class:list={['calc options grid gap-6', layout === 'side' && 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]', layout === 'even' && 'lg:grid-cols-2']}>
   <form data-calc-form novalidate aria-label={formLabel} class="calc-panel h-fit min-w-0">
     <div class="grid gap-4"><slot /></div>
     <p data-form-error class="field-error mt-4" hidden></p>

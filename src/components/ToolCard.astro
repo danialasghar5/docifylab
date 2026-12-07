@@ -13,8 +13,10 @@ interface Props {
   /** Processing is wired up and usable. */
   live: boolean;
   aliases?: string[];
+  /** Smaller roadmap card: icon beside the name, status read by screen readers only. */
+  compact?: boolean;
 }
-const { slug, name, summary, category, linked, live, aliases = [] } = Astro.props;
+const { slug, name, summary, category, linked, live, aliases = [], compact = false } = Astro.props;
 const filter = ['research', 'methods'].includes(category) ? 'research' : category;
 const badge = !live ? 'Coming soon' : ['research', 'methods', 'ai'].includes(category) ? 'New' : null;
 const Tag = linked ? 'a' : 'div';
@@ -26,17 +28,30 @@ const Tag = linked ? 'a' : 'div';
   data-search={[name, summary, categoryMeta[category].label, ...aliases].join(' ').toLowerCase()}
   style={`--cat: var(--cat-${category})`}
 >
-  <Tag href={linked ? `/${slug}` : undefined} class:list={['tool-card', { 'is-link': linked }]} aria-disabled={linked ? undefined : 'true'}>
+  <Tag href={linked ? `/${slug}` : undefined} class:list={['tool-card', { 'is-link': linked, 'is-compact': compact }]} aria-disabled={linked ? undefined : 'true'}>
     <span class="tool-card-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(slug, category)} /></svg>
     </span>
-    {badge && <span class:list={['tool-card-badge', { 'is-new': badge === 'New' }]}>{badge}</span>}
+    {badge && <span class:list={['tool-card-badge', { 'is-new': badge === 'New', 'sr-only': compact }]}>{badge}</span>}
     <span class="tool-card-name">{name}</span>
     <span class="tool-card-summary">{summary}</span>
   </Tag>
 </li>
 
 <style>
+  /* Compact roadmap card: one row of icon + name, summary beneath, no lift. */
+  .tool-card.is-compact {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: center;
+    align-content: start;
+    padding: 0.8rem 0.9rem;
+  }
+  .tool-card.is-compact .tool-card-icon { width: 2rem; height: 2rem; margin: 0; border-radius: 8px; grid-row: span 2; align-self: start; }
+  .tool-card.is-compact .tool-card-icon svg { width: 18px; height: 18px; }
+  .tool-card.is-compact .tool-card-name { font-size: var(--text-sm); }
+  .tool-card.is-compact .tool-card-summary { margin-top: 0.1rem; font-size: 0.8125rem; }
   .tool-card {
     position: relative;
     display: flex;
