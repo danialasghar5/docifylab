@@ -124,8 +124,10 @@
   .prose-lab {
     font-family: var(--font-serif);
     line-height: 1.65;
-    max-width: 68ch;
+    max-width: 62ch;
   }
+  /* Avoid one-word last lines in running text. */
+  p { text-wrap: pretty; }
   .prose-lab p + p { margin-top: 0.9em; }
   .btn-action {
     display: inline-flex;

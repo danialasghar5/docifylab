@@ -1,6 +1,6 @@
 name: Merge PDF
 title: Merge PDF files on your device | DocifyLab
-description: Combine PDFs into one file in your browser. Reorder files and pages, then download. Nothing is uploaded.
+description: Combine PDFs into one file in your browser. Put the files in order, then download one PDF. Nothing is uploaded.
 lede: Combine PDFs into one file, in the order you choose. Nothing is uploaded.
 summary: Combine several PDFs into one, in any order
 category: organize
@@ -12,5 +12,32 @@ steps:
   - Drop your PDFs into the tray, or choose them from your device.
   - Drag the files into the order you want. Use the keyboard if you prefer — focus a file, press Space, move with the arrow keys, press Space again.
   - Select Merge PDFs and download the combined file.
-related: [split-pdf, compress-pdf, rotate-pdf]
+sections:
+  - heading: What happens to your files
+    body: |-
+      The PDFs are combined by code running in this browser tab. They are not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your files stay on your device.
+  - heading: How the files are joined
+    body: |-
+      Every page of each file is copied, in the order shown in the tray, into one new PDF. Pages keep their own size and orientation, so a Letter page next to an A4 page stays as it was. Text stays selectable and images are not recompressed, so nothing loses quality.
+
+      If an upload form wants every page the same size, run the result through Resize PDF to A4 or US Letter. If it has a size limit, use Compress PDF afterwards.
+  - heading: Limits
+    body: |-
+      Bookmarks (the outline in a PDF reader's sidebar) are not carried over, and fillable form fields may stop working in the merged file, so fill or flatten forms first. Password-protected PDFs need to be unlocked before they can be merged; Unlock PDF does that if you know the password.
+
+      Very large files are limited by your device's memory. If a merge fails, try merging in two batches and then merging the two results.
+faq:
+  - q: How do I merge PDF files without uploading them?
+    a: Drop the PDFs into the tray, drag them into the order you want, and select Merge PDFs. The files are combined in your browser and the merged PDF downloads straight to your device.
+  - q: Can I change the order of the files?
+    a: Yes. Drag the files in the tray, or focus a file, press Space, move it with the arrow keys and press Space again. The merged PDF follows that order.
+  - q: Will merging reduce the quality of my PDFs?
+    a: No. Pages are copied as they are, with their text, images and page size unchanged.
+  - q: Can I merge password-protected PDFs?
+    a: Not directly. Unlock each file first with Unlock PDF (you need the password), then merge them.
+  - q: Is there a limit on how many PDFs I can merge?
+    a: There is no fixed limit. The practical limit is your device's memory; most phones and laptops handle dozens of ordinary documents.
+related: [split-pdf, compress-pdf, rotate-pdf, resize-pdf-to-a4, unlock-pdf]
 aliases: [combine, join, append]

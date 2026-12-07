@@ -61,7 +61,7 @@ const networkNote = {
 const jsonLd: object[] = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': ['SoftwareApplication', 'WebApplication'],
     name: t.name,
     url,
     description: t.description,
