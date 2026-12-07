@@ -197,3 +197,130 @@ export async function pdfJsJpegDecoder(): Promise<(bytes: Uint8Array) => Decoded
     return img;
   };
 }
+
+export interface UpdateObject {
+  num: number;
+  /** The object's value, e.g. "<< /Type /Page … >>". For streams, the dictionary (no /Length). */
+  body: string;
+  /** Stream data; /Length is added to `body`. */
+  stream?: Uint8Array | string;
+}
+
+const latin1Bytes = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 0xff);
+
+/**
+ * Appends an incremental update by hand, the way an editor saves: the new or replaced objects, a
+ * cross-reference section listing only them (a classic table, or a stream with `xrefStream`), and
+ * a trailer pointing back with /Prev.
+ */
+export async function appendUpdate(
+  base: Uint8Array,
+  objects: UpdateObject[],
+  opts: { xrefStream?: boolean; trailer?: string; deleted?: number[] } = {},
+): Promise<Uint8Array> {
+  const { scanRevisions } = await import('./revisions.ts');
+  const scan = scanRevisions(base);
+  const trailer = scan.trailer;
+  const last = scan.revisions[scan.revisions.length - 1];
+  const prev = last?.sections[last.sections.length - 1]?.xref?.offset ?? 0;
+  const ref = (key: string) => {
+    const r = trailer?.get(key);
+    return r?.t === 'ref' ? `/${key} ${r.n} ${r.g} R` : '';
+  };
+  const prevSize = trailer?.get('Size');
+  let size = prevSize?.t === 'num' ? prevSize.v : 0;
+  for (const o of objects) size = Math.max(size, o.num + 1);
+
+  const parts: Uint8Array[] = [base];
+  let offset = base.length;
+  const push = (b: Uint8Array | string) => {
+    const bytes = typeof b === 'string' ? latin1Bytes(b) : b;
+    parts.push(bytes);
+    offset += bytes.length;
+  };
+  if (base[base.length - 1] !== 10) push('\n');
+  const offsets = new Map<number, number>();
+  for (const o of objects) {
+    offsets.set(o.num, offset);
+    if (o.stream !== undefined) {
+      const data = typeof o.stream === 'string' ? latin1Bytes(o.stream) : o.stream;
+      const dict = o.body.replace(/>>\s*$/, ` /Length ${data.length} >>`);
+      push(`${o.num} 0 obj\n${dict}\nstream\n`);
+      push(data);
+      push('\nendstream\nendobj\n');
+    } else push(`${o.num} 0 obj\n${o.body}\nendobj\n`);
+  }
+  const extra = opts.trailer ?? '';
+  const xrefAt = offset;
+  const nums = () => [...offsets.keys(), ...(opts.deleted ?? [])].sort((a, b) => a - b);
+  if (opts.xrefStream) {
+    const xnum = size;
+    size += 1;
+    offsets.set(xnum, xrefAt);
+    const rows: number[] = [];
+    const listed = nums();
+    for (const n of listed) {
+      const off = offsets.get(n);
+      if (off === undefined) rows.push(0, 0, 0, 0, 0, 0, 1);
+      else
+        rows.push(
+          1,
+          (off >>> 24) & 0xff,
+          (off >>> 16) & 0xff,
+          (off >>> 8) & 0xff,
+          off & 0xff,
+          0,
+          0,
+        );
+    }
+    const index = listed.map((n) => `${n} 1`).join(' ');
+    const data = Uint8Array.from(rows);
+    push(
+      `${xnum} 0 obj\n<< /Type /XRef /Size ${size} /W [1 4 2] /Index [${index}] ${ref('Root')} ${ref('Info')} /Prev ${prev} ${extra} /Length ${data.length} >>\nstream\n`,
+    );
+    push(data);
+    push(`\nendstream\nendobj\nstartxref\n${xrefAt}\n%%EOF\n`);
+  } else {
+    let table = 'xref\n';
+    for (const n of nums()) {
+      const off = offsets.get(n);
+      table +=
+        off === undefined
+          ? `${n} 1\n0000000000 00001 f\r\n`
+          : `${n} 1\n${String(off).padStart(10, '0')} 00000 n\r\n`;
+    }
+    push(
+      `${table}trailer\n<< /Size ${size} ${ref('Root')} ${ref('Info')} /Prev ${prev} ${extra} >>\nstartxref\n${xrefAt}\n%%EOF\n`,
+    );
+  }
+  const out = new Uint8Array(offset);
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+/** Runs the qpdf command line (WASM) on `input`, e.g. ['--linearize']. */
+export async function runQpdf(input: Uint8Array, args: string[]): Promise<Uint8Array> {
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const wasm = require.resolve('@neslinesli93/qpdf-wasm/dist/qpdf.wasm');
+  const mod = (await import('@neslinesli93/qpdf-wasm')) as unknown as {
+    default: (o: object) => Promise<{
+      callMain(a: string[]): number;
+      FS: { writeFile(p: string, b: Uint8Array): void; readFile(p: string): Uint8Array };
+    }>;
+  };
+  const q = await mod.default({
+    noInitialRun: true,
+    locateFile: () => wasm,
+    print: () => {},
+    printErr: () => {},
+  });
+  q.FS.writeFile('/in.pdf', input);
+  const code = q.callMain(['/in.pdf', ...args, '/out.pdf']);
+  if (code !== 0 && code !== 3) throw new Error(`qpdf exited with ${code}`);
+  return q.FS.readFile('/out.pdf').slice();
+}

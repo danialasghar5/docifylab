@@ -1,0 +1,115 @@
+name: Check if PDF was edited
+title: Check if a PDF was edited after it was made | DocifyLab
+description: "Find signs a PDF was changed after it was made: later saves, cover-ups, font subsets and metadata, each with where it came from. Nothing is uploaded."
+lede: See the signs that a PDF was changed after it was first made, and where in the file each one comes from. Nothing is uploaded.
+summary: Find signs a PDF was changed after it was made, with their source
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+steps:
+  - Drop the PDF you received into the tray, or choose it from your device. If it asks for a password to open, enter it.
+  - Select Check for edits. The file's save history, metadata, fonts and page drawings are read in your browser.
+  - Read the headline. It counts the signals found by strength, and says how many times the file was saved.
+  - Look at each signal, strongest first. It says what was found, where in the file it came from, and the usual innocent causes.
+  - Open the list of saves. For a file saved more than once, download an earlier save to see what the document looked like before the later changes.
+  - Download the report to keep a record of the check. If anything matters, ask the sender for the original download from its source.
+sections:
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. The document, its metadata and every earlier version found inside it stay on your device: nothing is uploaded to DocifyLab or to anyone else.
+
+      The check runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files, so it cannot contact any other site. That matters for the documents people usually check, such as bank statements, payslips, tenancy references and medical letters, which are exactly the files you should not hand to an upload service to judge.
+  - heading: What the check looks at
+    body: |-
+      The save history. A PDF that is edited and saved "incrementally" keeps its original bytes and adds the changes to the end, with a new cross-reference section and a new end-of-file marker. The tool scans the raw bytes for every startxref and %%EOF pair, reads each cross-reference section (classic tables, cross-reference streams and hybrid files that have both) and follows the /Prev chain back to the start. For every save after the first it lists what that save added or replaced: page content, pages, fonts, images, annotations by type, form field values, signatures and validation data, metadata and document structure. It also offers each earlier save as a download, because the bytes up to an earlier %%EOF are a complete PDF: the document as it was at that save. Linearized files, made for fast web view, are written with two cross-reference sections in one go; the tool reads the linearization dictionary and counts them as one save.
+
+      Signed, then changed. A digital signature covers a byte range. When the file goes on past the end of that range, something was saved after signing. The tool lists what those later saves changed. Only the byte range is read here: checking the certificate and the hash is a separate tool, Verify PDF signature.
+
+      Metadata. A PDF can keep its properties twice: in the Info dictionary and in XMP metadata. The tool compares the two copies of Producer, Creator and the dates, measures the gap between the creation and modification dates, lists any XMP history entries (each saved or converted action, the software that did it and when), and compares the two strings of the file ID in the trailer.
+
+      Fonts. Programs that make PDFs normally embed one subset of each font, named with a six-letter prefix such as ABCDEF+Arial. The same font appearing as two subsets on one page, or a page that mixes an embedded and a non-embedded version of the same family, is typical of text typed in later by an editor.
+
+      Cover and retype. Each page is drawn in memory, using the same paint-order engine as Check PDF redaction, to find a box in the page's background colour (usually white) drawn over text that was already there, with new text drawn on top of it. The tool also lists FreeText and Stamp annotations sitting on top of page text, because text added as an annotation can look exactly like the page.
+  - heading: How strong each signal is
+    body: |-
+      Every signal gets one of three strengths from the fixed rules below. Strong means the file contains the kind of change an edit to the visible content leaves behind. Worth checking means the file was saved or rewritten in a way that can come from an edit or from ordinary handling; look at it alongside the other signals. Common and usually innocent means the signal turns up in a large share of unedited files, and is listed so that nothing is hidden from you.
+
+      The rules are applied in this order, and a signal takes the first rule that fits it.
+    formula:
+      - 'Later save: a save after the first replaced or added a page content stream, or added a page → strong'
+      - 'Later save: a save after the first added or replaced fonts or images, but no page content → worth checking'
+      - 'Later save: a save after the first changed only annotations, form field values, signatures, validation data, metadata or document structure → common and usually innocent'
+      - 'Signed, then changed: a save after a signature changed page content → strong'
+      - 'Signed, then changed: a save after a signature added fonts, images or other objects → worth checking'
+      - 'Signed, then changed: saves after a signature only filled form fields, added annotations, signatures or validation data → common and usually innocent'
+      - 'Cover and retype: a box in the page colour over existing text, with new text on top, and the page content changed in a later save → strong'
+      - 'Cover and retype: the same, all in one save → worth checking'
+      - 'Annotation over text: a FreeText or Stamp annotation sits on top of page text → worth checking'
+      - 'Font subsets: one page uses the same font as two or more subsets, and one was added in a later save → strong'
+      - 'Font subsets: one page uses the same font as two or more subsets → worth checking'
+      - 'Font subsets: the same font is embedded as different subsets on different pages only → common and usually innocent'
+      - 'Mixed embedding: one page uses embedded and non-embedded versions of the same font family → worth checking'
+      - 'Two metadata copies disagree: Producer, Creator or dates differ between the Info dictionary and XMP → worth checking'
+      - 'Dates: the modification date is more than a minute after the creation date, or before it → worth checking'
+      - 'File ID: the two /ID strings in the trailer differ → worth checking'
+      - 'XMP history: a later history entry names different software from the first → worth checking'
+      - 'XMP history: history entries from the same software → common and usually innocent'
+      - 'Producer and Creator: Producer names different software from Creator → common and usually innocent'
+    after: |-
+      Dates within one minute of each other count as the same moment, because programs often stamp the two dates a few seconds apart. A text box counts as covered when the box hides at least half of each character, the same threshold the redaction check uses.
+  - heading: Worked example
+    body: |-
+      This is a test file built for the tool's own test suite. A one-page statement was saved once by a program calling itself Statement Writer 4.2, on 3 March 2025 at 09:00 UTC, with the line "Closing balance 1,480.50". A second save was then added to the end of the file, the way a PDF editor saves: a new content stream that paints a white box over 1,480.50 and draws 8,480.50 on top, a font for the new text, rewritten document properties that name Example PDF Editor 9.1 as the producer with a modification date of 5 March at 14:30, and a new file ID. These are the summary lines the tool prints for that file, word for word; a test runs the check on the file and fails if any line here differs.
+    formula:
+      - '5 signals found: 2 strong, 2 worth checking, 1 common and usually innocent.'
+      - 'Strong: Save 2 changed what page 1 draws.'
+      - 'Strong: On page 1, a white box covers the text “1,480.50”, and “8,480.50” is drawn on top of it.'
+      - 'Worth checking: The modification date is 2 days 5 hours 30 minutes after the creation date (created 2025-03-03 09:00 UTC, modified 2025-03-05 14:30 UTC).'
+      - 'Worth checking: The two file ID strings differ.'
+      - 'Common and usually innocent: Producer says it was last written by “Example PDF Editor 9.1”, but the document was created with “Statement Writer 4.2”.'
+      - "Save 2: Page content: 1 new content stream drawn on top of page 1's 1 earlier stream"
+      - 'Save 2: Pages: page settings rewritten for page 1'
+      - 'Save 2: Fonts: Helvetica added'
+      - 'Save 2: Metadata: document properties (Info dictionary) replaced'
+    after: |-
+      The file is 2,125 bytes. Save 1 is bytes 0 to 1,222 and save 2 adds the 903 bytes from 1,222 to 2,125. Downloading save 1 gives the 1,222-byte file that shows the closing balance as 1,480.50.
+
+      Read the signals together. The two strong ones point at the same place: page 1 gained a second content stream in a later save, and that stream covers an amount and writes a different one. The dates and the file ID say the file was saved again two days after it was made, which on its own could be a re-save in a viewer. The Producer and Creator difference is the weakest: it is how many ordinary PDFs are made.
+  - heading: Innocent causes
+    body: |-
+      Many ordinary actions leave signals, and some remove them. Opening a PDF and saving it in a viewer can add a save, rewrite the producer and the modification date, and change the second file ID. Filling in a form, adding a comment or a highlight, and signing all add saves; the rules rate saves that only touch annotations, form fields, signatures and metadata as common and usually innocent.
+
+      Compressing, optimising, merging, splitting or "printing to PDF" rewrite the whole file. That removes the save history, so a document that was edited and then compressed can show no later saves at all, while its fonts, dates and producer change. Merged documents often carry several subsets of the same font, one from each source file. Some document systems draw a white box over a template placeholder and print the value on top, which looks like cover and retype in a single save; that is why the single-save case is rated worth checking, not strong. Some programs write two different file ID strings from the start, and many name a different Producer and Creator because one program writes the content and another writes the PDF.
+  - heading: Limits
+    body: |-
+      Scans, photos and flattened prints have no text and usually no editing history, so most of these signals cannot appear in them. The tool says when no page has a text layer. An image of a document can be edited in a photo editor and then turned into a PDF without leaving any trace this check can see.
+
+      Every signal here can be avoided by someone who knows the format: a skilled person can rebuild a clean file in one save with matching metadata and fonts. Metadata is just text that any editor can rewrite, so dates and producer names are claims, not records. The check reads the file's structure and drawing instructions; it does not compare the numbers on a statement with each other (a running balance), compare the document with another copy, or judge whether the content is true.
+
+      So the result is a list of signals found in this file, not a ruling. No signals is not proof the file is original, and a strong signal is not proof that anyone acted in bad faith. For anything that matters, ask the sender for the original download from the source, such as the bank's portal or the payroll system, or ask the issuer to confirm the document directly.
+  - heading: What to do with the result
+    body: |-
+      Start with the strong signals and the page they name. Download the earlier save the signal points to and open it next to the file you were sent; if a number or a name differs, you have found exactly what changed and when it was added. Keep the downloaded report with your records: it lists the file size, each save's byte range, every signal and where it came from.
+
+      If the file was signed, check the signature itself with Verify PDF signature, which checks the certificate and whether the signed bytes still match. If the document is a statement, a payslip or a reference letter, the most reliable next step is not another tool: ask for the file again, straight from the source, or for the issuer to confirm it.
+faq:
+  - q: How can I tell if a PDF has been edited?
+    a: Drop it into this tool and select Check for edits. It reads the file's save history, metadata, fonts and page drawings, and lists every signal it finds with a strength and where in the file it came from. The strongest sign is a later save that changed what a page draws, especially a box in the page colour covering old text with new text on top.
+  - q: How do I check if a bank statement PDF was edited?
+    a: Check the statement here and look for strong signals first, such as a later save that changed page content, or an amount covered by a white box and retyped. Statements downloaded from a bank are usually saved once, so a later save is worth asking about. Whatever the result, the reliable check is to ask for the statement again straight from the bank's portal, or to have the bank confirm it.
+  - q: Can you tell if a PDF was altered after it was signed?
+    a: Yes, when the change was saved as a later save, which is how signed PDFs are normally changed. The signature covers a byte range, and if the file continues past it, the tool lists what the later saves changed. Form filling, comments and further signatures after signing are normal; a change to page content is the strong signal. To check the signature's certificate and hash, use Verify PDF signature.
+  - q: What does the PDF modification date tell me?
+    a: Only that a program said the file was saved at that time. The tool shows the creation and modification dates, the gap between them, and whether the copy in the XMP metadata agrees. A gap means something saved the file again, which may be an edit or a simple re-save; dates are text that any editor can change, so treat them as claims.
+  - q: If no signals are found, is the PDF original?
+    a: Not necessarily. No signals means this check found none of the traces it looks for. A file rebuilt in one save, a scan, or a document edited before it was turned into a PDF can show none. Ask the sender for the original download from the source if it matters.
+  - q: Why does a PDF I never edited show signals?
+    a: Ordinary actions leave signals. Saving in a viewer, filling in a form, signing, compressing or merging can add a save, change the producer and dates, or bring in extra font subsets. That is why each signal has a strength, and why the rules rate saves that only touch form fields, comments, signatures and metadata as common and usually innocent.
+  - q: Can I see what the PDF looked like before it was changed?
+    a: Often, yes. When a file was saved incrementally, its earlier saves are still inside it. The tool offers each earlier save as its own PDF, cut from the file at that save's end-of-file marker, so you can open it and compare. Files that were rewritten in one go, such as compressed or merged ones, have no earlier saves to recover.
+  - q: Is my file uploaded?
+    a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site. Nothing about the file, including what the check finds, leaves your device.
+related: [verify-pdf-signature, pdf-inspector, check-pdf-redaction, find-personal-data-in-pdf, statement-to-csv, unlock-pdf]
+aliases: [was this pdf edited, pdf edited check, detect pdf edits, pdf modification date, pdf metadata, incremental update, pdf revisions, earlier version, altered pdf, bank statement check, payslip check, document verification, pdf forensics]

@@ -41,5 +41,5 @@ faq:
     a: It shows whether the file claims to be PDF/A, and which part and level. That claim is not a full compliance check.
   - q: Is my PDF uploaded for inspection?
     a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
-related: [compress-pdf, pdf-to-text, protect-pdf, split-pdf]
+related: [check-if-pdf-was-edited, compress-pdf, pdf-to-text, protect-pdf, split-pdf]
 aliases: [pdf info, check pdf, fonts embedded, page size, metadata, pdf version, is it scanned, pdf/a]

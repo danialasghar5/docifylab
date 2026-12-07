@@ -145,7 +145,7 @@ function nameOf(v: unknown): string | null {
   return v instanceof PDFName ? v.decodeText() : null;
 }
 
-function fontReport(doc: PDFDocument, dict: PDFDict): FontReport {
+export function fontReport(doc: PDFDocument, dict: PDFDict): FontReport {
   const ctx = doc.context;
   const type = nameOf(dict.get(PDFName.of('Subtype'))) ?? 'Unknown';
   const name =
