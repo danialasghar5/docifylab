@@ -13,6 +13,8 @@ export const categories = [
   'convert',
   'edit',
   'security',
+  'verify',
+  'portal',
   'research',
   'methods',
   'ai',

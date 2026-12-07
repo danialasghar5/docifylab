@@ -16,10 +16,14 @@ const filters = [
   ['optimize', 'Optimize PDF'],
   ['convert', 'Convert PDF'],
   ['edit', 'Edit PDF'],
-  ['security', 'PDF Security'],
+  ['security', 'Security & checks'],
+  ['portal', 'Portal & ID'],
   ['research', 'Research Lab'],
   ['ai', 'AI Intelligence'],
 ] as const;
+// A pill appears only once its category has a tool (live or planned).
+const pillOf = (c: string) => (c === 'methods' ? 'research' : c === 'verify' ? 'security' : c);
+const shownFilters = filters.filter(([k]) => k === 'all' || cards.some((c) => pillOf(c.category) === k));
 
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonLd = [
@@ -52,7 +56,7 @@ const jsonLd = [
     <h2 id="tools-heading" class="sr-only">All tools</h2>
     <div class="sticky top-0 z-10 -mx-5 flex flex-col gap-3 bg-bg/95 px-5 py-4 backdrop-blur md:-mx-8 md:px-8 lg:flex-row lg:items-center">
       <div role="toolbar" aria-label="Filter tools by category" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
-        {filters.map(([key, label]) => (
+        {shownFilters.map(([key, label]) => (
           <button type="button" data-filter-pill={key} aria-pressed={key === 'all' ? 'true' : 'false'} class="pill shrink-0">{label}</button>
         ))}
       </div>

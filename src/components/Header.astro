@@ -11,7 +11,7 @@ const pick = (slugs: string[]) => slugs.map((s) => bySlug.get(s)).filter((t): t 
 
 const direct = pick(['merge-pdf', 'split-pdf', 'compress-pdf']);
 const convertTo = pick(['jpg-to-pdf', 'scan-to-pdf', 'ocr-pdf']);
-const convertFrom = pick(['pdf-to-jpg', 'pdf-to-png', 'pdf-to-text', 'pdf-to-markdown', 'pdf-table-to-csv', 'pdf-to-pdfa']);
+const convertFrom = pick(['pdf-to-jpg', 'pdf-to-png', 'pdf-to-text', 'pdf-to-markdown', 'pdf-table-to-csv', 'statement-to-csv', 'pdf-to-pdfa']);
 const references = pick(['check-references', 'pdf-to-bibtex', 'extract-references-from-pdf', 'reference-converter', 'manuscript-checker', 'academic-formatter']);
 const calculators = catalog.filter((t) => t.category === 'methods');
 const labels: Record<string, string> = { 'extract-references-from-pdf': 'Extract references' };
@@ -22,6 +22,8 @@ const groups: { title: string; cats: Category[] }[] = [
   { title: 'Convert', cats: ['convert'] },
   { title: 'Edit', cats: ['edit'] },
   { title: 'Security', cats: ['security'] },
+  { title: categoryMeta.verify.label, cats: ['verify'] },
+  { title: categoryMeta.portal.label, cats: ['portal'] },
   { title: 'Research Lab', cats: ['research'] },
   { title: categoryMeta.methods.label, cats: ['methods'] },
   { title: 'AI Lab', cats: ['ai'] },

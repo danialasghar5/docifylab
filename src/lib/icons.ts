@@ -35,6 +35,8 @@ const paths = {
   docCheck: 'M6 3h9l4 4v14H6z M9 14l2 2 4-4',
   format: 'M4 6h16 M4 10h10 M4 14h16 M4 18h10',
   spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z',
+  verify: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4',
+  id: 'M3 6h18v12H3z M8 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M5 16a3 3 0 0 1 6 0 M14 10h4 M14 14h3',
   flow: 'M4 5h5v5H4z M15 14h5v5h-5z M9 7.5h2.5a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2',
 } as const;
 
@@ -86,6 +88,8 @@ const byCategory: Record<Category, IconName> = {
   convert: 'swap',
   edit: 'sign',
   security: 'lock',
+  verify: 'verify',
+  portal: 'id',
   research: 'check',
   methods: 'calculator',
   ai: 'spark',
