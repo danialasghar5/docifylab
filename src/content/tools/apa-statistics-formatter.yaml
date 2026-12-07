@@ -12,14 +12,61 @@ steps:
   - Enter the values from your statistics output, including degrees of freedom and the exact p value.
   - Copy the formatted result with italics, or as plain text.
 sections:
-  - heading: The APA 7 rules applied
+  - heading: What each statistic looks like
     body: |-
-      Statistical symbols written with Latin letters are italic: t, F, p, r, M, SD, N, d. Greek letters such as χ², η² and α are not. Values that cannot be larger than 1, such as p, r, η² and α, have no zero before the decimal point; others, such as d and t, keep it.
+      These are the formatter's own outputs for its built-in examples, with the default of two decimal places. Choose Use next to any example on the page to load it into the form.
+    formula:
+      - t(28) = 2.45, p = .021
+      - t(41.27) = −3.10, p = .003          Welch's t-test, fractional df
+      - F(2, 57) = 5.12, p = .009
+      - χ²(1, N = 120) = 7.84, p = .005
+      - r(98) = .34, p < .001
+      - M = 3.46, SD = 0.80
+      - d = 0.45, 95% CI [0.12, 0.78]
+      - α = .87
+    after: |-
+      The degrees of freedom and N are optional where APA allows them to be left out: r can be written without df, and χ² without N. The p value is optional for t, F, χ² and r, so you can format the statistic alone and add p yourself.
+  - heading: Italics and symbols
+    body: |-
+      Statistical symbols written with Latin letters are italic: t, F, p, r, M, SD, N, d, g, V and the R in R². Greek letters are not italic: χ², η², ω², α and Δ. Abbreviations such as CI and OR are not italic either, and neither are the numbers.
 
-      p values are given exactly to three decimals, and anything below .001 is written p < .001, never p = .000. Degrees of freedom are whole numbers unless a correction such as Welch's makes them fractional, in which case two decimals are shown. Negative values use a true minus sign. Confidence intervals are written 95% CI [0.20, 1.00].
+      Partial eta squared is written η with a subscript p and a superscript 2. Copy with italics keeps both the italics and the subscript when you paste into Word or Google Docs. Copy as plain text drops the formatting, so you would need to italicise the symbols yourself and the subscript p becomes an ordinary letter.
+  - heading: Leading zeros
+    body: |-
+      APA 7 drops the zero before the decimal point for values that cannot be larger than 1, and keeps it for everything else. The formatter applies this per statistic.
+    formula:
+      - "No leading zero: p, r, η², η²p, ω², Cramér's V, R², Cronbach's α"
+      - "Leading zero kept: t, F, χ², M, SD, d, g, Glass's Δ, odds ratio"
+      - r = −.35       η²p = .15       R² = .31       V = .26
+      - d = 0.45       M = 3.46        SD = 0.80      OR = 2.67
+    after: |-
+      A confidence interval follows its statistic: r = .30, 95% CI [.10, .48], but d = 0.45, 95% CI [0.12, 0.78]. When you format a confidence interval on its own, choose whether to keep the zero, because the formatter cannot tell what the interval belongs to. It also refuses values that break the rule they depend on: an r or bounded effect size larger than 1 in absolute value, an odds ratio of 0 or less, or a confidence interval with only one limit or with the lower limit above the upper.
+  - heading: p values
+    body: |-
+      Exact p values are given to three decimals by default. Anything below .001 is written p < .001, never p = .000. Values that would round to 1 are written p > .999. In a t, F, χ² or r result, p always uses three decimals; the decimal setting changes only the statistic.
+
+      When you format a p value on its own you can choose two decimals instead. Values below .01 then still get three decimals, so a small p never prints as .00.
+    formula:
+      - 0.0004 → p < .001
+      - 0.001 → p = .001
+      - "0.021 → p = .021      (two decimals: p = .02)"
+      - "0.0049 → p = .005     (two decimals: p = .005)"
+      - "0.0451 → p = .045     (two decimals: p = .05)"
+      - "0.9996 → p > .999     (two decimals: p > .99)"
+    after: |-
+      The 0.0451 row shows the risk of two-decimal p values: a result below .05 is displayed as p = .05. Use three decimals near the threshold, which APA 7 allows, and enter the exact p from your output rather than a rounded one.
+  - heading: Decimals, rounding and signs
+    body: |-
+      The statistic is shown to two decimals by default, or three if you choose. Rounding is half away from zero and avoids binary floating-point errors, so 1.005 becomes 1.01 rather than 1.00, as a hand calculation would give.
+
+      Negative values use a true minus sign (−, U+2212), not a hyphen. A value that rounds to zero loses its sign, so −0.004 prints as 0.00, not −0.00.
+
+      Degrees of freedom are printed as whole numbers when they are whole. Fractional degrees of freedom, such as those from Welch's t-test or a Greenhouse–Geisser correction, are shown to two decimals: F(1.86, 52.10) = 3.20. Chi-square degrees of freedom and N must be whole numbers. The confidence level is printed as you enter it, with up to one decimal, such as 90% CI or 99.9% CI.
   - heading: Limits
     body: |-
-      The formatter only formats the numbers you give it; it does not check that they came from the right test. Copy values from your statistics output rather than retyping rounded ones, so the rounding happens once. Some journals and departments have their own variations, such as two-decimal p values; follow them where they differ.
+      The formatter only formats the numbers you give it; it does not check that they came from the right test or that the p value matches the statistic and degrees of freedom. Copy values from your statistics output rather than retyping rounded ones, so the rounding happens once.
+
+      Some journals and departments have their own variations, such as two-decimal p values, italic Greek letters or a different confidence interval layout; follow them where they differ. The rules here follow the APA Publication Manual, 7th edition (2020), chapter 6.
 faq:
   - q: How do I report a t-test in APA 7?
     a: Give the group means and SDs, then the test, for example t(98) = 2.99, p = .004, d = 0.60. t, p and d are italic, the degrees of freedom are in brackets, and p has no leading zero.
@@ -33,5 +80,9 @@ faq:
     a: Latin-letter symbols such as t, F, p, r, M, SD, N, n and d. Greek letters, abbreviations like CI, and the numbers themselves are not italic.
   - q: How do I report a confidence interval?
     a: Put the level, then the lower and upper limits in square brackets, for example 95% CI [0.20, 1.00]. Use the same number of decimals as the statistic it belongs to.
+  - q: How do I report Welch's t-test degrees of freedom?
+    a: Give the Welch–Satterthwaite degrees of freedom to two decimals, for example t(41.27) = −3.10, p = .003. The formatter does this automatically when the df you enter is not a whole number.
+  - q: Why does my pasted result lose its italics?
+    a: Copy as plain text has no formatting to keep, and plain-text boxes drop it even from a rich copy. Use Copy with italics, which copies the result as formatted text as well, and paste into Word or Google Docs with the normal paste command rather than a paste-as-plain-text option.
 related: [effect-size-calculator, statistical-test-selector, cronbach-alpha-calculator, sample-size-calculator]
 aliases: [apa format statistics, apa 7 results, report t test, p value format, apa italics]

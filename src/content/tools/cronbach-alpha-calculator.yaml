@@ -15,14 +15,63 @@ steps:
 sections:
   - heading: How alpha is calculated
     body: |-
-      Alpha is k / (k − 1) × (1 − Σ item variances / variance of total scores), where k is the number of items (Cronbach, 1951). The calculator shows both variances and the substitution. Standardized alpha uses the average correlation between items instead, k × r̄ / (1 + (k − 1) × r̄). Report it when items use different response scales.
+      Alpha compares the variance of each item with the variance of respondents' total scores (Cronbach, 1951). If the items measure the same thing, people who score high on one tend to score high on the others, the total varies much more than the items do separately, and alpha approaches 1.
 
-      Respondents with any missing answer are left out (listwise deletion), and the number left out is shown. Reverse-coded items are rescored as (minimum + maximum) − answer before anything is calculated.
+      Variances use the n − 1 denominator. Alpha is a ratio, so the result is the same as SPSS RELIABILITY and the raw alpha in R's psych package. Standardized alpha uses the average correlation between items instead of their variances; it is what alpha would be if every item had the same variance, so report it when items use different response scales.
+    formula:
+      - α = k / (k − 1) · (1 − Σs²ᵢ / s²ₓ)
+      - "  k = number of items, s²ᵢ = variance of item i, s²ₓ = variance of the total scores"
+      - α_std = k · r̄ / (1 + (k − 1) · r̄)
+      - "  r̄ = mean correlation between all pairs of items"
+      - x′ = (min + max) − x   (reverse-coded items, before anything else)
+      - r(i, X − i) = correlation of item i with the total of the other items
+      - α(−i) = alpha recomputed without item i
+  - heading: Worked example with the built-in data
+    body: |-
+      Choose "Use example data" to load 15 respondents answering five items on a 1–5 scale, with Q3 negatively worded. The tool sets the scale to 1–5 and ticks Q3 as reverse-coded, then shows this working.
+    formula:
+      - Q3 rescored as (1 + 5) − x
+      - k = 5, n = 15, Σs²ᵢ = 7.5143, s²ₓ = 32.7143
+      - α = 5 / 4 × (1 − 7.5143 / 32.7143) = 0.9629 → α = .96
+      - r̄ = 0.8426,  α_std = 5 × 0.8426 / (1 + 4 × 0.8426) = 0.964
+      - Item–total r from .850 (Q2) to .954 (Q1); α if deleted .944 to .961
+    after: |-
+      The result is conventionally "excellent", but the tool also warns that only 15 respondents were used and that alpha above .95 may mean some items are redundant. Both warnings matter more than the label.
+
+      Untick Q3 and the same data give α = .36 ("unacceptable"). Q3's corrected item–total correlation becomes −.927, it is flagged "Negative item–total r: check reverse coding" and "Alpha rises without this item", and alpha if Q3 is deleted is .949. That pattern, one strongly negative item whose removal sends alpha up, is the usual sign of a forgotten reverse-scored item rather than a bad item.
+  - heading: Reading the item table
+    body: |-
+      Each item gets its mean, SD, corrected item–total correlation and alpha if deleted. The Check column flags an item when its corrected item–total correlation is negative (check the reverse coding), when it is below .30, when alpha would rise by more than .01 without it, or when everyone gave the same answer, which makes its correlations undefined.
+
+      The corrected item–total correlation leaves the item out of the total, so an item is not correlated with itself. Values of about .30 or more are a common rule of thumb for an item that fits the scale. A low value can mean the item measures something else, was worded ambiguously, or has little spread because nearly everyone agreed with it.
+
+      "Copy table" copies the table as tab-separated text and as a simple HTML table, so it pastes as a table into Word, Google Docs or a spreadsheet.
+  - heading: Interpretation bands and their source
+    body: |-
+      The headline label follows George and Mallery (2003, p. 231): .90 and above "excellent", .80 "good", .70 "acceptable", .60 "questionable", .50 "poor" and below .50 "unacceptable". The tool always shows these as "conventionally described as", with a caution, because they are conventions from a textbook, not standards.
+
+      Labels such as "acceptable" for .70 and "good" for .80 say nothing about your use. A scale used to make decisions about individuals needs higher reliability than one used to compare group averages in research. Alpha rises as you add items, so a long scale can pass .80 without measuring a single thing, and a short scale of three or four items can be useful below .70. Very high values, above about .95, often mean some items repeat each other.
+  - heading: Assumptions behind alpha
+    body: |-
+      Alpha assumes every item measures the same single construct with roughly equal strength and that item errors are unrelated. When items differ in how strongly they reflect the construct, alpha underestimates reliability; when errors are related, for example items that share wording, it can overestimate it (Cortina, 1993; McNeish, 2018).
+
+      Alpha is not evidence that the scale is unidimensional or valid. If you want to show the items measure one construct, run a factor analysis. Many methodologists now recommend reporting McDonald's omega alongside or instead of alpha; this tool does not calculate omega.
+
+      Calculate alpha separately for each subscale. Alpha for a whole questionnaire made of several distinct subscales is hard to interpret.
+  - heading: Pasting data and missing answers
+    body: |-
+      Paste straight from a spreadsheet, or choose a CSV, TSV or text file of up to 5 MB. Tabs, commas, semicolons and spaces are recognised, a first row containing words is used as item names, and decimal commas such as 3,5 are read as 3.5.
+
+      Blank cells and the codes NA, N/A, NaN, null, missing, #N/A, ".", "-" and "?" count as missing. Any other text in a data cell is treated as missing and listed in a warning with its row and column, so you can fix typos. Respondents with any missing answer are left out (listwise deletion), and the number left out is shown. If many are missing, the remaining respondents may not represent your sample.
+
+      Reverse-coded items are rescored as (minimum + maximum) − answer. If you do not enter the scale limits, the tool uses the lowest and highest values in your data and says so; set the limits if some answer options were never used. If you have marked reverse-coded items and an answer falls outside the limits you enter, the tool stops and asks you to check the limits or the data.
+
+      The file is read by your browser on your device and the calculation runs in this page; your scores are not uploaded.
   - heading: Reading the result honestly
     body: |-
-      Labels such as "acceptable" for .70 and "good" for .80 are conventions from textbooks, not standards. Alpha rises as you add items, so a long scale can pass .80 without measuring a single thing, and a short scale can be useful below .70. Very high values, above about .95, often mean some items repeat each other.
+      Report alpha to two decimals without a leading zero, with the number of items and respondents, for example α = .86. The methods sentence does this and notes how many items were reverse-scored.
 
-      Alpha is not evidence that the scale is unidimensional or valid. If you want to show the items measure one construct, run a factor analysis. Remove items for content reasons, not only because alpha would rise without them.
+      Remove items for content reasons, not only because alpha would rise without them. If you do drop an item, report which one and why, and expect reviewers to ask. Alpha from fewer than about 30 respondents is unstable; the tool warns below 30.
 faq:
   - q: What is a good Cronbach's alpha?
     a: Values of .70 or higher are usually called acceptable and .80 or higher good, following George and Mallery (2003). These are rules of thumb. Report the value and the number of items, and judge it against how the scale will be used.
@@ -36,5 +85,9 @@ faq:
     a: Write alpha with the Greek letter and no leading zero, for example "The 10-item scale showed good internal consistency, α = .86." Give the number of items and, if relevant, the number of respondents and any reverse-scored items.
   - q: How many respondents do I need?
     a: There is no single rule, but alpha is unstable below about 30 respondents. The calculator warns when the sample is small. Pilot studies often use 30 to 50 people.
+  - q: Does a high alpha mean my scale measures one thing?
+    a: No. Alpha can be high for a scale that measures two related constructs, especially if it has many items. Use exploratory or confirmatory factor analysis to check dimensionality, then calculate alpha for each factor.
+  - q: Will this give the same result as SPSS?
+    a: Yes for alpha, standardized alpha, corrected item–total correlations and alpha if item deleted, as long as the same respondents are included. SPSS also uses listwise deletion by default. Differences usually come from missing-value codes or reverse scoring done differently.
 related: [sample-size-calculator, apa-statistics-formatter, effect-size-calculator, statistical-test-selector]
 aliases: [reliability, internal consistency, alpha if item deleted, item total correlation, questionnaire reliability]

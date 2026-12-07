@@ -15,14 +15,75 @@ steps:
 sections:
   - heading: How the recommendation is made
     body: |-
-      The selector follows the decision charts used in standard statistics textbooks. It asks about your aim, the type of outcome, the number of groups, whether observations are paired and whether the data look roughly normal. Each answer leads to one test, so you can see the path that produced the recommendation.
+      The selector is a fixed decision tree based on the charts in standard statistics textbooks, mainly Field (2018). It asks about your aim first, then the type of outcome, the number of groups, whether the same people were measured more than once and, for continuous outcomes, whether the usual assumptions look reasonable. Every path ends at exactly one test, out of 24, and the answers you gave are listed above the question so you can change any of them.
 
-      Every result lists a nonparametric or robust alternative and says when to prefer it, the assumptions to check, the effect size to report and an APA 7 template with placeholders for your numbers.
+      Each result gives the test's purpose, an alternative and when to prefer it, the assumptions to check, the effect size to report and an APA 7 template with placeholders for your numbers. The alternative is usually a nonparametric or robust test; when the recommendation is already nonparametric, the alternative is often the parametric test to use if your groups turn out large enough or your data normal enough.
+
+      Your answers are saved in the page address, so you can bookmark a result or send the link to a supervisor and it reopens at the same recommendation.
+  - heading: Comparing groups with a continuous outcome
+    body: |-
+      A continuous outcome is a score on an interval or ratio scale, such as a test score, income or the total of a multi-item scale. These are the paths the selector follows, with the alternative it offers for each.
+    formula:
+      - 1 group vs a known value, roughly normal → one-sample t-test (alt. one-sample Wilcoxon)
+      - 1 group vs a known value, not normal or unsure → one-sample Wilcoxon signed-rank (alt. sign test)
+      - 2 independent groups, normal, similar variances → Student's t-test (alt. Mann–Whitney U)
+      - 2 independent groups, normal, variances or sizes differ a lot → Welch's t-test (alt. Mann–Whitney U)
+      - 2 independent groups, not normal or unsure → Mann–Whitney U (alt. Welch's t-test)
+      - 2 paired measurements, differences normal or 30+ pairs → paired t-test (alt. Wilcoxon signed-rank)
+      - 2 paired measurements, not normal or few pairs → Wilcoxon signed-rank (alt. sign test)
+      - 3+ independent groups, normal, similar variances → one-way ANOVA (alt. Kruskal–Wallis)
+      - 3+ independent groups, normal, variances differ a lot → Welch's ANOVA (alt. Kruskal–Wallis)
+      - 3+ independent groups, not normal or unsure → Kruskal–Wallis H (alt. Welch's ANOVA)
+      - 3+ repeated measures, normal → repeated-measures ANOVA (alt. Friedman)
+      - 3+ repeated measures, not normal or unsure → Friedman test (alt. repeated-measures ANOVA)
+    after: |-
+      The Student's t-test result carries a note that many methodologists recommend Welch's t-test by default, because it loses little when variances are equal. The ANOVA results suggest follow-up tests: Tukey HSD or Games–Howell after a one-way ANOVA, Games–Howell after Welch's ANOVA, and Dunn's tests with a multiple-comparison correction after Kruskal–Wallis.
+  - heading: Ordinal and categorical outcomes
+    body: |-
+      An ordinal outcome has ranked categories, such as a single Likert item or a class rank. A categorical outcome is a count in categories, such as yes/no or a preferred brand. For these the selector does not ask about normality, because rank-based and count-based tests do not assume it.
+    formula:
+      - Ordinal, 1 group vs a known value → one-sample Wilcoxon signed-rank
+      - Ordinal, 2 independent groups → Mann–Whitney U
+      - Ordinal, 2 paired measurements → Wilcoxon signed-rank
+      - Ordinal, 3+ independent groups → Kruskal–Wallis H
+      - Ordinal, 3+ repeated measures → Friedman test
+      - Categorical, 1 group vs expected proportions → chi-square goodness of fit (alt. exact binomial or multinomial test)
+      - Categorical, 2 or more independent groups → chi-square test of independence (alt. Fisher's exact test)
+      - Categorical, 2 paired measurements (before/after yes/no) → McNemar's test (alt. exact McNemar test)
+      - Categorical, 3+ repeated yes/no measurements → Cochran's Q (alt. mixed-effects logistic regression)
+  - heading: Relationships and prediction
+    body: |-
+      To test a relationship between two variables, the selector asks what types they are. To predict an outcome, it asks the outcome's type and, for a continuous outcome, how many predictors you have.
+    formula:
+      - Both continuous, scatterplot roughly linear, no extreme outliers → Pearson r (alt. Spearman)
+      - Both continuous, curved but monotonic, or outliers → Spearman's rank correlation (alt. Kendall's tau-b)
+      - At least one ordinal → Spearman's rank correlation
+      - One binary, one continuous → point-biserial correlation (alt. rank-biserial)
+      - Both categorical → chi-square test of independence
+      - Continuous outcome, 1 predictor → simple linear regression
+      - Continuous outcome, 2+ predictors → multiple linear regression
+      - Binary outcome → binary logistic regression (alt. Firth or exact logistic regression)
+      - Ordinal outcome → ordinal logistic regression (alt. multinomial logistic regression)
+      - Count outcome → Poisson regression (alt. negative binomial regression)
+    after: |-
+      For the regression results the alternative is robust regression or bootstrapped confidence intervals when residuals are non-normal or their spread is uneven; for simple regression it also mentions influential outliers.
+  - heading: The assumption checks it lists
+    body: |-
+      The assumptions are written as checks you can tick off as you go; the ticks are not saved. The thresholds are common rules of thumb rather than strict cut-offs:
+
+      Normality: roughly normal within each group, or each group has 30 or more; check with Q–Q plots rather than relying only on a Shapiro–Wilk test. Equal variances: Levene's test, or the largest SD less than twice the smallest. Sphericity for repeated-measures ANOVA: Mauchly's test, with the Greenhouse–Geisser correction if it is violated. Chi-square tests: expected counts of at least 5 in at least 80% of cells and none below 1. Regression: a linear relationship, roughly normal residuals with constant variance, predictors not highly correlated (VIF below about 5–10), and at least 10–20 cases per predictor, or about 10 events per predictor in logistic regression.
+
+      Normality tests such as Shapiro–Wilk are oversensitive in large samples and miss problems in small ones, so look at plots as well. Independence of observations is the assumption most often broken and the one no test can rescue: if the same person contributes several scores to one group, or people are clustered in classes or clinics, the tests above are not appropriate as they stand.
+  - heading: Effect sizes and APA templates
+    body: |-
+      Each result names the effect size to report, for example Cohen's d or Hedges' g with a 95% CI for t-tests, ω² for one-way ANOVA, r = z / √N for Mann–Whitney and Wilcoxon tests, Cramér's V for chi-square tests and odds ratios for logistic regression.
+
+      The APA template marks statistical symbols in italics, such as t, F, p, M and SD, and keeps Greek letters such as χ² and ω² upright. "Copy with italics" pastes into Word or Google Docs with the formatting kept; "Copy as plain text" drops it. Replace each {placeholder} with your result and delete the options that do not apply, such as {higher/lower}.
   - heading: What it cannot decide for you
     body: |-
-      A short questionnaire cannot see your data or your research question. Designs with several factors, covariates, nested data (pupils within schools) or missing time points usually need a model such as factorial ANOVA, ANCOVA or a mixed-effects model. Ask your supervisor or a statistician when your design does not fit the questions.
+      A short questionnaire cannot see your data or your research question. Designs with several factors, covariates, nested data (pupils within schools) or missing time points usually need a model such as factorial ANOVA, ANCOVA or a mixed-effects model. The selector has no path for these, so ask your supervisor or a statistician when your design does not fit the questions.
 
-      Normality tests such as Shapiro–Wilk are oversensitive in large samples and miss problems in small ones. Look at plots as well.
+      It also cannot tell you whether a result is meaningful. Decide your main test before you see the data, report it even if it is not significant, and avoid switching tests until one gives p < .05.
 faq:
   - q: Which statistical test should I use to compare two groups?
     a: For a continuous outcome in two independent groups, use an independent-samples t-test, or Welch's t-test if variances differ. If the data are ordinal or clearly non-normal in small groups, use the Mann–Whitney U test. If the same people are measured twice, use a paired t-test or the Wilcoxon signed-rank test.
@@ -36,5 +97,9 @@ faq:
     a: Correlation measures how strongly two variables move together. Regression predicts one variable from one or more others and gives the size of each predictor's effect. Choose regression when you have a clear outcome and several predictors.
   - q: Which test should I use for yes/no data?
     a: To compare proportions between independent groups, use a chi-square test, or Fisher's exact test with small expected counts. For before-and-after yes/no answers from the same people, use McNemar's test. To predict a yes/no outcome, use logistic regression.
+  - q: Should I use Student's t-test or Welch's t-test?
+    a: Welch's t-test does not assume equal variances and loses very little when they are equal, so many methodologists recommend it by default. The selector recommends Student's test only when you say the variances are similar, and notes the Welch option there too. Report Welch's degrees of freedom to two decimals.
+  - q: Which test should I use for three or more measurements from the same people?
+    a: For a roughly normal continuous outcome, use a repeated-measures ANOVA and check sphericity. For ordinal or non-normal data, use the Friedman test, and for a yes/no outcome, Cochran's Q. If some people miss a time point, a mixed-effects model usually handles it better.
 related: [effect-size-calculator, apa-statistics-formatter, sample-size-calculator, cronbach-alpha-calculator]
 aliases: [stats wizard, which test, choose statistical test, t-test or anova, parametric or nonparametric]

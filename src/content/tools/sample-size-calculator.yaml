@@ -13,21 +13,106 @@ steps:
   - Add an expected nonresponse rate if you want to know how many people to invite.
   - Read the result with each formula, the numbers substituted and the rounding step, then copy the methods sentence.
 sections:
-  - heading: Which formula the calculator uses
+  - heading: Which method to choose
     body: |-
-      For surveys that estimate a proportion it uses Cochran's formula, n0 = z² × p × (1 − p) / e². If you give a population size, it applies the finite population correction n = n0 / (1 + (n0 − 1) / N). With 95% confidence this is the same calculation as Krejcie and Morgan's formula, which uses χ² = 3.841 (1.96²).
+      The calculator offers seven methods in two groups. Pick the one that matches the number you want your study to produce.
 
-      Yamane's formula, n = N / (1 + N × e²), is offered because many supervisors ask for it. It has no confidence-level or proportion input, so use Cochran's formula when you need anything other than its built-in assumptions.
+      Survey proportion (Cochran): you will report a percentage, such as the share of staff who agree with a statement, and want it to be within a margin of error. This is the default and the most widely cited choice.
 
-      For experiments and comparisons it uses power analysis. The two-group t-test result is found by checking the exact power with the noncentral t distribution, the method G*Power uses, so d = 0.5, α = .05 two-tailed and power = .80 gives 64 per group. Two proportions use Fleiss's formula with a continuity correction, and correlations use Fisher's z.
+      Krejcie and Morgan: the same calculation written the way Krejcie and Morgan (1970) published it, with a chi-square value instead of z. Choose it when your department or supervisor expects the Krejcie and Morgan table to be cited.
+
+      Yamane: a shortcut formula with only the population size and margin of error. It is common in theses in some countries, but it has no confidence level or expected proportion you can change.
+
+      Mean estimation: you will report an average, such as mean weekly hours, and know roughly how much it varies (its standard deviation) from a pilot study or earlier research.
+
+      Two-group t-test, two proportions and correlation: you plan to test a hypothesis rather than estimate one number. These use power analysis, which needs an expected effect, a significance level (α) and the power you want, usually .80.
+  - heading: Cochran's formula for a proportion
+    body: |-
+      The calculator first finds the critical value z for your confidence level from the normal distribution, using the exact value (1.959964 for 95%, 2.575829 for 99%) rather than a rounded 1.96. It then works out the sample for a very large population and, if you enter a population size, applies the finite population correction (Cochran, 1977, chapter 4). Leave the population empty when it is very large or unknown.
+
+      Worked example: 95% confidence, ±5% margin of error, p = 0.5, a population of 1,200 and 20% expected nonresponse. These are the numbers the tool shows.
+    formula:
+      - z = Φ⁻¹(1 − (1 − 0.95) / 2) = 1.959964
+      - n₀ = z² · p(1 − p) / e²
+      - n₀ = 1.959964² × 0.5 × 0.5 / 0.05² = 384.1459
+      - n = n₀ / (1 + (n₀ − 1) / N)
+      - n = 384.1459 / (1 + 383.1459 / 1,200) = 291.1766
+      - n = ⌈291.1766⌉ = 292
+      - n_adj = ⌈292 / (1 − 0.20)⌉ = 365
+    after: |-
+      So 292 completed responses meet the target, and you would invite 365 people to end up with about 292. Without a population size the answer is 385 (384.1459 rounded up). At 99% confidence it rises to 664, and with p = 0.2 it falls to 246, because p(1 − p) is largest at 0.5.
+
+      The correction matters only when the sample is a sizeable share of the population. The tool notes when n₀ is under 5% of N, where the correction changes little, and warns if the required sample is larger than the population, in which case you should survey everyone.
+  - heading: Krejcie and Morgan, and why it shows 292 where the table says 291
+    body: |-
+      Krejcie and Morgan's formula uses χ² for 1 degree of freedom instead of z². The default χ² = 3.841 is 1.96² for 95% confidence; enter 6.635 for 99%. P and d play the same roles as p and e in Cochran's formula. Algebraically it is Cochran's formula with the finite population correction in one line; the small difference from the Cochran result (291.15 against 291.18) comes from 3.841 being a rounded z².
+    formula:
+      - s = χ² · N · P(1 − P) / (d² · (N − 1) + χ² · P(1 − P))
+      - s = 3.841 × 1,200 × 0.5 × 0.5 / (0.05² × 1,199 + 3.841 × 0.5 × 0.5)
+      - s = 1,152.3 / 3.95775 = 291.1503
+      - "s = ⌈291.1503⌉ = 292 (published table, nearest whole number: 291)"
+    after: |-
+      The published table rounds each value to the nearest whole number, so 291.15 becomes 291. This calculator always rounds up, because 291 respondents give very slightly less precision than the ±5% you asked for. When the two differ, the result says so: "The published Krejcie & Morgan table lists 291; we recommend 292 because sample sizes round up." The methods sentence also mentions the table value, so you can cite the table and still report the exact figure.
+
+      Most rows agree. Populations of 100, 1,000 and 5,000 give 80, 278 and 357, the same as the table. A population of 500 gives 218, where the table lists 217.
+  - heading: Yamane's formula
+    body: |-
+      Yamane (1967) gives n = N / (1 + N × e²). It behaves like Cochran's formula with z² × p(1 − p) set to 1, which is the same as z = 2 with p = 0.5, so it implies roughly 95% confidence and cannot be changed. For most population sizes it gives a slightly larger sample than Cochran's formula.
+    formula:
+      - n = N / (1 + N · e²)
+      - n = 1,200 / (1 + 1,200 × 0.05²) = 300
+      - N = 5,000 → 370.37 → 371 (published Yamane tables round to 370)
+    after: |-
+      The tool adds a note to every Yamane result saying it has no confidence-level input. If your supervisor requires Yamane, report it; if you have a choice, Cochran's formula makes its assumptions explicit.
+  - heading: Estimating a mean
+    body: |-
+      To estimate an average within a margin of error, the calculator needs the expected standard deviation σ in the outcome's units. It uses n₀ = (z × σ / e)², with the same optional finite population correction as Cochran's formula.
+    formula:
+      - n₀ = (z · σ / e)²
+      - n₀ = (1.959964 × 15 / 3)² = 96.0365
+      - n = ⌈96.0365⌉ = 97
+    after: |-
+      A wrong σ is the main risk here: doubling σ quadruples the sample. When the answer is below 30, the tool warns that a z-based formula understates the sample slightly; a t-based calculation would add a few people.
+  - heading: Power analysis for a two-group t-test
+    body: |-
+      For two independent groups the calculator starts from the normal approximation, then checks the exact power using the noncentral t distribution and steps through whole group sizes until power reaches your target. This is the method G*Power uses (Faul et al., 2007), so results agree with it. The allocation ratio k is n2 / n1; group 2 is always k × n1 rounded up.
+    formula:
+      - z_α = Φ⁻¹(1 − α/2) = 1.959964    z_β = Φ⁻¹(power) = 0.841621
+      - n₁ ≈ (1 + 1/k) · (z_α + z_β)² / d²
+      - n₁ ≈ 2 × (1.959964 + 0.841621)² / 0.5² = 62.791
+      - δ = d · √(n₁n₂ / (n₁ + n₂)),  df = n₁ + n₂ − 2
+      - power = 1 − T(t_crit; df, δ) + T(−t_crit; df, δ)
+      - "n₁ = n₂ = 64:  δ = 2.828427,  t_crit = 1.978971,  power = 0.80146"
+    after: |-
+      With d = 0.5, α = .05 two-tailed and power = .80 you need 64 per group (N = 128); 63 per group would fall just short. Other settings, all with α = .05: d = 0.2 needs 394 per group, d = 0.8 needs 26, power = .90 needs 86, a one-tailed test needs 51, and a 2:1 allocation needs 48 and 96. The result shows the achieved power so you can see how close it is to the target.
+  - heading: Comparing two proportions and detecting a correlation
+    body: |-
+      Two proportions use the normal-approximation formula from Fleiss, Levin and Paik (2003, chapter 4), with an optional continuity correction that is on by default. The correction brings the result closer to what an exact test would need. Example: 40% against 25%, α = .05 two-tailed, power = .80.
+    formula:
+      - p̄ = (p₁ + k·p₂) / (1 + k) = (0.40 + 0.25) / 2 = 0.325
+      - n₁ = [z_α √(p̄q̄(1 + 1/k)) + z_β √(p₁q₁ + p₂q₂/k)]² / (p₁ − p₂)² = 151.8689
+      - n₁′ = n₁/4 · (1 + √(1 + 2(k + 1) / (n₁ · k · |p₁ − p₂|)))² = 164.9327
+      - n₁ = ⌈164.9327⌉ = 165 per group (152 without the correction)
+      - C = ½ · ln((1 + r) / (1 − r)) = 0.30952 for r = .30
+      - n = ((z_α + z_β) / C)² + 3 = 84.9278 → 85
+    after: |-
+      The achieved power shown for two proportions (0.832 here) is calculated with the uncorrected normal approximation at the rounded sizes, which is why it sits above .80 when the continuity correction is on. If any expected count would be below 5, the tool warns that an exact test may be more suitable.
+
+      Correlations use Fisher's z transformation (Hulley et al., 2013, appendix 6C). Detecting r = .30 needs 85 people; r = .10 needs 783 and r = .50 needs 30. The sign of r does not matter.
   - heading: How rounding works and why tables can differ by one
     body: |-
-      Sample sizes are always rounded up, because rounding down gives slightly less precision or power than you asked for. The unrounded value is shown so you can check it.
+      Sample sizes are always rounded up, because rounding down gives slightly less precision or power than you asked for. The unrounded value is shown in the working so you can check it. Tiny floating-point noise is ignored, so an exact 64.0000000001 is treated as 64, not 65.
 
-      The published Krejcie and Morgan table rounds to the nearest whole number instead. For a population of 1,200 the formula gives 291.15: the table lists 291 and this calculator recommends 292. Both are shown, so you can cite the table and still see the exact figure.
+      Published tables, including Krejcie and Morgan's and the Yamane-based tables in Israel (1992), round to the nearest whole number instead. That is why a few rows are one lower than this calculator's answer. Both figures are shown when they differ.
+
+      The nonresponse adjustment divides the rounded sample by (1 − rate) and rounds up again. For two-group designs each group is inflated separately.
   - heading: What a sample size calculation cannot do
     body: |-
-      The formulas assume simple random sampling. Cluster, stratified or convenience samples need different calculations, and no formula fixes a biased sample. The power results are only as good as the effect size you enter. Base it on earlier studies or the smallest effect that would matter in practice, not on a convenient benchmark.
+      The formulas assume simple random sampling. Cluster samples (whole classes or clinics) need a larger sample, usually by a design effect, and stratified or convenience samples need different calculations. No formula fixes a biased sample: a large sample from the wrong people still gives the wrong answer.
+
+      Nonresponse inflation only restores the number of responses. It does not correct for the people who do not reply being different from those who do.
+
+      The power results are only as good as the effect size you enter. Base it on earlier studies or the smallest effect that would matter in practice, not on a convenient benchmark. Power analysis here covers one test at a time; designs with several groups, repeated measures, covariates or multiple outcomes need a dedicated tool such as G*Power or advice from a statistician.
 faq:
   - q: What sample size do I need for a survey?
     a: For a large population with 95% confidence, a ±5% margin of error and p = 0.5, you need 385 responses (384.15 rounded up). For smaller populations the finite population correction lowers this; for example, 1,200 people need 292. If you expect some people not to reply, divide by the expected response rate to find how many to invite.
@@ -38,10 +123,12 @@ faq:
   - q: Is Yamane's formula acceptable?
     a: It is widely used and gives a reasonable figure at about 95% confidence with p = 0.5. Its limits are that you cannot change the confidence level or expected proportion, and it gives slightly larger samples than Cochran's formula. Many reviewers prefer Cochran or Krejcie and Morgan because their assumptions are explicit.
   - q: Why use p = 0.5?
-    a: p × (1 − p) is largest when p = 0.5, so it gives the largest, safest sample when you do not know the expected proportion. If a pilot study or earlier research gives a good estimate, using it will reduce the sample size.
+    a: p × (1 − p) is largest when p = 0.5, so it gives the largest, safest sample when you do not know the expected proportion. If a pilot study or earlier research gives a good estimate, using it will reduce the sample size; the tool reminds you of this whenever p is not 0.5.
   - q: How do I report the sample size in my methods chapter?
-    a: Name the formula, give every input (confidence level, margin of error, expected proportion, population size, or effect size, alpha and power) and cite the source. The calculator writes a sentence with all of these that you can adapt.
+    a: Name the formula, give every input (confidence level, margin of error, expected proportion, population size, or effect size, alpha and power) and cite the source. The calculator writes a sentence with all of these that you can adapt, and lists the sources for the formula under the working.
   - q: What effect size should I use for a power analysis?
     a: Use an effect from a similar published study or the smallest effect that would matter in practice. Cohen's d = 0.5 ("medium") is a convention, not evidence. Smaller effects need much larger samples, for example d = 0.2 needs 394 per group.
+  - q: Does this match G*Power?
+    a: For the two-group t-test, yes. Both search for the smallest group size whose exact power from the noncentral t distribution reaches the target, so d = 0.5, α = .05 two-tailed and power = .80 gives 64 per group in both. Two proportions and correlations use standard closed-form approximations; G*Power also offers exact methods for these, which can give slightly different numbers.
 related: [effect-size-calculator, statistical-test-selector, cronbach-alpha-calculator, apa-statistics-formatter]
 aliases: [krejcie morgan, cochran formula, yamane, power analysis, survey sample size, g*power]
