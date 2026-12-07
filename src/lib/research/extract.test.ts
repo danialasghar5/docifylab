@@ -117,6 +117,58 @@ describe('joinLines', () => {
       'https://doi.org/10.1000/abc-def',
     );
   });
+
+  it('keeps the hyphen after a compound prefix', () => {
+    expect(joinLines(['Validity of self-', 'report measures'])).toBe(
+      'Validity of self-report measures',
+    );
+    expect(joinLines(['A non-', 'linear model'])).toBe('A non-linear model');
+    expect(joinLines(['well-', 'being in adults'])).toBe('well-being in adults');
+    expect(joinLines(['a meta-', 'analysis'])).toBe('a meta-analysis');
+    expect(joinLines(['state-of-the-', 'art results'])).toBe('state-of-the-art results');
+  });
+
+  it('removes the hyphen of an ordinary word split, including common prefix look-alikes', () => {
+    expect(joinLines(['an experi-', 'ment'])).toBe('an experiment');
+    expect(joinLines(['mea-', 'surement error'])).toBe('measurement error');
+    expect(joinLines(['multi-', 'ple outcomes'])).toBe('multiple outcomes');
+    expect(joinLines(['a data-', 'base of trials'])).toBe('a database of trials');
+    expect(joinLines(['re-', 'search methods'])).toBe('research methods');
+    expect(joinLines(['for ex-', 'ample'])).toBe('for example');
+  });
+
+  it('keeps the hyphen before a capital or a digit', () => {
+    expect(joinLines(['anti-', 'Semitism'])).toBe('anti-Semitism');
+    expect(joinLines(['COVID-', '19 pandemic'])).toBe('COVID-19 pandemic');
+  });
+
+  it('follows how the same word is written elsewhere in the text', () => {
+    const context = 'Participants completed a decision-making task and a follow-up survey.';
+    expect(joinLines(['decision-', 'making under risk'], context)).toBe(
+      'decision-making under risk',
+    );
+    expect(joinLines(['decision-', 'making under risk'])).toBe('decisionmaking under risk');
+    expect(joinLines(['a follow-', 'up study'], context)).toBe('a follow-up study');
+  });
+});
+
+describe('extractReferences hyphenation', () => {
+  it('keeps compound hyphens split across lines and uses the document as context', () => {
+    const doc = `Method
+We used a cross-sectional design and a decision-making task.
+References
+Smith, J. (2020). Self-reported sleep and non-
+    linear effects of decision-
+    making in a cross-
+    sectional sample. Journal of Sleep, 3(1), 1–9.
+Jones, K. (2019). A measure-
+    ment study. Journal of Tests, 2, 3–4.`;
+    const { entries } = extractReferences(doc);
+    expect(entries[0]?.text).toContain(
+      'non-linear effects of decision-making in a cross-sectional sample',
+    );
+    expect(entries[1]?.text).toContain('A measurement study');
+  });
 });
 
 describe('findDoi', () => {
