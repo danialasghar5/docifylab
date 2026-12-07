@@ -177,8 +177,9 @@ export function percentSaved(before: number, after: number): number {
 
 /** "5 MB" for whole numbers, "0.5 MB" otherwise (decimal MB, as entered). */
 export function formatTarget(bytes: number): string {
-  const mb = bytes / MB;
-  return `${Number(mb.toFixed(2))} MB`;
+  // Under 1 MB, say KB (portals state limits like "200 KB").
+  if (bytes < MB) return `${Math.round(bytes / (MB / 1000))} KB`;
+  return `${Number((bytes / MB).toFixed(2))} MB`;
 }
 
 // ---- PDF to images ----

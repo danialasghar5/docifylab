@@ -117,7 +117,7 @@ describe('compress', () => {
     expect(percentSaved(1000, 250)).toBe(75);
     expect(percentSaved(1000, 1000)).toBe(0);
     expect(percentSaved(1000, 1200)).toBe(0);
-    expect(formatTarget(500_000)).toBe('0.5 MB');
+    expect(formatTarget(500_000)).toBe('500 KB');
     expect(formatTarget(2_000_000)).toBe('2 MB');
   });
 });
