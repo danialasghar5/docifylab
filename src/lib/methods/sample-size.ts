@@ -174,8 +174,8 @@ export interface CochranResult extends SampleSizeResult {
  * n = n0 / (1 + (n0 − 1) / N) (Cochran 1977, ch. 4).
  *
  * With z² = 3.841 this is algebraically identical to the Krejcie & Morgan formula.
- * Example: N = 1,200, 95%, ±5%, p = .5 → n0 = 384.15, n = 291.17 → 292 (rounded up);
- * the Krejcie & Morgan table lists 291 because it rounds to the nearest whole number.
+ * Example: N = 1,200, 95%, ±5%, p = .5 → n0 = 384.15, n = 291.17 → 292 (rounded up). Krejcie &
+ * Morgan's χ² = 3.841 gives 291.15 → 292; their table lists 291 because it rounds to nearest.
  */
 export function cochranSampleSize(input: CochranInput): CalcOutput<CochranResult> {
   const { p, e, N, nonresponseRate } = input;
