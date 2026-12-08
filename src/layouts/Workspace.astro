@@ -3,7 +3,7 @@
  * Minimal document for a tool workspace, loaded in an iframe on the tool page.
  * Its Content-Security-Policy (meta, per tool) only allows DocifyLab's own
  * files plus any services the tool declares, so processing code cannot send
- * a document anywhere. /workspace/* also gets frame-ancestors via _headers.
+ * a document anywhere. _headers sends the same policy as a header, plus frame-ancestors.
  */
 import '../styles/global.css';
 import { workspaceMetaCsp } from '../lib/security-headers';

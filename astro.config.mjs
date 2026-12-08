@@ -6,6 +6,7 @@ import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { headersFile } from './src/lib/security-headers.ts';
+import { declaredServices } from './src/lib/workspace-services.ts';
 
 // Short git commit, written into verification receipts as tool_version ("dev" without git).
 function buildVersion() {
@@ -26,8 +27,15 @@ export default defineConfig({
     sitemap({ filter: (page) => !page.includes('/workspace/') && !/\/saved\/?$/.test(page) }),
     {
       // Security headers for Cloudflare static assets, generated from src/lib/security-headers.ts.
+      // Workspaces whose tool declares services get a per-route CSP naming only those services.
       name: 'docifylab-headers',
-      hooks: { 'astro:build:done': ({ dir }) => writeFileSync(new URL('_headers', dir), headersFile()) },
+      hooks: {
+        'astro:build:done': ({ dir }) =>
+          writeFileSync(
+            new URL('_headers', dir),
+            headersFile(declaredServices(fileURLToPath(new URL('./src/content/tools', import.meta.url)))),
+          ),
+      },
     },
   ],
   vite: {

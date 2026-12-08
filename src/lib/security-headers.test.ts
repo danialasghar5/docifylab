@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contentCsp, headersFile, workspaceHeaderCsp, workspaceMetaCsp } from './security-headers';
-import { serviceOrigins } from './site';
+import { declaredServices } from './workspace-services';
 
 const directive = (csp: string, name: string) =>
   csp.split('; ').find((d) => d === name || d.startsWith(`${name} `));
@@ -18,14 +18,18 @@ describe('workspace CSP', () => {
     expect(directive(workspaceMetaCsp(['Unknown']), 'connect-src')).toBe("connect-src 'self'");
   });
 
-  it('the header ceiling allows nothing beyond the declared services and only our own framing', () => {
-    expect(directive(workspaceHeaderCsp, 'connect-src')).toBe(
-      `connect-src 'self' ${Object.values(serviceOrigins).join(' ')}`,
+  it('a sealed workspace header allows only our own origin and our own framing', () => {
+    const csp = workspaceHeaderCsp();
+    expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");
+    expect(directive(csp, 'frame-ancestors')).toBe("frame-ancestors 'self'");
+    expect(directive(csp, 'form-action')).toBe("form-action 'none'");
+    expect(csp).not.toMatch(/https:|\*|'unsafe-eval'/);
+  });
+
+  it('a reference workspace header is its meta policy plus frame-ancestors', () => {
+    expect(workspaceHeaderCsp(['Crossref', 'OpenAlex'])).toBe(
+      `${workspaceMetaCsp(['Crossref', 'OpenAlex'])}; frame-ancestors 'self'`,
     );
-    expect(directive(workspaceHeaderCsp, 'frame-ancestors')).toBe("frame-ancestors 'self'");
-    expect(directive(workspaceHeaderCsp, 'form-action')).toBe("form-action 'none'");
-    expect(workspaceHeaderCsp).not.toContain('cloudflareinsights');
-    expect(workspaceHeaderCsp).not.toMatch(/\*|'unsafe-eval'/);
   });
 });
 
@@ -40,7 +44,37 @@ describe('content page CSP', () => {
 });
 
 describe('_headers file', () => {
-  const file = headersFile();
+  const services = declaredServices();
+  const file = headersFile(services);
+  const rule = (path: string) => {
+    const at = file.indexOf(`\n${path}\n`);
+    return at < 0 ? undefined : file.slice(at + 1).split('\n\n')[0]!;
+  };
+  const csp = (r: string) => r.split('\n').find((l) => l.includes('Content-Security-Policy:'))!;
+
+  it('only the reference-lookup tools declare outside services, all known ones', () => {
+    expect(Object.keys(services).sort()).toEqual([
+      'check-references',
+      'extract-references-from-pdf',
+      'pdf-to-bibtex',
+      'reference-converter',
+    ]);
+    for (const slug of Object.keys(services)) expect(existsSync(`src/tools/${slug}.astro`), slug).toBe(true);
+  });
+
+  it('seals every workspace by default and opens Crossref/OpenAlex only on reference workspaces', () => {
+    expect(csp(rule('/workspace/*')!)).toContain("connect-src 'self';");
+    for (const slug of ['compress-pdf', 'merge-pdf', 'redact-image', 'find-personal-data-in-pdf'])
+      expect(rule(`/workspace/${slug}`), slug).toBeUndefined();
+    for (const slug of Object.keys(services)) {
+      const r = rule(`/workspace/${slug}`)!;
+      expect(r.indexOf('! Content-Security-Policy'), slug).toBeGreaterThan(-1);
+      expect(r.indexOf('! Content-Security-Policy')).toBeLessThan(r.indexOf('Content-Security-Policy:'));
+      expect(csp(r)).toContain("connect-src 'self' https://api.crossref.org https://api.openalex.org;");
+    }
+    expect(file.match(/api\.crossref\.org/g)).toHaveLength(Object.keys(services).length);
+  });
+
   it('detaches the page CSP and frame denial on workspaces before setting their own', () => {
     const ws = file.slice(file.indexOf('/workspace/*'));
     expect(ws.indexOf('! Content-Security-Policy')).toBeLessThan(ws.indexOf('Content-Security-Policy:'));

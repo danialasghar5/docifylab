@@ -4,10 +4,10 @@
  * the same directives and can't drift apart.
  *
  * Content pages: strict CSP, no framing at all.
- * Workspaces (/workspace/*): the per-tool <meta> CSP only allows DocifyLab's own files plus
- * the services that tool declares; the header adds a ceiling (own files plus every declared
- * service, never anything else) and frame-ancestors 'self', which a <meta> CSP can't set.
- * Browsers enforce both policies, so the stricter per-tool one wins.
+ * Workspaces (/workspace/*): the header CSP is the same policy as the tool's <meta> CSP plus
+ * frame-ancestors 'self', which a <meta> CSP can't set. Sealed tools get connect-src 'self' from
+ * the /workspace/* rule; a tool that declares outside services (reference lookups) gets its own
+ * rule that swaps in a policy naming only those services.
  */
 import { serviceOrigins } from './site';
 
@@ -34,11 +34,10 @@ export function workspaceMetaCsp(services: string[] = []): string {
   return join(workspaceDirectives(services.map((s) => serviceOrigins[s]).filter(Boolean) as string[]));
 }
 
-/** Header CSP for all workspaces: the union of declared services, framed only by our own pages. */
-export const workspaceHeaderCsp = join([
-  ...workspaceDirectives(Object.values(serviceOrigins)),
-  "frame-ancestors 'self'",
-]);
+/** Header CSP for one workspace: its <meta> policy, framed only by our own pages. Sealed when services is empty. */
+export function workspaceHeaderCsp(services: string[] = []): string {
+  return `${workspaceMetaCsp(services)}; frame-ancestors 'self'`;
+}
 
 /**
  * Content pages (everything outside /workspace/). Cloudflare Web Analytics loads its beacon
@@ -73,8 +72,12 @@ export const HTML_CACHE = 'public, max-age=0, must-revalidate, no-transform';
 /** Hashed build output and vendored WASM never change under the same name. */
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 
-/** The Cloudflare static-assets _headers file. Rules apply in order; "! Name" detaches a header set by an earlier rule. */
-export function headersFile(): string {
+/**
+ * The Cloudflare static-assets _headers file. Rules apply in order; "! Name" detaches a header set by
+ * an earlier rule. `workspaceServices` maps a workspace slug to the services its tool declares
+ * (see declaredServices in workspace-services.ts); every other workspace stays sealed.
+ */
+export function headersFile(workspaceServices: Record<string, string[]> = {}): string {
   const block = (path: string, lines: string[]) => [path, ...lines.map((l) => `  ${l}`)].join('\n');
   return `${[
     block('/*', [
@@ -94,9 +97,14 @@ export function headersFile(): string {
       '! X-Frame-Options',
       '! Content-Security-Policy',
       'X-Frame-Options: SAMEORIGIN',
-      `Content-Security-Policy: ${workspaceHeaderCsp}`,
+      `Content-Security-Policy: ${workspaceHeaderCsp()}`,
       'X-Robots-Tag: noindex',
     ]),
+    ...Object.entries(workspaceServices)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([slug, services]) =>
+        block(`/workspace/${slug}`, ['! Content-Security-Policy', `Content-Security-Policy: ${workspaceHeaderCsp(services)}`]),
+      ),
     block('/_astro/*', ['! Cache-Control', `Cache-Control: ${IMMUTABLE}`]),
     block('/*.wasm', ['Content-Type: application/wasm', '! Cache-Control', `Cache-Control: ${IMMUTABLE}`]),
   ].join('\n\n')}\n`;
