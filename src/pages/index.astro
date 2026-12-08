@@ -4,7 +4,6 @@ import SpecimenTray from '../components/SpecimenTray.astro';
 import ToolCard from '../components/ToolCard.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { getCatalog } from '../lib/catalog';
-import { creator } from '../lib/site';
 
 const cards = await getCatalog();
 // Working tools first; the roadmap sits in its own section below them.
@@ -25,16 +24,10 @@ const filters = [
 const pillOf = (c: string) => (c === 'methods' || c === 'ai' ? 'research' : c === 'verify' ? 'security' : c);
 const shownFilters = filters.filter(([k]) => k === 'all' || cards.some((c) => pillOf(c.category) === k));
 
-const site = Astro.site!.toString().replace(/\/$/, '');
-const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'DocifyLab', url: site, creator, author: creator },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: 'DocifyLab', url: site, logo: `${site}/favicon.svg`, founder: creator },
-];
 ---
 <Base
   title="DocifyLab — PDF and research tools that run on your device"
   description="Merge, compress and convert PDFs, check references and format papers in your browser. Your files are processed on your device and never uploaded."
-  jsonLd={jsonLd}
 >
   <section class="mx-auto grid max-w-[1200px] items-center gap-8 px-5 pb-12 pt-10 md:px-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-12">
     <div>

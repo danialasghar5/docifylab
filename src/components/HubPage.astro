@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import { iconPath } from '../lib/icons';
 import { upcoming } from '../lib/upcoming';
 import type { Hub } from '../lib/hubs';
+import { ORGANIZATION_ID, WEBSITE_ID } from '../lib/site';
 
 interface Props { hub: Hub }
 const { hub } = Astro.props;
@@ -28,6 +29,8 @@ const jsonLd = [
     name: hub.name,
     url: `${site}/${hub.slug}`,
     description: hub.description,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: groups.flatMap((g) => g.live).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.data.name, url: `${site}/${e.id}` })),

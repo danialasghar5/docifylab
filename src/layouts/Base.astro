@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { siteJsonLd } from '../lib/site';
 
 interface Props {
   title: string;
@@ -40,7 +41,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     {/* Cloudflare Web Analytics (cookieless). Set PUBLIC_CF_ANALYTICS_TOKEN as a build variable to enable.
         Content pages only: Workspace.astro never loads it, so it can't see files (see /privacy). */}
     {cfToken && analytics && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })} />}
-    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    {[siteJsonLd, ...jsonLd].map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
     <slot name="head" />
   </head>
   <body class="min-h-dvh">

@@ -1,5 +1,5 @@
 name: PDF to BibTeX
-title: PDF to BibTeX — references from a paper
+title: "PDF to BibTeX: references from a paper | DocifyLab"
 description: Turn the reference list in a paper PDF into BibTeX. Reading the PDF happens on your device; only reference text is sent to Crossref and OpenAlex.
 lede: Get a BibTeX file from the reference list of any paper PDF.
 summary: Turn a paper's reference list into a BibTeX file

@@ -1,5 +1,5 @@
 name: Extract references from PDF
-title: Extract references from a PDF
+title: Extract references from a PDF | DocifyLab
 description: Pull the reference list out of a paper PDF as clean, separate entries. The PDF is read on your device; lookups send only reference text.
 lede: Copy a paper's references out of a PDF, one clean entry per line.
 summary: Pull a paper's reference list out of a PDF as clean entries

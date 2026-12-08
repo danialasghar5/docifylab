@@ -5,7 +5,7 @@ import AdSlot from '../components/AdSlot.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
 import { labCategories } from '../lib/categories';
 import { hubFor } from '../lib/hubs';
-import { creator } from '../lib/site';
+import { creator, ORGANIZATION_ID, WEBSITE_ID } from '../lib/site';
 import { islandOf, workspaceSrc } from '../lib/workspace/preset';
 
 export async function getStaticPaths() {
@@ -76,6 +76,8 @@ const jsonLd: object[] = [
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     creator,
     author: creator,
+    publisher: { '@id': ORGANIZATION_ID },
+    isPartOf: { '@id': WEBSITE_ID },
   },
   {
     '@context': 'https://schema.org',

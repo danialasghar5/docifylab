@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { creator } from '../lib/site';
+import { creator, ORGANIZATION_ID, WEBSITE_ID } from '../lib/site';
 
 const site = Astro.site!.toString().replace(/\/$/, '');
 const jsonLd = [
@@ -9,7 +9,8 @@ const jsonLd = [
     '@type': 'AboutPage',
     name: 'About DocifyLab',
     url: `${site}/about`,
-    about: { '@type': 'Organization', name: 'DocifyLab', url: site, founder: creator },
+    about: { '@id': ORGANIZATION_ID },
+    isPartOf: { '@id': WEBSITE_ID },
   },
 ];
 ---
