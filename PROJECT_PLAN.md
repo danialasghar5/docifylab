@@ -1,7 +1,7 @@
 # DocifyLab — Master Project Plan
 
 Domain: `https://docifylab.org` · Stack: Astro + Tailwind v4 + TS islands on Cloudflare Pages/Workers
-Status: Phase 0 foundation built; Phase 1/2 libraries built, UIs pending · Plan date: 2026-12-03
+Status 2026-12-11: Launches 1, 1.5, 2 (authenticity and accessibility tools) and 2.5 live on docifylab.org; Launch 2 Measure pillar and manuscript checker next · Plan date: 2026-12-03
 
 ---
 
@@ -480,27 +480,27 @@ Launch waves (§11.7) overlay these phases: **Launch 1** = Phase 1 + Phase 2 ite
 
 Status 2026-12-03: foundation built on branch `phase-0-foundation`; items left open are noted.
 
-- [x] Astro 7 + Tailwind v4 + TS strict (TypeScript 6 pinned: `astro check` doesn't support TS 7) + pnpm (via corepack) + Biome scaffold. [ ] Cloudflare Pages deploy from `main`, preview deploys per branch.
+- [x] Astro 7 + Tailwind v4 + TS strict (TypeScript 6 pinned: `astro check` doesn't support TS 7) + pnpm (via corepack) + Biome scaffold. [x] Cloudflare Workers static assets, deployed from `main`. [ ] Preview deploys per branch.
 - [x] Bench tokens in `@theme` (colours light/dark, type scale, radii); contrast test over token pairs (`tests/unit/contrast.test.ts`).
 - [x] Fonts self-hosted via Fontsource (unicode-range subsets). [ ] Fallback metrics tuned.
 - [x] Specimen Tray (idle/over/invalid/loaded states, keyboard + pointer reorder, error banner with reset), Graduated Scale, tool cards, header mega-menu, breadcrumbs, FAQ accordion, related tools, 404/500. [ ] Seal badge, options panel controls, result panel, `⌘K` search.
-- [ ] Sealed workspace iframe + worker RPC (CSP for `/workspace/*` is in `public/_headers`; `connect-src 'self'` so workers can load same-origin WASM and OCR data); Playwright test asserting zero cross-origin requests during a merge.
+- [x] Sealed workspace iframe + worker RPC (CSP generated into `dist/_headers` from `src/lib/security-headers.ts`, per-route for tools that declare services; `connect-src 'self'` so workers can load same-origin WASM and OCR data); [ ] Playwright test asserting zero cross-origin requests during a merge (checked by hand in Chrome so far).
 - [x] Tool content collection schema + page template + JSON-LD (WebApplication, BreadcrumbList, FAQPage, creator) + sitemap + robots.
-- [x] Layout shell: header, footer (attribution line: `© <year> DocifyLab · Built by Danial Asghar`, name linking to https://danialasghar.com), theme toggle (respects `prefers-color-scheme`), skip link.
-- [x] Logo mark and SVG favicon. [ ] OG image template, PNG/apple-touch icons.
+- [x] Layout shell: header, footer (`© <year> DocifyLab`; the "Built by" credit was removed 2026-12-07, author stays on /about and in JSON-LD), theme toggle (respects `prefers-color-scheme`), skip link.
+- [x] Logo mark, SVG favicon, `og.png`, square `logo.png` (Organization schema). [ ] OG image template per page, apple-touch icon.
 - **Exit**: a dummy tool page scores 100/100/100/100 in Lighthouse (mobile) and passes axe with zero violations.
 
 ### Phase 1 — Core 8 client-side tools + SEO/legal (weeks 3–7)
 
 Status 2026-12-03: PDF engine library done (`src/lib/pdf/`, 114 tests incl. real qpdf WASM) and content pages written for all Phase 1 tools (`status: planned`). Next: worker RPC + sealed workspace, then wire each tool's UI to the engine and flip `status` to `live`.
 
-- [ ] `/merge-pdf`, `/split-pdf`, `/rotate-pdf`
-- [ ] `/compress-pdf` (lossless qpdf pass + image recompression + size targeting)
-- [ ] `/pdf-to-jpg` (+ `/pdf-to-png` landing on same island), `/jpg-to-pdf`
-- [ ] `/protect-pdf`, `/unlock-pdf` (qpdf-wasm)
-- [ ] `/pdf-to-text` (with OCR fallback for scanned pages)
+- [x] `/merge-pdf`, `/split-pdf`, `/rotate-pdf`
+- [x] `/compress-pdf` (lossless qpdf pass + image recompression + size targeting)
+- [x] `/pdf-to-jpg` (+ `/pdf-to-png` landing on same island), `/jpg-to-pdf`
+- [x] `/protect-pdf`, `/unlock-pdf` (qpdf-wasm)
+- [x] `/pdf-to-text` (with OCR fallback for scanned pages)
 - [ ] `/pdf-inspector` + homepage universal drop → specimen report
-- [ ] Hubs `/pdf-tools`; `/about`, `/privacy`, `/how-privacy-works`, `/terms`, `/contact` (form via Worker + Turnstile, or a plain mailto)
+- [x] Hubs `/pdf-tools`; `/about`, `/privacy`, `/terms`, `/contact`. [ ] `/how-privacy-works` (form via Worker + Turnstile, or a plain mailto)
 - [ ] Below-fold content for every tool; Search Console + Bing Webmaster verified; sitemap submitted
 - [ ] **Phase 1.5**: PWA (service worker caching tool shells + WASM; installable; airplane-mode test documented)
 - [ ] AdSense application once the above is live
@@ -511,15 +511,15 @@ Status 2026-12-03: PDF engine library done (`src/lib/pdf/`, 114 tests incl. real
 Status 2026-12-03: reference pipeline library done (`src/lib/research/`; APA 7, IEEE, MLA 9, Harvard, Chicago author-date, Vancouver all bundled — IEEE/MLA/Chicago are official CSL files under CC BY-SA 3.0, credited in the footer; citation-js's `sync-fetch-undici` aliased to a throwing stub). Methods calculators library done (`src/lib/methods/`, 121 tests against published tables). Pages for both written (`status: planned`). Sample-size results return `n` (rounded up, the recommendation) plus the published-table value where they differ (e.g. N = 1,200 → 292 recommended, table lists 291).
 
 Priority order:
-1. [ ] Reference pipeline (§4.1) [library ✓] + `/check-references` UI — launch with a guide and outreach (academic subreddits, university writing centres, LinkedIn academics)
-2. [ ] `/pdf-to-bibtex` + `/extract-references-from-pdf` + `/reference-converter`
-3. [ ] `/compress-pdf-to-<size>` pages (validated sizes only)
-3b. [ ] Research Methods calculators UI [library ✓] (sample size first — highest search volume), each with shown working + tests against published tables
+1. [x] Reference pipeline (§4.1) [library ✓] + `/check-references` UI — launch with a guide and outreach (academic subreddits, university writing centres, LinkedIn academics)
+2. [x] `/pdf-to-bibtex` + `/extract-references-from-pdf` + `/reference-converter`
+3. [x] `/compress-pdf-to-<size>` pages (validated sizes only)
+3b. [x] Research Methods calculators UI [library ✓] (sample size first — highest search volume), each with shown working + tests against published tables
 3c. [ ] `/compare-pdf`, `/pdf-to-markdown`, `/add-page-numbers`, `/watermark-pdf`, `/sign-pdf`, `/crop-pdf`
 4. [ ] `/manuscript-checker` with APA 7, IEEE, generic thesis presets
 5. [ ] `/academic-formatter` beta (DOCX in → DOCX/PDF(Typst)/LaTeX out) using the same presets
 6. [ ] `/ocr-pdf` (searchable PDF), `/scan-to-pdf`, `/redact-pdf`, `/remove-pdf-metadata`
-7. [ ] `/pdf-table-to-csv` beta, `/pdf-to-pdfa` best effort, `/organize-pdf`
+7. [x] `/pdf-table-to-csv` beta (+ `/statement-to-csv`, `/bank-statement-checker`). [ ] `/pdf-to-pdfa` best effort, `/organize-pdf`
 8. [ ] Recipes v1: chain builder, shareable config URLs, `/recipes` gallery seeded with 5 real recipes
 9. [ ] `/research-lab` hub; guides (8–12); affiliate placements on Research Lab result panels
 10. [ ] First translated locale (choose from Search Console country data)
