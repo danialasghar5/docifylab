@@ -1,0 +1,302 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Check statement" accept="application/pdf,.pdf" kind="PDFs" multiple={false} hint="Add the PDF statement you want to check.">
+  <label class="field">
+    Statement format
+    <select name="format">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="us">US (12/31/2026, 1,234.56)</option>
+      <option value="uk">UK, IE, AU, CA (31/12/2026, 1,234.56)</option>
+      <option value="eu">EU (31.12.2026, 1.234,56)</option>
+    </select>
+    <span class="help">How dates and amounts are written. Auto-detect says which it picked.</span>
+  </label>
+  <label class="field">
+    Account type
+    <select name="convention">
+      <option value="auto" selected>Auto-detect</option>
+      <option value="bank">Bank account (money in raises the balance)</option>
+      <option value="card">Credit card (charges raise the balance)</option>
+    </select>
+    <span class="help">Decides which way the running balance is checked.</span>
+  </label>
+  <label class="field">
+    Password (if the PDF has one)
+    <input type="password" name="password" autocomplete="off" />
+    <span class="help">Enter it here rather than unlocking the file first: unlocking rewrites the file and removes the save history the edit signals read.</span>
+  </label>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .bs-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--bs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .bs-verdict[data-tone='strong'] { --bs-tone: var(--danger); }
+  .bs-verdict[data-tone='check'] { --bs-tone: var(--warning); }
+  .bs-verdict[data-tone='clear'] { --bs-tone: var(--ink-2); }
+  .bs-headline { font-weight: 650; }
+  .bs-headline:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .bs-verdict p + p { margin-top: 0.45rem; font-size: var(--text-sm); }
+  .bs-limit { color: var(--ink-2); }
+  .bs-h { margin-top: 1.25rem; font-size: var(--text-base); font-weight: 650; }
+  .bs-help { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .bs-lines { margin-top: 0.4rem; display: grid; gap: 0.3rem; padding-left: 1.1rem; list-style: disc; font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .bs-direction { margin-top: 0.4rem; padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--warning), inset 0 0 0 1px var(--line); background: var(--bg); font-size: var(--text-sm); }
+  .bs-table-wrap { margin-top: 0.6rem; max-height: 28rem; overflow: auto; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); }
+  .bs-table-wrap:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .bs-table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+  .bs-table caption { text-align: left; font-weight: 600; padding: 0.5rem 0.6rem; font-size: var(--text-sm); }
+  .bs-table thead th { position: sticky; top: 0; background: var(--surface); }
+  .bs-table th { text-align: left; font-weight: 600; }
+  .bs-table th, .bs-table td { padding: 0.35rem 0.6rem; border-top: 1px solid var(--line); vertical-align: top; }
+  .bs-table td.num, .bs-table th.num { text-align: right; white-space: nowrap; }
+  .bs-table td.num { font-family: var(--font-mono); }
+  .bs-table tbody tr > :first-child { box-shadow: inset 4px 0 0 var(--danger); }
+  .bs-list { margin-top: 0.4rem; display: grid; gap: 0.6rem; }
+  .bs-item { padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
+  .bs-item[data-strength='strong'] { box-shadow: inset 4px 0 0 var(--danger), inset 0 0 0 1px var(--line); }
+  .bs-item[data-strength='check'] { box-shadow: inset 4px 0 0 var(--warning), inset 0 0 0 1px var(--line); }
+  .bs-strength { font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
+  .bs-title { margin-top: 0.1rem; font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
+  .bs-where { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .bs-detail { margin-top: 0.35rem; font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .bs-changes { margin-top: 0.35rem; display: grid; gap: 0.2rem; padding-left: 1.1rem; list-style: disc; font-size: var(--text-sm); }
+  .bs-save-btn { margin-top: 0.5rem; }
+  .bs-notes { margin-top: 0.4rem; display: grid; gap: 0.4rem; padding-left: 1.1rem; list-style: disc; font-size: var(--text-sm); color: var(--ink-2); }
+</style>
+
+<script>
+  import type { EditSignal, RevisionSummary, StatementCheck } from '../lib/pdf';
+  import { STRENGTH_LABEL } from '../lib/pdf/edit-signals';
+  import type { ConventionOption, FormatOption } from '../lib/statements/statement';
+  import { revisionLines, revisionTitle } from '../lib/workspace/edit-report';
+  import {
+    balanceDirection,
+    checkedRowsCsv,
+    closingLine,
+    flaggedRows,
+    headline,
+    LIMIT_NOTE,
+    mismatchLine,
+    money,
+    reportText,
+  } from '../lib/workspace/statement-report';
+  import { callEngine, EngineError, fileBytes } from '../lib/workspace/pdf-client';
+  import { pagesWord } from '../lib/workspace/pdf-options';
+  import { statementCheckReceipt } from '../lib/local/receipt-summaries';
+  import { download, rename, setupTool, ToolInputError } from '../lib/workspace/tool';
+
+  let uid = 0;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+
+  function pick<T extends string>(value: FormDataEntryValue | null, allowed: readonly T[], fallback: T): T {
+    return allowed.includes(value as T) ? (value as T) : fallback;
+  }
+
+  function section(title: string): HTMLElement {
+    const s = el('section');
+    const h = el('h3', 'bs-h', title);
+    h.id = `bs-h-${++uid}`;
+    s.setAttribute('aria-labelledby', h.id);
+    s.append(h);
+    return s;
+  }
+
+  function verdictBox(c: StatementCheck): { box: HTMLElement; focus: HTMLElement } {
+    const v = headline(c);
+    const box = el('section', 'bs-verdict');
+    box.dataset.tone = v.tone;
+    box.setAttribute('aria-label', 'Result of the statement check');
+    const h = el('p', 'bs-headline', v.headline);
+    h.tabIndex = -1;
+    box.append(h);
+    for (const d of v.details) box.append(el('p', '', d));
+    box.append(el('p', 'bs-limit', LIMIT_NOTE));
+    return { box, focus: h };
+  }
+
+  function flaggedTable(c: StatementCheck): HTMLElement {
+    const rows = flaggedRows(c);
+    const wrap = el('div', 'bs-table-wrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    const t = el('table', 'bs-table');
+    const cap = el('caption', '', `Rows whose printed balance differs from the arithmetic (${rows.length})`);
+    cap.id = `bs-cap-${++uid}`;
+    wrap.setAttribute('aria-labelledby', cap.id);
+    const thead = el('thead');
+    const hr = el('tr');
+    for (const [label, num] of [['Row', false], ['Date', false], ['Printed balance', true], ['Expected', true], ['Difference', true]] as const) {
+      const th = el('th', num ? 'num' : '', label);
+      th.scope = 'col';
+      hr.append(th);
+    }
+    thead.append(hr);
+    const tbody = el('tbody');
+    for (const f of rows) {
+      const tr = el('tr');
+      const head = el('th', '', String(f.row));
+      head.scope = 'row';
+      tr.append(head, el('td', '', f.date), el('td', 'num', money(f.printed)), el('td', 'num', money(f.expected)), el('td', 'num', money(f.difference)));
+      tbody.append(tr);
+    }
+    t.append(cap, thead, tbody);
+    wrap.append(t);
+    return wrap;
+  }
+
+  function balanceBlock(c: StatementCheck): HTMLElement {
+    const s = section('Running balance');
+    const direction = balanceDirection(c);
+    if (direction) s.append(el('p', 'bs-direction', direction));
+    const rec = c.statement.reconciliation;
+    if (c.statement.status === 'ok') {
+      s.append(
+        el(
+          'p',
+          'bs-help',
+          `${c.statement.transactions.length.toLocaleString('en')} transactions read; ${rec.checked.toLocaleString('en')} rows with a printed balance checked. Each printed balance is compared with the previous balance plus money in minus money out (for a card, plus charges minus payments).`,
+        ),
+      );
+      const flagged = flaggedRows(c);
+      if (flagged.length > 0) {
+        s.append(flaggedTable(c));
+        const ul = el('ul', 'bs-lines');
+        for (const f of flagged) ul.append(el('li', '', mismatchLine(f, c.statement.convention)));
+        s.append(ul);
+      }
+      const closing = closingLine(c);
+      if (closing) s.append(el('p', 'bs-help', closing));
+      if (c.statement.warnings.length) {
+        const ul = el('ul', 'bs-notes');
+        for (const w of c.statement.warnings) ul.append(el('li', '', w));
+        s.append(ul);
+      }
+    }
+    return s;
+  }
+
+  function signalItem(sig: EditSignal): HTMLLIElement {
+    const li = el('li', 'bs-item');
+    li.dataset.strength = sig.strength;
+    li.append(
+      el('p', 'bs-strength', STRENGTH_LABEL[sig.strength]),
+      el('p', 'bs-title', sig.title),
+      el('p', 'bs-where', sig.where),
+      el('p', 'bs-detail', sig.detail),
+    );
+    return li;
+  }
+
+  function signalsList(c: StatementCheck): HTMLElement {
+    const s = section('Edit signals, strongest first');
+    if (c.signals.length === 0) {
+      s.append(el('p', 'bs-help', 'No edit signals found in the save history, metadata, fonts or page drawings.'));
+      return s;
+    }
+    const ol = el('ol', 'bs-list');
+    for (const sig of c.signals) ol.append(signalItem(sig));
+    s.append(ol);
+    return s;
+  }
+
+  function saveItem(rev: RevisionSummary, total: number, original: Uint8Array, name: string): HTMLLIElement {
+    const li = el('li', 'bs-item');
+    li.append(el('p', 'bs-title', revisionTitle(rev, total)));
+    const lines = revisionLines(rev);
+    if (lines.length) {
+      const ul = el('ul', 'bs-changes');
+      for (const l of lines) ul.append(el('li', '', l));
+      li.append(ul);
+    }
+    if (rev.index < total) {
+      const btn = el('button', 'btn-quiet bs-save-btn', `Download save ${rev.index}`);
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Download the statement as it was at save ${rev.index}`);
+      btn.addEventListener('click', () =>
+        download({ name: rename(name, `-save-${rev.index}-of-${total}.pdf`), bytes: original.slice(0, rev.end), type: 'application/pdf' }),
+      );
+      li.append(btn);
+    }
+    return li;
+  }
+
+  function savesList(c: StatementCheck, original: Uint8Array, name: string): HTMLElement {
+    const s = section('Saves in this file');
+    const revs = c.edits.revisions;
+    if (revs.length > 1)
+      s.append(el('p', 'bs-help', 'Each earlier save is a complete PDF inside this one. Download it to see the statement as it was before the later saves, and compare the rows.'));
+    const ol = el('ol', 'bs-list');
+    for (const rev of revs) ol.append(saveItem(rev, revs.length, original, name));
+    s.append(ol);
+    return s;
+  }
+
+  function notesBlock(c: StatementCheck): HTMLElement | null {
+    if (c.edits.notes.length === 0) return null;
+    const s = section('What couldn’t be read');
+    const ul = el('ul', 'bs-notes');
+    for (const n of c.edits.notes) ul.append(el('li', '', n));
+    s.append(ul);
+    return s;
+  }
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const value = options.get('password');
+      const password = typeof value === 'string' && value !== '' ? value : undefined;
+      const format = pick<FormatOption>(options.get('format'), ['auto', 'us', 'uk', 'eu'], 'auto');
+      const convention = pick<ConventionOption>(options.get('convention'), ['auto', 'bank', 'card'], 'auto');
+      const bytes = await fileBytes(file!);
+      // The engine takes ownership of `bytes`; keep a copy to cut earlier saves from.
+      const original = bytes.slice();
+      let c: StatementCheck;
+      try {
+        c = await callEngine('checkStatement', [bytes, { password, format, convention }], progress);
+      } catch (err) {
+        if (err instanceof EngineError && (err.code === 'PASSWORD_REQUIRED' || err.code === 'WRONG_PASSWORD')) {
+          throw new ToolInputError(
+            `${err.code === 'WRONG_PASSWORD' ? 'That password doesn’t open this PDF.' : 'This PDF is password-protected.'} Enter its password under Password and check again. You can also remove the password with the Unlock PDF tool first, but unlocking rewrites the file, so the save history the edit signals read is lost; the balance check still works on the unlocked copy.`,
+          );
+        }
+        throw err;
+      }
+
+      const extra = el('div');
+      const { box, focus } = verdictBox(c);
+      extra.append(box, balanceBlock(c), signalsList(c), savesList(c, original, file!.name));
+      const notes = notesBlock(c);
+      if (notes) extra.append(notes);
+
+      const rec = c.statement.reconciliation;
+      const files = [
+        {
+          name: rename(file!.name, '-statement-check.txt'),
+          bytes: new TextEncoder().encode(reportText(c, file!.name, new Date())),
+          type: 'text/plain;charset=utf-8',
+        },
+      ];
+      if (c.statement.transactions.length > 0)
+        files.unshift({
+          name: rename(file!.name, '-checked-rows.csv'),
+          bytes: new TextEncoder().encode(checkedRowsCsv(c)),
+          type: 'text/csv;charset=utf-8',
+        });
+      const mismatches = rec.ran ? `${rec.flagged === 1 ? '1 balance mismatch' : `${rec.flagged} balance mismatches`}` : 'balances not checked';
+      return {
+        title: 'Statement check',
+        detail: `${pagesWord(c.edits.pageCount)} · ${c.statement.transactions.length === 1 ? '1 row' : `${c.statement.transactions.length} rows`} · ${mismatches} · ${c.signals.length === 1 ? '1 signal' : `${c.signals.length} signals`}`,
+        files,
+        extra,
+        focus,
+        receipt: { result: statementCheckReceipt(c) },
+      };
+    },
+  });
+</script>

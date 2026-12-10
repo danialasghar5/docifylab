@@ -1,0 +1,110 @@
+name: Bank statement checker
+title: 'Bank statement checker: balances and edits | DocifyLab'
+description: Check a bank or credit card statement PDF. Every running balance is recomputed line by line and edit signals are listed with their source. Nothing is uploaded.
+lede: Recompute every running balance on a bank or credit card statement PDF, line by line, and see the signs that the file was changed after it was made. Nothing is uploaded.
+summary: Check running balances line by line and show edit signals
+category: verify
+phase: 2
+status: live
+network: sealed
+services: []
+accept: application/pdf,.pdf
+steps:
+  - Drop the statement PDF you were given into the tray, or choose it from your device. If it asks for a password to open, enter it under Password.
+  - Leave Statement format and Account type on Auto-detect, or choose them if you know them. The result says which it used and why.
+  - Select Check statement. The transactions, the save history, the fonts and the metadata are read in your browser.
+  - Read the headline. It counts the balance mismatches and the edit signals found.
+  - Look at any flagged rows. Each one shows the printed balance, the balance the arithmetic gives and the difference, so you can find the row on the statement and check it yourself.
+  - Read the edit signals, strongest first. Each says what was found, where in the file it came from and the usual innocent causes.
+  - Download the checked rows as a CSV, the full report, or a receipt of the check. If anything matters, ask for the statement again straight from the bank.
+sections:
+  - heading: What happens to your statement
+    body: |-
+      The statement is read by code running in this browser tab. The PDF, the transactions in it and the result of the check stay on your device: nothing is uploaded to DocifyLab or to anyone else.
+
+      The checker runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files, so it cannot contact any other site. That matters here more than almost anywhere: a bank statement carries an account number, a home address, an employer, rent, medical bills and spending habits. Landlords, lenders, HR teams and accountants who check statements for a living should not need to pass an applicant's statement to an upload service to look at it.
+  - heading: What the checker does
+    body: |-
+      It runs two separate checks on the same file and reports both.
+
+      The first is arithmetic. The transactions are read with the same parser as Statement to CSV: it finds the table by its column headings (Date, Description, Debit, Credit, Amount, Balance and their many variants), reads each row's date, description, money out, money in and printed balance, works out whether dates are written month first or day first and whether amounts use a decimal point or a decimal comma, and decides whether the account is a bank account or a credit card. Then it recomputes the running balance row by row and compares it with the balance printed on each row. Amounts are held as whole cents, so there is no rounding: a difference of one cent is reported as a difference of 0.01.
+
+      The second is structural. The file's save history, metadata, fonts and page drawings are read with the same engine as Check if PDF was edited: later saves added to the end of the file, a signature followed by changes, a box in the page colour covering text with new text on top, annotations sitting over text, extra font subsets, and metadata copies that disagree. On top of those, the checker looks at the transaction table itself: it notes which font each row's date, amounts and balance are drawn in, and lists rows drawn in a font the rest of the table doesn't use. It also tells you which table rows sit on a page that a signal points at.
+
+      The result is a count of balance mismatches and a count of signals found, each with the evidence behind it. It is not a ruling on the statement.
+  - heading: How the running balance is checked
+    body: |-
+      Every row with a printed balance is checked against the row before it. For a bank account, money in raises the balance and money out lowers it. For a credit card, the balance is what you owe, so charges raise it and payments lower it. Auto-detect tries both ways and keeps the one under which more printed balances add up; if neither settles it, words such as "credit limit" or "minimum payment due" mark a card statement.
+    formula:
+      - 'Bank account: expected balance = previous balance + money in − money out'
+      - 'Credit card: expected balance = previous balance + charges − payments'
+      - 'Difference = printed balance − expected balance; anything other than 0.00 is a mismatch'
+      - 'First row: the previous balance is the opening balance printed on the statement; with none printed, the first printed balance becomes the starting point and is not checked'
+      - 'After a mismatch, the next row starts from its own printed balance, so one wrong row does not flag every row after it'
+      - 'Closing balance: the printed closing balance is compared with the last running balance, or, with no running balance, with the opening balance + money in − money out'
+    after: |-
+      A row without a printed balance, such as the second transaction on a day when the bank prints one balance per day, carries the running total forward to the next printed balance, which is checked against the sum of every row in between. Each mismatch is written as arithmetic, for example "Row 3: printed balance 2,295.50; previous balance plus money in minus money out gives 2,895.50 (difference -600.00)". Rows are numbered in the order the checker read them, the same numbers as in the downloaded CSV.
+  - heading: How strong each signal is
+    body: |-
+      Every edit signal gets one of three strengths. Strong means the file contains the kind of change an edit to the visible content leaves behind. Worth checking means something that can come from an edit or from ordinary handling. Common and usually innocent means the signal turns up in a large share of statements nobody touched, and is listed so that nothing is hidden from you.
+
+      The signals from the file's structure follow the rule table published on Check if PDF was edited: for example, a later save that changed what a page draws is strong, and a gap between the creation and modification dates is worth checking. The checker adds one rule of its own for the transaction table, below. Each page is judged on its own, because some statement systems embed fonts page by page, and a page needs at least three rows before its fonts are compared.
+    formula:
+      - 'Table font: on one page, the date, amounts or balance on fewer than half the rows are drawn in a second subset of the font the other rows use in that column → strong'
+      - 'Table font: the same, but in a different font, or in a separate copy of the same font → worth checking'
+    after: |-
+      Why fonts matter. Programs that write statements embed one subset of each font, named with a six-letter prefix such as ABCDEF+Arial, holding only the characters the document uses. When an editor types new figures into the page, it usually cannot add characters to that subset, so it embeds a second one, such as GHIJKL+Arial, or falls back to another font. The figures it typed are then drawn in a font that no other row uses. A column that uses one style for all its entries, such as deposits in bold, is not flagged, because every row in that column agrees.
+  - heading: Worked example
+    body: |-
+      This is a test file built for the checker's own test suite; every name and figure is invented. A one-page US checking statement was written once by a program calling itself Statement Writer 4.2 on 1 December 2026, with its table drawn in one embedded font subset, ABCDEF+LiberationSans. It opens with a beginning balance of 1,500.00 and has six rows; row 2 is a payroll deposit of 2,000.00 that takes the balance to 3,495.50, and row 3 is a rent payment of 1,200.00 that takes it to 2,295.50. A second save was then added to the end of the file, the way a PDF editor saves: the page now draws the deposit as 2,600.00 and the balance on row 2 as 4,095.50, typed in a second subset of the same font, and the document properties name Example PDF Editor 9.1 with a modification date of 3 December. Nothing else was changed. These are the summary lines the checker prints for that file, word for word; a test runs the check on the file and fails if any line here differs.
+    formula:
+      - '1 balance mismatch found in 6 rows checked.'
+      - '5 signals found: 3 strong, 1 worth checking, 1 common and usually innocent.'
+      - 'Row 3: printed balance 2,295.50; previous balance plus money in minus money out gives 2,895.50 (difference -600.00)'
+      - 'Strong: On page 1, the money in and balance on row 2 are drawn in GHIJKL+LiberationSans, a second subset of the font the other rows on this page use in those columns (ABCDEF+LiberationSans).'
+      - 'Strong: Save 2 changed what page 1 draws.'
+      - 'Strong: Page 1 uses LiberationSans as 2 separate subsets: ABCDEF+LiberationSans, GHIJKL+LiberationSans.'
+      - 'Worth checking: The modification date is 2 days 6 hours 20 minutes after the creation date (created 2026-12-01 08:00 UTC, modified 2026-12-03 14:20 UTC).'
+      - 'Common and usually innocent: Producer says it was last written by “Example PDF Editor 9.1”, but the document was created with “Statement Writer 4.2”.'
+      - 'Save 2: Page content: what page 1 draws was replaced'
+      - 'Save 2: Pages: page settings rewritten for page 1'
+      - 'Save 2: Fonts: GHIJKL+LiberationSans added'
+      - 'Save 2: Metadata: document properties (Info dictionary) replaced'
+    after: |-
+      Notice where the mismatch lands. Row 2 adds up on its own: 1,495.50 plus 2,600.00 is 4,095.50, exactly what the edit printed. The arithmetic breaks one row later, because the rent row still prints the old balance of 2,295.50 while the new figures say it should be 2,895.50. An edit that changes one figure and its balance, but not every balance after it, shows up on the next row; an edit that changes every later balance as well leaves the arithmetic whole and has to be found by its signals instead.
+
+      Then read the signals together. The table font signal names the exact row and the two columns typed in the second subset. The later save and the page-level font signal say the same thing from the file's structure: page 1 was redrawn in a second save that brought in a new subset of the font. The dates and the producer name are the weakest evidence, because ordinary re-saving changes them too. The file is 96,260 bytes: save 1 is bytes 0 to 93,197, and downloading it gives the statement as first written, with the deposit at 2,000.00.
+  - heading: Why a mismatch can be innocent
+    body: |-
+      A flagged row is a place to look, not a finding about the person who sent the statement. The most common cause is the parser itself: a row whose description wraps onto two lines, an amount printed in an unusual place, or a table without clear headings can be read into the wrong column. Compare the flagged row with the statement before drawing any conclusion, and use the CSV to see exactly what was read.
+
+      Statements also have honest reasons not to add up row by row. Pending or uncleared items may be listed without changing the balance. Foreign currency transactions can show the amount in one currency and the balance in another, with the conversion fee on a separate line. Some banks print fees, interest or cashback on their own lines, or only in a summary box, and some print a balance once per day rather than after every transaction. Credit card statements sometimes list a payment on one date and apply it on another. And when auto-detect guesses the statement format or the account type wrong, every row can come out flagged; choosing them yourself under the options fixes that.
+  - heading: Limits
+    body: |-
+      A clean result does not prove a statement is unaltered. Someone who knows what they are doing can change a statement and recompute every balance after the change, keep the same fonts, and save the file in one go with matching metadata. Statements made by printing to PDF, compressing or merging lose their save history, so a changed file can show no later saves. Scans and photos of statements have no text layer: text extraction finds no text, no transactions are read, and an image can be edited in a photo editor without leaving any trace this check can see.
+
+      The checker reads one file. It does not contact the bank, compare the statement with another copy, check the account holder's name or account number, or judge whether the transactions themselves make sense. A password-protected statement can be checked by entering its password; removing the password with Unlock PDF first also works for the balances, but unlocking rewrites the file, so the save history that the edit signals read is lost.
+  - heading: What to do with the result
+    body: |-
+      Start with the flagged rows and the strong signals, and the page and row they name. Open the statement next to the result and check those rows by hand. If the file was saved more than once, download the earlier save and compare: if a figure differs, you have found exactly what changed and when it was added.
+
+      For a tenancy application, a mortgage or loan file, a payroll or expense check, or an accountant's year-end work, the most reliable next step is not another tool. Ask the applicant or client to download the statement again from their online banking while you watch, to forward the bank's own email, or to give consent for the bank to confirm it. Keep the downloaded report or the receipt with your records: the receipt holds counts only (rows checked, mismatches and signals by strength) and the file's SHA-256 fingerprint, never an amount, a description or an account number.
+faq:
+  - q: How do I check if a bank statement PDF has been edited?
+    a: Drop it into this checker and select Check statement. It recomputes every running balance from the transactions and lists edit signals from the file's save history, metadata and fonts, including figures in the transaction table drawn in a font the other rows don't use. Strong signals and balance mismatches are the places to look first. Whatever the result, the reliable check is to get the statement again straight from the bank.
+  - q: What does a balance mismatch mean?
+    a: It means the balance printed on a row differs from the previous balance plus money in minus money out (for a card, plus charges minus payments). The checker shows both figures and the difference. It can come from a changed figure, but also from the parser misreading a row, pending items, a second currency, or fees printed on separate lines.
+  - q: Why does a statement I downloaded myself show a mismatch?
+    a: Usually because the layout was read imperfectly, or because the bank lists something outside the running balance, such as a pending item or a fee in a summary box. Check the flagged row against the PDF, look at the CSV to see what was read, and try choosing the statement format and account type yourself.
+  - q: If no mismatches and no signals are found, is the statement unaltered?
+    a: Not necessarily. A clean result means this check found no arithmetic errors and none of the traces it looks for. A skilled edit that recomputes every later balance and rebuilds the file in one save can show nothing. For anything that matters, ask for the statement again from the bank's online banking, or ask the bank to confirm it.
+  - q: Does it work with credit card statements?
+    a: Yes. On a card statement the balance is what you owe, so charges raise it and payments lower it. Auto-detect works this out from which way the printed balances add up, or you can choose Credit card under Account type.
+  - q: Does it work with scanned or photographed statements?
+    a: No. A scan has no text layer, so text extraction finds no text and no transactions can be read. The checker says so, and still lists what the file's structure shows. Ask for the statement as downloaded from online banking.
+  - q: The statement is password-protected. What should I do?
+    a: Enter the password under Password and check again. You can also remove the password with Unlock PDF first, but unlocking rewrites the file, so its save history is lost and the edit signals can no longer see later saves. The balance check works either way.
+  - q: Is the statement uploaded?
+    a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site. Neither the statement nor the result leaves your device unless you download it.
+related: [statement-to-csv, check-if-pdf-was-edited, verify-pdf-signature, find-personal-data-in-pdf, unlock-pdf, pdf-inspector]
+aliases: [bank statement checker, check bank statement, statement balance check, running balance check, bank statement edited, edited bank statement, credit card statement check, statement arithmetic, proof of income check, tenant screening statement, document check, statement review]

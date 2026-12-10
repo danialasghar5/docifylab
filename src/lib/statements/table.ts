@@ -11,12 +11,16 @@ export interface TextItem {
   y: number;
   width: number;
   size: number;
+  /** Font of the run, when the extractor was asked for fonts (e.g. "ABCDEF+Arial#3"). */
+  font?: string;
 }
 
 export interface Cell {
   text: string;
   x0: number;
   x1: number;
+  /** Fonts of the runs in the cell, when known. */
+  fonts?: string[];
 }
 
 export interface Row {
@@ -73,8 +77,15 @@ export function groupRows(items: TextItem[], page: number, opts: { gap?: number 
           gap > 0.15 * (run.size || 1) && !last.text.endsWith(' ') && !run.str.startsWith(' ');
         last.text += (space ? ' ' : '') + run.str;
         last.x1 = Math.max(last.x1, run.x + run.width);
+        if (run.font && !last.fonts?.includes(run.font))
+          last.fonts = [...(last.fonts ?? []), run.font];
       } else {
-        cells.push({ text: run.str, x0: run.x, x1: run.x + run.width });
+        cells.push({
+          text: run.str,
+          x0: run.x,
+          x1: run.x + run.width,
+          ...(run.font ? { fonts: [run.font] } : {}),
+        });
       }
     }
     for (const c of cells) c.text = c.text.replace(/\s+/g, ' ').trim();

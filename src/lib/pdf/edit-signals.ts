@@ -149,7 +149,9 @@ export type SignalKind =
   | 'dates'
   | 'file-id'
   | 'xmp-history'
-  | 'producer-creator';
+  | 'producer-creator'
+  /** Bank statement checker: figures in the transaction table drawn in a font the rest don't use. */
+  | 'table-font';
 
 export interface EditSignal {
   kind: SignalKind;

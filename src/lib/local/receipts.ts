@@ -60,6 +60,7 @@ export const RECEIPT_TOOLS: Record<string, string> = {
   'find-personal-data-in-pdf': 'Find personal data in PDF',
   'redact-image': 'Redact image',
   'check-if-pdf-was-edited': 'Check if PDF was edited',
+  'bank-statement-checker': 'Bank statement checker',
   'verify-pdf-signature': 'Verify PDF signature',
   'pdf-accessibility-checker': 'PDF accessibility checker',
 };

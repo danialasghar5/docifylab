@@ -51,6 +51,11 @@ import type { RasterFormat, RenderedPage } from './render.ts';
 import { type ResizeOptions, type ResizeResult, resizePdf } from './resize.ts';
 import { type RotateSpec, rotatePdf } from './rotate.ts';
 import { type SplitMode, type SplitOutput, splitPdf } from './split.ts';
+import {
+  checkStatement,
+  type StatementCheck,
+  type StatementCheckOptions,
+} from './statement-check.ts';
 import { extractText, extractTextItems, type PageItems, type TextResult } from './text.ts';
 import { type ZipEntry, zipFiles } from './zip.ts';
 
@@ -86,6 +91,7 @@ export type {
   RedactionFinding,
   RedactionReport,
 } from './redaction.ts';
+export type { StatementCheck, StatementCheckOptions } from './statement-check.ts';
 export type { PageItems, PageText, PositionedText } from './text.ts';
 export type {
   CompressMode,
@@ -182,6 +188,12 @@ export interface PdfEngine {
     opts?: { password?: string },
     onProgress?: ProgressFn,
   ): Promise<EditReport>;
+  /** Bank statement checker: running-balance check on the parsed transactions, plus edit and table-font signals. */
+  checkStatement(
+    bytes: Uint8Array,
+    opts?: StatementCheckOptions,
+    onProgress?: ProgressFn,
+  ): Promise<StatementCheck>;
   /** Checks every digital signature and document timestamp (Verify PDF signature). */
   verifySignatures(
     bytes: Uint8Array,
@@ -251,6 +263,8 @@ export function createPdfEngine(config: EngineConfig = {}): PdfEngine {
     checkRedaction: (bytes, opts = {}, onProgress) =>
       checkRedaction(bytes, { ...opts, onProgress }),
     checkEdits: (bytes, opts = {}, onProgress) => checkEdits(bytes, { ...opts, onProgress }),
+    checkStatement: (bytes, opts = {}, onProgress) =>
+      checkStatement(bytes, { ...opts, onProgress }),
     // qpdf decrypts only to read the names and reasons; signatures are checked on the original bytes.
     verifySignatures: (bytes, opts = {}, onProgress) =>
       verifyPdfSignatures(bytes, {

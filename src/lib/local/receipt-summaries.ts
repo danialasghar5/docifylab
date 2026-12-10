@@ -9,6 +9,7 @@ import type { RegionCheck } from '../image/redact';
 import type { CheckSummary } from '../image/report';
 import type { EditReport } from '../pdf/edit-check';
 import type { RedactionReport } from '../pdf/redaction';
+import type { StatementCheck } from '../pdf/statement-check';
 import type { PresetId } from '../pii/presets';
 import type { ScanReport } from '../pii/scan';
 import type { SignatureReport } from '../signature/verify';
@@ -167,5 +168,37 @@ export function pdfuaReceipt(
     ...accessibilityReceipt(r),
     matterhorn_conditions_tested: matterhorn.tested,
     matterhorn_conditions_listed: matterhorn.listed,
+  };
+}
+
+/**
+ * Bank statement checker: rows checked, balance mismatches and signals by strength. Never an
+ * amount, a description, a date or an account number.
+ */
+export function statementCheckReceipt(c: StatementCheck): Record<string, unknown> {
+  const rec = c.statement.reconciliation;
+  const by = (s: string) => c.signals.filter((x) => x.strength === s).length;
+  const status =
+    c.statement.status === 'scanned'
+      ? 'no text found'
+      : c.statement.status === 'no-table'
+        ? 'no transactions found'
+        : rec.ran
+          ? 'running balance checked'
+          : 'no printed balances to check';
+  return {
+    pages: c.edits.pageCount,
+    balance_check: status,
+    transactions_read: c.statement.transactions.length,
+    rows_checked: rec.checked,
+    balance_mismatches: rec.flagged,
+    closing_balance_checked: rec.closingCheck !== null,
+    closing_balance_mismatch: rec.closingCheck !== null && !rec.closingCheck.ok,
+    saves: c.edits.revisions.length,
+    signals: c.signals.length,
+    signals_strong: by('strong'),
+    signals_worth_checking: by('check'),
+    signals_common: by('common'),
+    text_layer: !c.edits.noTextLayer,
   };
 }

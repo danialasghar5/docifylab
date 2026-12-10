@@ -83,7 +83,14 @@ export interface Transaction {
   /** Printed balance, signed, in minor units. */
   balance: number | null;
   check: RowCheck;
+  /** Fonts the row's date and money cells are drawn in, when the text came with fonts. */
+  fonts?: CellFonts;
 }
+
+/** Columns whose fonts are kept per row (descriptions vary in style too much to compare). */
+export type FontColumn = 'date' | 'debit' | 'credit' | 'amount' | 'balance';
+export type CellFonts = Partial<Record<FontColumn, string[]>>;
+const FONT_COLUMNS = new Set<Role>(['date', 'debit', 'credit', 'amount', 'balance']);
 
 export interface StatementResult {
   /** scanned: no text layer at all. no-table: text, but no transaction table found. */
@@ -187,6 +194,7 @@ interface RawRow {
   credit: string | null;
   amount: string | null;
   balance: string | null;
+  fonts: CellFonts;
 }
 
 type Section = 'in' | 'out' | null;
@@ -229,6 +237,7 @@ function toRaw(row: Row, zones: Zone<Role>[], section: Section = null): RawRow {
     credit: null,
     amount: null,
     balance: null,
+    fonts: {},
   };
   const desc: string[] = [];
   const placed = assignCells(row, zones, (cell, zone) =>
@@ -236,6 +245,10 @@ function toRaw(row: Row, zones: Zone<Role>[], section: Section = null): RawRow {
   );
   for (const { zone, cell } of placed) {
     const role = zone.role;
+    if (cell.fonts && FONT_COLUMNS.has(role)) {
+      const key = role as FontColumn;
+      raw.fonts[key] = [...new Set([...(raw.fonts[key] ?? []), ...cell.fonts])];
+    }
     if (role === 'debit' || role === 'credit' || role === 'amount' || role === 'balance') {
       raw[role] = raw[role] === null ? cell.text : `${raw[role]} ${cell.text}`;
     } else if (role === 'date' && raw.date === null) {
@@ -448,6 +461,7 @@ interface Draft {
   credit: string | null;
   amount: string | null;
   balance: string | null;
+  fonts: CellFonts;
 }
 
 const hasMoney = (r: { debit: string | null; credit: string | null; amount: string | null }) =>
@@ -653,6 +667,7 @@ export function parseStatement(
         credit: raw.credit,
         amount: raw.amount,
         balance: raw.balance,
+        fonts: raw.fonts,
       };
       drafts.push(last);
       continue;
@@ -667,6 +682,7 @@ export function parseStatement(
           amount: raw.amount,
           balance: raw.balance ?? last.balance,
           y: row.y,
+          fonts: { ...last.fonts, ...raw.fonts },
         });
       } else if (last && raw.desc && gap <= Math.max(3.5 * size, typical * 2.5)) {
         last = {
@@ -679,6 +695,7 @@ export function parseStatement(
           credit: raw.credit,
           amount: raw.amount,
           balance: raw.balance,
+          fonts: raw.fonts,
         };
         drafts.push(last);
       } else {
@@ -796,6 +813,7 @@ export function parseStatement(
       credit: m.credit,
       balance: m.balance,
       check: reconciliation.checks[i]!,
+      ...(Object.keys(d.fonts).length > 0 ? { fonts: d.fonts } : {}),
     };
   });
 

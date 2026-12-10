@@ -91,5 +91,5 @@ faq:
     a: Convert one statement at a time, then paste the CSVs together in your spreadsheet. Each statement is balance-checked on its own.
   - q: My statement is scanned. Can it still be converted?
     a: Not yet. Scanned statements are pictures of text, and this tool doesn't have OCR. Download the statement again from online banking if you can; those PDFs usually contain real text.
-related: [pdf-table-to-csv, pdf-to-text, split-pdf, unlock-pdf, compress-pdf]
+related: [bank-statement-checker, pdf-table-to-csv, pdf-to-text, split-pdf, unlock-pdf, compress-pdf]
 aliases: [bank statement to csv, bank statement to excel, credit card statement to csv, pdf statement converter, bank statement converter, statement to spreadsheet, pdf to csv, transactions to csv, bookkeeping, tax prep, reconcile]
