@@ -25,16 +25,9 @@ import { findingLine, GROUP_LABEL, stamp, summary } from './accessibility-report
 export const PDFUA_NOTE =
   'PDF/UA conformance needs a full manual review; this tool covers the machine-checkable Matterhorn conditions listed below.';
 
-/**
- * Corrections to the registry's Matterhorn ids, applied in this view only. The registry reports the
- * Suspects flag as 08-003, which is not a Matterhorn 1.1 condition (checkpoint 08 has 08-001 and
- * 08-002, both about OCR); the protocol lists "Suspects entry has a value of true" as 01-007.
- */
-const CORRECTIONS: Record<string, string[]> = { suspects: ['01-007'] };
-
 /** The Matterhorn 1.1 failure conditions a check is reported against in this view. */
 export function conditionIds(meta: Pick<CheckMeta, 'id' | 'matterhorn'>): string[] {
-  return CORRECTIONS[meta.id] ?? meta.matterhorn;
+  return meta.matterhorn;
 }
 
 const TESTED = new Set(CHECKS.flatMap((c) => conditionIds(c)));

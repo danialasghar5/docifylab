@@ -50,7 +50,7 @@ sections:
       - 'Bookmarks: failed when pages > 20 and the outline is empty;'
       - '           not applicable at 20 pages or fewer'
     after: |-
-      A passed check means that one test found nothing wrong, not that the document is accessible. The Matterhorn Protocol lists 136 failure conditions in 31 checkpoints; by our count of the PDF Association's Matterhorn 1.1 table, 87 can be tested by software and the rest need a person. This tool covers the common ones, not all of them.
+      A passed check means that one test found nothing wrong, not that the document is accessible. The Matterhorn Protocol 1.1 has 31 checkpoints; its condition tables list 137 failure conditions, 87 of which software can test while the rest need a person. This tool covers the common ones, not all of them.
 
       No standard sets a page count for bookmarks. The W3C's technique PDF2 recommends them for documents "exceeding a few pages". We fail a document over 20 pages without bookmarks, a level where moving around by scrolling alone becomes slow, and treat shorter ones as not applicable; some organisations' checklists ask for bookmarks on shorter documents, so add them anyway if yours does.
   - heading: How the contrast estimate works
@@ -90,7 +90,7 @@ sections:
     formula:
       - 'Check                          Matterhorn           WCAG 2.1'
       - 'Tagged PDF                     01-005               1.3.1, 4.1.2'
-      - 'Suspect tags                   08-003               1.3.1'
+      - 'Suspect tags                   01-007               1.3.1'
       - 'Title in metadata              06-001, 06-003       2.4.2'
       - 'Title shown (DisplayDocTitle)  07-001, 07-002       2.4.2'
       - 'Document language              11-001               3.1.1'
@@ -147,7 +147,7 @@ sections:
       Scanned pages have no text until OCR runs. Run OCR first, correct the recognised text, then tag the document.
   - heading: Limits
     body: |-
-      This is not veraPDF and doesn't test all 136 Matterhorn failure conditions or the full PDF/UA or WCAG standards. A clean report means the checks listed here found nothing, not that the file conforms to anything.
+      This is not veraPDF and doesn't test all 137 Matterhorn failure conditions or the full PDF/UA or WCAG standards. A clean report means the checks listed here found nothing, not that the file conforms to anything.
 
       Contrast is estimated from colours in the file, not from a rendering, and text inside images isn't checked at all. Form logic, validation messages, scripts and the meaning of field labels aren't checked. The language of individual passages, alternate text and bookmarks isn't checked, only the document language. Untagged content is checked for text; images and drawings outside the tags are not. Fonts are read from each page's resources, so a font listed there but never used is still reported. Glyph names in Type 1 and Type 3 fonts are trusted to map to Unicode unless the text extracts as unknown characters.
 

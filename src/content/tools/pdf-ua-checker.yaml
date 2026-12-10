@@ -151,7 +151,7 @@ sections:
     body: |-
       This view checks against PDF/UA-1 and the PDF 1.7 tag set. A PDF/UA-2 file that uses PDF 2.0 tags such as Title or FENote without role-mapping them may have them reported as non-standard by the role-map check.
 
-      The condition wording in the report follows the Matterhorn 1.1 tables, with the longest conditions shortened; the PDF Association's document is the normative text. The Suspects check is reported against 01-007 in this view, the condition the protocol gives for it.
+      The condition wording in the report follows the Matterhorn 1.1 tables, with the longest conditions shortened; the PDF Association's document is the normative text.
 
       Contrast is estimated from the colours in the file, not from a rendering. Very large structure trees are read up to 100,000 elements. Everything else in the default checker's limits applies here too.
 faq:

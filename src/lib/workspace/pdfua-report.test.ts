@@ -96,9 +96,8 @@ describe('Matterhorn Protocol 1.1 catalogue', () => {
   it('knows every condition a check is reported against in this view', () => {
     for (const c of CHECKS)
       for (const id of conditionIds(c)) expect(CONDITION_BY_ID.has(id), `${c.id} ${id}`).toBe(true);
-    // The registry's one id that is not a Matterhorn 1.1 condition, corrected in this view only.
     const unknown = CHECKS.flatMap((c) => c.matterhorn).filter((id) => !CONDITION_BY_ID.has(id));
-    expect(unknown).toEqual(['08-003']);
+    expect(unknown).toEqual([]);
     expect(conditionIds(CHECKS.find((c) => c.id === 'suspects')!)).toEqual(['01-007']);
   });
 
@@ -215,7 +214,7 @@ describe('worked example in the PDF/UA view', () => {
   it('leaves the default view alone', () => {
     const plain = reportText(r, 'annual-report.pdf', new Date(2026, 11, 7, 10, 0));
     expect(plain).not.toContain(PDFUA_NOTE);
-    expect(plain).toContain('   Matterhorn 08-003 · WCAG 2.1 SC 1.3.1');
+    expect(plain).toContain('   Matterhorn 01-007 · WCAG 2.1 SC 1.3.1');
   });
 });
 

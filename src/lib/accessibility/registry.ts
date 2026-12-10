@@ -22,7 +22,7 @@ export const CHECKS: readonly CheckMeta[] = [
     id: 'suspects',
     title: 'Tags are not marked as suspect',
     area: 'document',
-    matterhorn: ['08-003'],
+    matterhorn: ['01-007'],
     wcag: ['1.3.1'],
     fix: 'The tags were made automatically and flagged as unreliable. Check the tag tree in Acrobat Pro (Tags panel), correct it, then remove the Suspects flag, or re-export from the source app with tags.',
   },
