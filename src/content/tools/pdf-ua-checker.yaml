@@ -1,0 +1,173 @@
+name: PDF/UA checker
+title: 'PDF/UA checker: Matterhorn 1.1, no upload | DocifyLab'
+description: Check a PDF against the Matterhorn Protocol 1.1 for PDF/UA-1. Results grouped by checkpoint, with the conditions not tested listed. Nothing is uploaded.
+lede: Check a PDF's tags, metadata, fonts and annotations against PDF/UA-1, grouped by Matterhorn checkpoint, in your browser. The report lists what it tested and what it did not.
+summary: PDF/UA-1 tagging checks, each tied to its Matterhorn checkpoint
+category: verify
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf
+workspace: pdf-accessibility-checker
+preset:
+  view: pdfua
+steps:
+  - Drop the PDF into the tray, or choose it from your device. If it asks for a password to open, enter it. The report view is already set to Matterhorn checkpoints.
+  - Select Check accessibility. The file is read in your browser, page by page; nothing is sent anywhere.
+  - Read the three lines at the top. The first counts the machine checks that failed and passed and the items a person still has to review. The third says how many Matterhorn failure conditions the tool tested.
+  - Open each checkpoint with a failure or a review item. Each finding names its pages, the Matterhorn failure conditions it is reported against, whether each condition is machine-checkable or needs human review, and how to fix it.
+  - Read "Matterhorn checkpoints this tool does not test" and the "Not tested here" line under each checkpoint. Those conditions still need another validator or a person.
+  - Download the text report or the CSV. The CSV has one row for each of the 137 failure conditions, tested or not, so it can go straight into a review log.
+sections:
+  - heading: What this checker does
+    body: |-
+      This page runs the same 34 checks as the PDF accessibility checker, but writes the report the way a PDF/UA review is organised: by checkpoint in the Matterhorn Protocol 1.1, the PDF Association's test list for PDF/UA-1 (ISO 14289-1). Under each checkpoint you see the checks that belong to it, the exact failure conditions each one is reported against, and whether the protocol counts that condition as machine-checkable or as needing human judgement.
+
+      The report is just as plain about what it does not do. Every checkpoint ends with the conditions the tool does not test, and a final list names the 17 checkpoints it does not touch at all, from flickering and sound to optional content, XFA and reference XObjects. Coverage is printed at the top of every report: 38 of the 137 conditions in the protocol's tables.
+
+      The checker never says a file meets PDF/UA. The headline counts results, and the line under it says what a clean report is worth: PDF/UA conformance needs a full manual review, and this tool covers only the conditions it lists.
+  - heading: What happens to your file
+    body: |-
+      Your PDF is read by code running in this browser tab. Nothing is uploaded to DocifyLab or to anyone else, and the report is made on your device.
+
+      The check runs inside a sealed frame whose security policy only lets it load DocifyLab's own static files, so it cannot contact any other site. That matters for the documents public bodies and universities most often need to check, such as committee papers before publication, student records, HR forms and draft course material, which many institutions tell staff not to upload to online services.
+
+      If the file is encrypted, it is decrypted in memory with the password you enter, or with no password when it only carries permission restrictions. The decrypted copy never leaves the tab.
+  - heading: PDF/UA-1, WCAG 2.2 and PDF/UA-2
+    body: |-
+      PDF/UA-1 is ISO 14289-1, first published in 2012 and revised in 2014. It is a file-format standard built on PDF 1.7 (ISO 32000-1): it says how a PDF must be written so that assistive technology can use it. Real content must be tagged and decoration marked as artifact, tags must be standard or role-mapped to standard ones, figures need alternate text, the document needs a title and a language, fonts must be embedded and mapped to Unicode, and annotations and form fields must sit in the structure tree. The Matterhorn Protocol turns those requirements into failure conditions that a test can look for; version 1.1 (2021) follows the 2014 revision of the standard.
+
+      WCAG 2.2 is the W3C's Web Content Accessibility Guidelines, a Recommendation since October 2023. It is technology-neutral: it describes outcomes, such as text alternatives, meaningful sequence, sufficient contrast and a language for the page, and leaves the technique to the format. WCAG 2.2 adds nine success criteria to WCAG 2.1, mostly about focus, pointer targets, dragging and authentication in interactive interfaces, and removes 4.1.1 Parsing. Every WCAG criterion this tool reports against carries the same number in 2.1 and 2.2. The laws discussed below currently cite WCAG 2.1 level AA.
+
+      The two overlap without being the same. PDF/UA is how you build a PDF so that WCAG outcomes are possible; WCAG decides whether people can use it. Colour contrast, for example, is a WCAG criterion with no Matterhorn checkpoint, while embedded fonts are a PDF/UA requirement with no single WCAG criterion. A file can follow PDF/UA and still fail WCAG on contrast or on unclear alternate text.
+
+      PDF/UA-2 is ISO 14289-2, published in 2024 and built on PDF 2.0 (ISO 32000-2). It uses the PDF 2.0 structure namespace and its newer tags, such as Title, FENote and Aside, and identifies itself as part 2 in the metadata. The Matterhorn Protocol covers PDF/UA-1 only, and so does this view: a PDF/UA-1 file and a PDF/UA-2 file are checked against different rules.
+  - heading: How the PDF/UA view is built
+    body: |-
+      The checks and their results are the same as in the default view; only the grouping changes. Each check carries the Matterhorn failure conditions it is reported against, and the view walks the 31 checkpoints in order.
+    formula:
+      - 'for each of the 34 checks:'
+      - '  result      = Failed | Passed | Needs human review | Not applicable'
+      - '  conditions  = its Matterhorn 1.1 failure conditions (none for 4 checks)'
+      - ''
+      - 'for each checkpoint 01 to 31:'
+      - '  list every check with a condition in this checkpoint,'
+      - '    each condition marked machine-checkable or human review'
+      - '  then list the conditions no check tests ("Not tested here")'
+      - 'checkpoints with no tested condition are listed at the end'
+      - ''
+      - 'coverage = conditions with at least one check / conditions in the tables'
+      - '         = 38 / 137  (33 machine-checkable, 5 human review)'
+    after: |-
+      A condition counts as tested when at least one check reports against it, even if the check covers only part of the condition. For example, 10-001 is tested through the fonts' ToUnicode maps and through text that extracts as the replacement character, not glyph by glyph. The four checks with no Matterhorn condition, bookmarks, image-only pages, alternate text quality and text contrast, are listed after the checkpoints because they test WCAG outcomes rather than PDF/UA conditions.
+
+      The headline counts checks, not conditions, so it reads the same in both views. A check that maps to two checkpoints, such as the Unicode check (10-001 and 31-027), appears under both.
+  - heading: Matterhorn 1.1 coverage by checkpoint
+    body: |-
+      The Matterhorn Protocol 1.1 has 31 checkpoints. Its introduction gives 136 failure conditions; its condition tables list 137, the extra one being 13-008 (ActualText missing on a figure meant to be read as text), added in version 1.1. Of the 137, the tables mark 87 machine-checkable and 48 as needing human judgement, and 2 (23-001 and 27-001) define no test of their own. This table is generated from the same list the report uses.
+    formula:
+      - 'Checkpoint                    All  Machine  Human  Tested'
+      - '01 Real content tagged          7        4      3       4'
+      - '02 Role mapping                 4        3      1       3'
+      - '03 Flickering                   3        0      3       0'
+      - '04 Color and contrast           1        0      1       0'
+      - '05 Sound                        3        0      3       0'
+      - '06 Metadata                     4        3      1       3'
+      - '07 Dictionary                   2        2      0       2'
+      - '08 OCR validation               2        0      2       0'
+      - '09 Appropriate tags             8        5      3       3'
+      - '10 Character mappings           1        1      0       1'
+      - '11 Declared natural language    7        6      1       1'
+      - '12 Stretchable characters       1        0      1       0'
+      - '13 Graphics                     8        1      7       1'
+      - '14 Headings                     7        4      3       3'
+      - '15 Tables                       5        1      4       4'
+      - '16 Lists                        3        0      3       0'
+      - '17 Mathematical expressions     3        2      1       1'
+      - '18 Page headers and footers     2        0      2       0'
+      - '19 Notes and references         4        2      2       0'
+      - '20 Optional content             3        3      0       0'
+      - '21 Embedded files               1        1      0       0'
+      - '22 Article threads              1        0      1       0'
+      - '23 Digital signatures           1        0      0       0'
+      - '24 Non-interactive forms        1        0      1       0'
+      - '25 XFA                          1        1      0       0'
+      - '26 Security                     2        2      0       2'
+      - '27 Navigation                   1        0      0       0'
+      - '28 Annotations                 18       15      3       8'
+      - '29 Actions                      1        0      1       0'
+      - '30 XObjects                     2        2      0       0'
+      - '31 Fonts                       30       29      1       2'
+      - 'Total                         137       87     48      38'
+    after: |-
+      The largest gap is checkpoint 31. Twenty-eight of its 30 conditions are about the inside of font programs: CMaps, CIDSets, glyph widths and TrueType cmap tables. Testing them means parsing every embedded font, which a validator such as veraPDF does and this tool does not. The tool checks that fonts are embedded (31-009) and that characters can be mapped to Unicode (31-027).
+
+      Five human-review conditions are listed as tested: headings tagged (14-001), table header cells (15-001 and 15-002), ambiguous table headers (15-005) and reading order (09-001). For these the tool finds evidence, such as a document with no heading tags or a table with merged cells, and a person makes the decision.
+  - heading: Worked example
+    body: |-
+      The tool's tests build a one-page tagged PDF titled "Annual report 2026" with an H1 heading, a figure with no alternate text, an H3 heading straight after the H1, and a paragraph in light grey. It has no document language and doesn't set the title to show in the window. These lines are taken from the PDF/UA text report for that file, word for word:
+    formula:
+      - '4 machine checks failed; 12 passed; 3 items need human review.'
+      - 'PDF/UA conformance needs a full manual review; this tool covers the machine-checkable Matterhorn conditions listed below.'
+      - 'Matterhorn 1.1 coverage: 38 of 137 failure conditions tested (33 machine-checkable, 5 human review); 99 not tested.'
+      - ''
+      - 'Checkpoint 07, Dictionary: 1 failed (2 of 2 failure conditions tested)'
+      - '1. Failed: Title shown instead of the file name (Whole document). DisplayDocTitle is not set, so readers show the file name instead of the title.'
+      - '   07-001 (machine-checkable): ViewerPreferences dictionary of the Catalog dictionary does not contain a DisplayDocTitle entry.'
+      - '   07-002 (machine-checkable): ViewerPreferences dictionary of the Catalog dictionary contains a DisplayDocTitle entry with a value of false.'
+      - ''
+      - 'Checkpoint 11, Declared natural language: 1 failed (1 of 7 failure conditions tested)'
+      - '1. Failed: Document language is set (Whole document). No document language is set, so screen readers may read the text with the wrong pronunciation.'
+      - '   11-001 (machine-checkable): Natural language for text in page content cannot be determined.'
+      - ''
+      - 'Checkpoint 13, Graphics: 1 failed (1 of 8 failure conditions tested)'
+      - '1. Failed: Figures have alternate text (Page 1). 1 of 1 figure has no alternate text, so a screen reader can only say “graphic”.'
+      - '   - Page 1: Figure with no alternate text'
+      - '   13-004 (machine-checkable): Figure tag alternative or replacement text missing.'
+      - ''
+      - 'Checkpoint 14, Headings: 1 failed, 2 passed (3 of 7 failure conditions tested)'
+      - '3. Failed: Heading levels are not skipped (Page 1). Heading levels are skipped in 1 place.'
+      - '   - Page 1: H1 “Annual report 2026” is followed by H3 “Income”'
+      - '   14-003 (machine-checkable): Numbered heading levels in descending sequence are skipped (for example, H3 follows directly after H1).'
+    after: |-
+      The three review items are the PDF/UA identifier under checkpoint 06, which this file doesn't claim; the reading order under checkpoint 09, listed with the four tagged elements in structure order; and the light grey text, which has no Matterhorn condition and appears under the other checks with its estimated ratio of 2.29:1. The same file in the default view gives the same headline, grouped by result instead of by checkpoint.
+
+      A fixed file would show 0 failed machine checks and still end with the list of untested conditions, including 13-001 to 13-003 and 13-005 to 13-008 for graphics. Those decisions stay with a person.
+  - heading: Why the EAA and ADA Title II matter for PDFs
+    body: |-
+      In the United States, the Department of Justice's rule under Title II of the Americans with Disabilities Act, published in April 2024 (28 CFR part 35, subpart H), requires the web content and mobile apps of state and local governments, including public colleges and universities, to meet WCAG 2.1 level AA. The rule names "conventional electronic documents", which include PDFs. As published, it set compliance dates of 24 April 2026 for public entities serving 50,000 people or more and 26 April 2027 for smaller ones and special district governments. An interim final rule published on 20 April 2026 (91 FR 20902) moved those dates to 26 April 2027 and 26 April 2028. There are exceptions, including archived content and documents posted before the compliance date, unless they are still used to apply for, access or take part in a service.
+
+      In the European Union, the European Accessibility Act (Directive (EU) 2019/882) has applied since 28 June 2025 to products and services such as consumer banking, e-commerce, e-books and electronic communications. A PDF that is part of a covered service, such as a statement or a contract, is part of what must meet its requirements. Public sector bodies, including public universities, are covered by an older law, the Web Accessibility Directive (EU) 2016/2102, which already applies to documents on their websites; office files published before 23 September 2018 are exempt unless they are needed for active administrative processes. The Web Accessibility Directive's harmonised standard is EN 301 549 V3.2.1, whose clause 10 applies WCAG 2.1 success criteria to downloadable documents; a version for the Accessibility Act is being prepared.
+
+      None of these laws requires PDF/UA by name, and none asks for a particular tool. PDF/UA matters because it is the agreed way to build a PDF that can meet WCAG, and because some procurement contracts and publishing standards ask for it. A checkpoint report gives a document author and a reviewer a shared list: what software found, what a person still has to decide, and what has not been looked at.
+
+      Sources: Federal Register, 89 FR 31320 (24 April 2024) and 91 FR 20902 (20 April 2026); 28 CFR 35.104 and 35.200; Directive (EU) 2019/882, Article 31; Directive (EU) 2016/2102, Article 1; ETSI EN 301 549 V3.2.1, clause 10.
+  - heading: What the PDF/UA view does not test
+    body: |-
+      Most of the 99 untested conditions fall into three groups. The first is font internals in checkpoint 31, described above. The second is structure the tool does not read: language on individual passages, alternate text, outlines, annotations and form fields (11-002 to 11-006); notes and their IDs (19-003, 19-004); mixed H and H1 to H6 headings (14-006, 14-007); table of contents, Ruby and Warichu tags (09-006 to 09-008); optional content, embedded files, XFA, reference XObjects and media clips. The third is judgement: whether tags fit their content (01-006, 09-002, 09-003), captions, notes and references, page headers and footers, flickering, sound, and whether a more usable representation should have been used.
+
+      For the machine-checkable part of PDF/UA-1, run an open-source validator such as veraPDF, or PAC on Windows, alongside this tool. For the human part, use the untested list in the CSV as your checklist and test the file with a screen reader.
+  - heading: Limits
+    body: |-
+      This view checks against PDF/UA-1 and the PDF 1.7 tag set. A PDF/UA-2 file that uses PDF 2.0 tags such as Title or FENote without role-mapping them may have them reported as non-standard by the role-map check.
+
+      The condition wording in the report follows the Matterhorn 1.1 tables, with the longest conditions shortened; the PDF Association's document is the normative text. The Suspects check is reported against 01-007 in this view, the condition the protocol gives for it.
+
+      Contrast is estimated from the colours in the file, not from a rendering. Very large structure trees are read up to 100,000 elements. Everything else in the default checker's limits applies here too.
+faq:
+  - q: Does a clean report mean my PDF meets PDF/UA?
+    a: No. It means none of the checks listed found a problem. The report covers 38 of the 137 Matterhorn failure conditions, and some PDF/UA requirements, such as whether tags fit their content or whether alternate text describes the image, can only be decided by a person. Treat the report as the machine half of a review, and keep the untested list as the other half.
+  - q: What is the Matterhorn Protocol?
+    a: A list of the ways a PDF can fail PDF/UA-1, published by the PDF Association. Version 1.1 groups 137 failure conditions into 31 checkpoints and marks each as machine-checkable or needing human judgement. It is the usual reference for checking PDF/UA-1, and the condition numbers it uses, such as 13-004, are the ones this report prints.
+  - q: What is the difference between PDF/UA and WCAG?
+    a: PDF/UA is an ISO standard for how a PDF file is built, with tags, metadata, fonts and annotations. WCAG is a W3C standard for outcomes in any technology, such as text alternatives, reading order and contrast. Laws such as ADA Title II and EN 301 549 cite WCAG. PDF/UA is the usual way to build a PDF that can meet WCAG.
+  - q: Does this check PDF/UA-2?
+    a: No. The checks and the Matterhorn Protocol are for PDF/UA-1 on PDF 1.7. Many of the same problems, such as missing alternate text, untagged content or a missing language, also matter in PDF/UA-2, but its PDF 2.0 tags and namespaces are not checked here.
+  - q: Should I add the PDF/UA identifier to my file?
+    a: Only once the file has been reviewed against PDF/UA, including the human-review conditions. The identifier is a claim written into the metadata. This tool lists a missing identifier for review under 06-002, and a present one is reported as a claim, not checked as true.
+  - q: Why are some machine-checkable conditions not tested?
+    a: Some need a full parse of every embedded font or of parts of the file the tool doesn't read, such as optional content and XFA. Rather than guess, the report lists them as not tested, so you know to run a full validator for those.
+  - q: How is this different from the PDF accessibility checker?
+    a: It is the same tool and the same checks, opened with the report grouped by Matterhorn checkpoint. The default view groups results by outcome and shows WCAG criteria first. You can switch views in the options on either page.
+related: [pdf-accessibility-checker, pdf-inspector, pdf-to-text, unlock-pdf, check-pdf-redaction]
+aliases: [pdf/ua checker, pdf ua checker, pdfua, iso 14289, matterhorn protocol, pdf/ua-1, pdf/ua validator, tagged pdf check, wcag pdf]

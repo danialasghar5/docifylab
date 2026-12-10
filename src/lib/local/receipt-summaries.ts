@@ -153,3 +153,19 @@ export function accessibilityReceipt(r: AccessibilityReport): Record<string, unk
     failed_checks: r.findings.filter((f) => f.result === 'failed').map((f) => f.id),
   };
 }
+
+/**
+ * The accessibility checker's PDF/UA view (view=pdfua): the same counts as the default view, plus
+ * the view and how many Matterhorn 1.1 failure conditions the tool tests. Counts only.
+ */
+export function pdfuaReceipt(
+  r: AccessibilityReport,
+  matterhorn: { tested: number; listed: number },
+): Record<string, unknown> {
+  return {
+    view: 'PDF/UA (Matterhorn 1.1)',
+    ...accessibilityReceipt(r),
+    matterhorn_conditions_tested: matterhorn.tested,
+    matterhorn_conditions_listed: matterhorn.listed,
+  };
+}

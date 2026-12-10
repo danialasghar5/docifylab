@@ -136,6 +136,16 @@ describe('landing pages', () => {
     expect(resizeOptionsFrom(formAfterPreset('resize-pdf-to-a4', '')).size).toBe('a4');
   });
 
+  it('pdf-ua-checker opens the accessibility checker in the PDF/UA view', () => {
+    const t = tools.get('pdf-ua-checker')!;
+    const search = workspaceSrc('pdf-ua-checker', t).split('?')[1] ?? '';
+    expect(workspaceSrc('pdf-ua-checker', t)).toBe(
+      '/workspace/pdf-accessibility-checker?view=pdfua',
+    );
+    expect(formAfterPreset('pdf-accessibility-checker', search).get('view')).toBe('pdfua');
+    expect(formAfterPreset('pdf-accessibility-checker', '').get('view')).toBe('wcag');
+  });
+
   it('each has at least 300 words of its own copy', () => {
     for (const [slug, t] of landings) expect(words(t), slug).toBeGreaterThanOrEqual(300);
   });

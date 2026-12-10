@@ -8,6 +8,12 @@ import ToolShell from '../components/ToolShell.astro';
     <input type="password" name="password" autocomplete="off" />
     <span class="help">Only needed for PDFs that ask for a password to open.</span>
   </label>
+  <fieldset>
+    <legend>Report view</legend>
+    <label class="choice"><input type="radio" name="view" value="wcag" checked /> By result, with WCAG criteria</label>
+    <label class="choice"><input type="radio" name="view" value="pdfua" /> By Matterhorn checkpoint (PDF/UA-1)</label>
+    <span class="help">The same checks run either way. The PDF/UA view groups them by Matterhorn checkpoint and lists the conditions this tool does not test.</span>
+  </fieldset>
 </ToolShell>
 <ToolResultStyles />
 
@@ -35,6 +41,8 @@ import ToolShell from '../components/ToolShell.astro';
   .ac-order { margin-top: 0.5rem; padding-left: 1.6rem; list-style: decimal; display: grid; gap: 0.2rem; font-size: var(--text-sm); overflow-wrap: anywhere; }
   .ac-order span { font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); }
   .ac-na { margin-top: 0.5rem; display: grid; gap: 0.2rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .ac-conds { margin-top: 0.35rem; display: grid; gap: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .ac-cp { margin-top: 0.75rem; font-size: var(--text-sm); font-weight: 600; }
 </style>
 
 <script>
@@ -42,8 +50,13 @@ import ToolShell from '../components/ToolShell.astro';
   import { GROUP_LABEL, csvReport, groups, pagesLabel, references, reportText, SUMMARY_NOTE, summary } from '../lib/workspace/accessibility-report';
   import { callEngine, fileBytes } from '../lib/workspace/pdf-client';
   import { pagesWord } from '../lib/workspace/pdf-options';
-  import { accessibilityReceipt } from '../lib/local/receipt-summaries';
+  import { accessibilityReceipt, pdfuaReceipt } from '../lib/local/receipt-summaries';
+  import type { Condition } from '../lib/accessibility/matterhorn';
+  import { CONDITIONS } from '../lib/accessibility/matterhorn';
+  import { checkpointHeading, conditionLine, coverage, coverageLine, notTestedHere, PDFUA_NOTE, pdfuaCsv, pdfuaReportText, pdfuaView, resultLabel } from '../lib/workspace/pdfua-report';
+  import { applyPreset } from '../lib/workspace/preset';
   import { rename, setupTool } from '../lib/workspace/tool';
+  import { optionsForm } from '../lib/workspace/ui';
 
   /** Items listed under one finding on screen; the reports have all of them. */
   const SHOW_ITEMS = 12;
@@ -107,11 +120,99 @@ import ToolShell from '../components/ToolShell.astro';
     return s;
   }
 
+  /** PDF/UA view: one finding, its result in words, and its Matterhorn conditions in this checkpoint. */
+  function pdfuaItem(f: Finding, r: AccessibilityReport, conditions: Condition[]): HTMLLIElement {
+    const li = el('li', 'ac-item');
+    li.dataset.result = f.result;
+    const meta = f.wcag.length > 0 ? `${pagesLabel(f.pages)} · WCAG 2.1 SC ${f.wcag.join(', ')}` : pagesLabel(f.pages);
+    li.append(el('p', 'ac-title', `${resultLabel(f)}: ${f.title}`), el('p', 'ac-meta', meta), el('p', 'ac-detail', f.detail));
+    if (f.items.length > 0) {
+      const ul = el('ul', 'ac-items');
+      for (const it of f.items.slice(0, SHOW_ITEMS)) ul.append(el('li', '', it));
+      if (f.items.length > SHOW_ITEMS) ul.append(el('li', '', `and ${f.items.length - SHOW_ITEMS} more, listed in the downloaded report`));
+      li.append(ul);
+    }
+    if (conditions.length > 0) {
+      const ul = el('ul', 'ac-conds');
+      for (const c of conditions) ul.append(el('li', '', conditionLine(c)));
+      li.append(ul);
+    }
+    if (f.id === 'reading-order') li.append(readingOrder(r));
+    if (f.result === 'failed' || f.result === 'review') {
+      const fix = el('p', 'ac-fix');
+      fix.append(el('b', '', 'How to fix: '), f.fix);
+      li.append(fix);
+    }
+    return li;
+  }
+
+  function pdfuaGroup(title: string, entries: { finding: Finding; conditions: Condition[] }[], r: AccessibilityReport, after?: string): HTMLElement {
+    const d = el('details', 'ac-group');
+    d.open = entries.some(({ finding }) => finding.result === 'failed' || finding.result === 'review');
+    const ol = el('ol', 'ac-list');
+    for (const { finding, conditions } of entries) ol.append(pdfuaItem(finding, r, conditions));
+    d.append(el('summary', '', title), ol);
+    if (after) d.append(el('p', 'ac-na', after));
+    return d;
+  }
+
+  function pdfuaResult(r: AccessibilityReport, file: File) {
+    const v = pdfuaView(r);
+    const extra = el('div');
+    const box = el('section', 'ac-verdict');
+    box.dataset.tone = r.counts.failed > 0 ? 'failed' : 'review';
+    box.setAttribute('aria-label', 'Result of the PDF/UA check');
+    const head = el('p', 'ac-headline', summary(r));
+    head.tabIndex = -1;
+    box.append(head, el('p', 'ac-limit', PDFUA_NOTE), el('p', 'ac-limit', coverageLine()));
+    extra.append(box);
+
+    for (const g of v.checkpoints) {
+      extra.append(pdfuaGroup(checkpointHeading(g), g.findings, r, g.untested.length > 0 ? notTestedHere(g) : undefined));
+    }
+    if (v.other.length > 0) {
+      extra.append(pdfuaGroup(`Other checks, with no Matterhorn failure condition: ${v.other.length}`, v.other.map((finding) => ({ finding, conditions: [] })), r));
+    }
+    const d = el('details', 'ac-group');
+    d.append(el('summary', '', `Matterhorn checkpoints this tool does not test: ${v.untestedCheckpoints.length}`));
+    for (const { checkpoint, conditions } of v.untestedCheckpoints) {
+      const ul = el('ul', 'ac-conds');
+      for (const c of conditions) ul.append(el('li', '', conditionLine(c)));
+      d.append(el('p', 'ac-cp', `Checkpoint ${checkpoint.id}, ${checkpoint.name}`), ul);
+    }
+    extra.append(d);
+
+    const cov = coverage();
+    return {
+      title: 'PDF/UA check',
+      detail: `${pagesWord(r.pageCount)} · ${r.tagged ? 'tagged' : 'not tagged'} · ${r.counts.failed} failed · ${r.counts.review} to review · ${r.counts.passed} passed · Matterhorn: ${cov.tested.length} of ${CONDITIONS.length} conditions tested`,
+      files: [
+        {
+          name: rename(file.name, '-pdfua-check.txt'),
+          bytes: new TextEncoder().encode(pdfuaReportText(r, file.name, new Date())),
+          type: 'text/plain;charset=utf-8',
+        },
+        {
+          name: rename(file.name, '-pdfua-check.csv'),
+          bytes: new TextEncoder().encode(pdfuaCsv(r)),
+          type: 'text/csv;charset=utf-8',
+        },
+      ],
+      extra,
+      focus: head,
+      receipt: { result: pdfuaReceipt(r, { tested: cov.tested.length, listed: CONDITIONS.length }) },
+    };
+  }
+
+  // Landing pages such as /pdf-ua-checker open this workspace with ?view=pdfua.
+  applyPreset(optionsForm(), location.search);
+
   setupTool({
     async run([file], { progress, options }) {
       const value = options.get('password');
       const password = typeof value === 'string' && value !== '' ? value : undefined;
       const r = await callEngine('checkAccessibility', [await fileBytes(file!), password ? { password } : {}], progress);
+      if (options.get('view') === 'pdfua') return pdfuaResult(r, file!);
 
       const extra = el('div');
       const box = el('section', 'ac-verdict');

@@ -169,5 +169,8 @@ faq:
     a: The Act covers services, not file formats. It has applied since 28 June 2025 to services such as consumer banking, e-commerce and e-books. A PDF that is part of one of those services, such as a bank statement or terms of sale, is part of what has to be accessible. EN 301 549 applies WCAG 2.1 criteria to downloadable documents in its clause 10.
   - q: Why does it say my file needs review when nothing failed?
     a: Some things can't be decided by software, so they always go to review. Reading order is the main one; the report lists the first tagged elements in the order a screen reader reads them, so you can compare that order with the page.
-related: [check-pdf-redaction, pdf-inspector, pdf-to-text, find-personal-data-in-pdf, unlock-pdf, protect-pdf]
+related: [pdf-ua-checker, check-pdf-redaction, pdf-inspector, pdf-to-text, find-personal-data-in-pdf, unlock-pdf, protect-pdf]
+variants:
+  label: Same checks, another report view
+  pages: [pdf-ua-checker]
 aliases: [pdf accessibility check, accessibility checker, pdf/ua checker, pdf ua, wcag pdf, ada pdf, section 508 pdf, tagged pdf, alt text pdf, matterhorn protocol, european accessibility act, en 301 549, screen reader pdf]
