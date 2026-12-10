@@ -201,7 +201,8 @@ export async function signedThenCommentedPdf(): Promise<Uint8Array> {
   ]);
 }
 
-function liberationSans(): Uint8Array {
+/** LiberationSans from pdf.js's standard fonts, for fixtures that embed a TrueType font. */
+export function liberationSans(): Uint8Array {
   const require = createRequire(import.meta.url);
   const dir = require.resolve('pdfjs-dist/package.json').replace(/package\.json$/, '');
   return new Uint8Array(readFileSync(`${dir}standard_fonts/LiberationSans-Regular.ttf`));

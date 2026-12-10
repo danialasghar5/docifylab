@@ -12,6 +12,8 @@ export interface PositionedText {
   width: number;
   /** Font size (glyph height). */
   size: number;
+  /** The PDF font's name, e.g. "ABCDEF+Arial" (only when asked for, see extractTextItems). */
+  font?: string;
 }
 
 export interface PageText {
@@ -222,9 +224,34 @@ export function countChars(text: string): number {
   return text.replace(/\s/g, '').length;
 }
 
-/** Reads a page's text runs from pdf.js in top-down, rotation-aware page space. */
-export async function getPositionedText(page: PDFPageProxy): Promise<PositionedText[]> {
+/**
+ * The PDF font name for a pdf.js font id (item.fontName), or undefined. Needs the document opened
+ * with fontExtraProperties, and the page's operator list loaded, so the font objects are on hand.
+ * Two subsets of one font, or two copies of it, have different ids and keep their own names.
+ */
+function pdfFontName(page: PDFPageProxy, id: string): string | undefined {
+  try {
+    const objs = (
+      page as unknown as { commonObjs: { has(id: string): boolean; get(id: string): unknown } }
+    ).commonObjs;
+    const f = objs.has(id) ? (objs.get(id) as { name?: unknown } | null) : null;
+    return typeof f?.name === 'string' && f.name !== '' ? f.name : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Reads a page's text runs from pdf.js in top-down, rotation-aware page space. With `fonts`, each
+ * run also carries its font's name and an id for the font object (`#2`), so two copies of a font
+ * with the same name stay apart: "Helvetica#1" and "Helvetica#2".
+ */
+export async function getPositionedText(
+  page: PDFPageProxy,
+  opts: { fonts?: boolean } = {},
+): Promise<PositionedText[]> {
   const viewport = page.getViewport({ scale: 1 });
+  if (opts.fonts) await page.getOperatorList();
   const content = await page.getTextContent();
   const out: PositionedText[] = [];
   for (const item of content.items) {
@@ -241,9 +268,16 @@ export async function getPositionedText(page: PDFPageProxy): Promise<PositionedT
       y: m[5] as number,
       width: item.width * scaleX,
       size,
+      ...(opts.fonts ? { font: fontLabel(page, item.fontName) } : {}),
     });
   }
   return out;
+}
+
+/** "ABCDEF+Arial#3": the font's name, then pdf.js's number for the font object. */
+function fontLabel(page: PDFPageProxy, id: string): string {
+  const n = /(\d+)$/.exec(id)?.[1] ?? id;
+  return `${pdfFontName(page, id) ?? '(unnamed font)'}#${n}`;
 }
 
 export async function extractText(
@@ -289,9 +323,18 @@ export interface PageItems {
  */
 export async function extractTextItems(
   bytes: Uint8Array,
-  opts: { password?: string; pages?: string | number[]; onProgress?: ProgressFn } = {},
+  opts: {
+    password?: string;
+    pages?: string | number[];
+    /** Also read each run's font name (slower: each page's drawing instructions are loaded). */
+    fonts?: boolean;
+    onProgress?: ProgressFn;
+  } = {},
 ): Promise<{ pages: PageItems[] }> {
-  const doc = await openPdfJs(bytes, { password: opts.password });
+  const doc = await openPdfJs(bytes, {
+    password: opts.password,
+    ...(opts.fonts ? { extra: { fontExtraProperties: true } } : {}),
+  });
   try {
     const wanted = resolvePages(opts.pages, doc.numPages);
     const pages: PageItems[] = [];
@@ -299,7 +342,9 @@ export async function extractTextItems(
       opts.onProgress?.(i, wanted.length, `Reading page ${n}`);
       const page = await doc.getPage(n);
       const viewport = page.getViewport({ scale: 1 });
-      const items = (await getPositionedText(page)).filter((t) => t.str.trim() !== '');
+      const items = (await getPositionedText(page, { fonts: opts.fonts })).filter(
+        (t) => t.str.trim() !== '',
+      );
       pages.push({ page: n, width: viewport.width, height: viewport.height, items });
       page.cleanup();
     }

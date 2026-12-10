@@ -111,5 +111,5 @@ faq:
     a: Often, yes. When a file was saved incrementally, its earlier saves are still inside it. The tool offers each earlier save as its own PDF, cut from the file at that save's end-of-file marker, so you can open it and compare. Files that were rewritten in one go, such as compressed or merged ones, have no earlier saves to recover.
   - q: Is my file uploaded?
     a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site. Nothing about the file, including what the check finds, leaves your device.
-related: [verify-pdf-signature, pdf-inspector, check-pdf-redaction, find-personal-data-in-pdf, statement-to-csv, unlock-pdf]
+related: [bank-statement-checker, verify-pdf-signature, pdf-inspector, check-pdf-redaction, find-personal-data-in-pdf, statement-to-csv, unlock-pdf]
 aliases: [was this pdf edited, pdf edited check, detect pdf edits, pdf modification date, pdf metadata, incremental update, pdf revisions, earlier version, altered pdf, bank statement check, payslip check, document verification, pdf forensics]
