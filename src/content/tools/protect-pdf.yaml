@@ -1,6 +1,6 @@
 name: Protect PDF
-title: Add a password to a PDF on your device | DocifyLab
-description: Encrypt a PDF with AES-256 so it needs a password to open, and optionally limit printing or copying. Done in your browser; never uploaded.
+title: "Password Protect PDF – Free AES-256, No Upload | DocifyLab"
+description: "Password protect a PDF for free with AES-256 encryption, and optionally block printing or copying. It runs in your browser, so nothing is uploaded."
 lede: Lock a PDF with a password using AES-256 encryption, without sending it anywhere.
 summary: Add an open password with AES-256 encryption
 category: security

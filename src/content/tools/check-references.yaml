@@ -1,6 +1,6 @@
 name: Check references
-title: Check references against Crossref and OpenAlex | DocifyLab
-description: Check that each reference exists and its details are right, and flag retractions. Only reference text is sent to Crossref and OpenAlex, never your PDF.
+title: "Citation Checker – Check References Free | DocifyLab"
+description: "Check references for free: confirm each citation exists, catch wrong details, and flag retracted papers. Only reference text goes to Crossref and OpenAlex."
 lede: Find out which references exist, which have wrong details, and which have been retracted.
 summary: Check each reference against Crossref and OpenAlex, with retraction flags
 category: research

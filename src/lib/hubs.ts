@@ -14,9 +14,9 @@ export const hubs: Hub[] = [
   {
     slug: 'pdf-tools',
     name: 'Document tools',
-    title: 'Document tools: PDF, scan and image tools that run on your device | DocifyLab',
+    title: 'Free PDF Tools – Merge, Split, Compress & More | DocifyLab',
     description:
-      'Merge, split, compress, convert, protect, redact and check PDFs, scans and images in your browser. Files are processed on your device and never uploaded.',
+      'Free online PDF tools to merge, split, compress, convert, protect, redact and check PDFs, scans and images. No sign-up; every file stays in your browser.',
     intro: [
       'Every tool here opens your PDF, scan or image in this browser tab and writes the result back to your device. There is no upload step, so contracts, statements and medical letters never leave your computer.',
       'Where a job can go wrong quietly, the tool checks its own work: the statement converter reconciles running balances, the compressor reports the size it reached, and the redaction checker shows any text still hiding under black boxes.',
@@ -33,9 +33,9 @@ export const hubs: Hub[] = [
   {
     slug: 'research-lab',
     name: 'Research Lab',
-    title: 'Research Lab: reference checks and research-methods calculators | DocifyLab',
+    title: 'Free Research Tools – Citations & Statistics | DocifyLab',
     description:
-      'Check references against Crossref and OpenAlex, convert citation styles, and calculate sample size, effect size and Cronbach’s alpha with the working shown.',
+      'Free research tools for students and academics: check and convert references, export BibTeX, and calculate sample size, effect size and Cronbach\'s alpha.',
     intro: [
       'Tools for the parts of a thesis or paper that reviewers check line by line: the reference list and the numbers in the methods section.',
       'Reference tools look each entry up in Crossref and OpenAlex and say which ones exist, which have wrong details and which were retracted. Only the text of each reference is sent, never your file. The calculators run entirely on your device, show every step of the working, cite their sources and give you a sentence to adapt for your methods chapter.',
@@ -49,9 +49,9 @@ export const hubs: Hub[] = [
   {
     slug: 'portal-tools',
     name: 'Portal & ID tools',
-    title: 'Upload-limit and page-size tools for application portals | DocifyLab',
+    title: 'PDF Upload Size & Page Size Tools – Free | DocifyLab',
     description:
-      'Get PDFs under a portal’s size limit and onto the page size it expects, for job, university, visa and court e-filing uploads. Nothing is uploaded to us.',
+      'Free tools to get a PDF under a portal\'s upload limit and onto the page size it expects, for job, university, visa and court e-filing. Nothing is uploaded.',
     intro: [
       'Application portals reject files for small, specific reasons: a PDF over 200 KB, a scan on a different page size from the rest, a photo the wrong dimensions. These tools fix one rule at a time and tell you whether the result meets it.',
       'Everything runs on your device, which matters when the documents are passports, transcripts and bank statements.',

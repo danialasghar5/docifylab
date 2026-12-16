@@ -1,6 +1,6 @@
 name: APA statistics formatter
-title: APA 7 statistics formatter for t, F, χ², r, p | DocifyLab
-description: Format t, F, chi-square, r, p values, means, SDs, confidence intervals and effect sizes in APA 7 style, with italics ready to paste.
+title: "APA Statistics Formatter – t, F, χ², r, p | DocifyLab"
+description: "Format statistics in APA 7 style for free: t, F, chi-square, r and p values, means, SDs, CIs and effect sizes, italicized and ready to paste."
 lede: Enter your results and copy them in APA 7 style, with the right italics, decimals and leading zeros.
 summary: Format test statistics, p values, CIs and effect sizes in APA 7 style
 category: methods

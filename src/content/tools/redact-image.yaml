@@ -1,6 +1,6 @@
 name: Redact image
-title: Redact an image and remove its metadata | DocifyLab
-description: Black out parts of a JPG, PNG or WebP screenshot or photo, remove EXIF and GPS data, and check the saved copy. Nothing is uploaded.
+title: "Redact Image Online – Black Out, Strip EXIF | DocifyLab"
+description: "Redact an image online for free: black out parts of a screenshot or photo, strip EXIF and GPS data, then check the saved copy. Nothing is uploaded."
 lede: Black out names, numbers and faces in a screenshot or photo, strip its metadata, and see the saved copy checked. Nothing is uploaded.
 summary: Black out parts of an image and strip EXIF, GPS and XMP data
 category: security

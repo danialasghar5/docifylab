@@ -1,6 +1,6 @@
 name: Effect size calculator
-title: Effect size calculator — d, g, r, η², V, OR | DocifyLab
-description: Calculate Cohen's d, Hedges' g, Glass's Δ, r, eta squared, omega squared, Cramér's V and odds ratios with confidence intervals and the working.
+title: "Effect Size Calculator – Cohen's d, g, η², Free | DocifyLab"
+description: "Calculate effect sizes for free: Cohen's d, Hedges' g, Glass's Δ, r, eta and omega squared, Cramér's V and odds ratios, with CIs and working shown."
 lede: Turn means, test statistics or counts into effect sizes with confidence intervals, and see how each was calculated.
 summary: Cohen's d, Hedges' g, r, η², ω², Cramér's V and odds ratios with CIs
 category: methods

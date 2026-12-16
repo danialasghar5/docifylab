@@ -1,6 +1,6 @@
 name: PDF accessibility checker
-title: 'PDF accessibility checker: free, no upload | DocifyLab'
-description: Check a PDF for tags, alt text, headings, tables, language, title, links, form fields, fonts and contrast, mapped to Matterhorn and WCAG. Nothing is uploaded.
+title: "PDF Accessibility Checker – Free WCAG Check | DocifyLab"
+description: "Check PDF accessibility for free: tags, alt text, headings, tables, language, links, forms and contrast, mapped to WCAG and Matterhorn. No upload."
 lede: Check a PDF for accessibility problems in your browser. Every finding names its page, its Matterhorn checkpoint and WCAG criterion, and says whether software verified it or a person has to look.
 summary: Check a PDF's tags, alt text, headings, tables and more against WCAG
 category: verify

@@ -1,6 +1,6 @@
 name: Bank statement checker
-title: 'Bank statement checker: balances and edits | DocifyLab'
-description: Check a bank or credit card statement PDF. Every running balance is recomputed line by line and edit signals are listed with their source. Nothing is uploaded.
+title: "Bank Statement Checker – Balances & Edit Signals | DocifyLab"
+description: "Check a bank statement PDF for free: every running balance is recalculated row by row, and signs of later editing are listed with their source. No upload."
 lede: Recompute every running balance on a bank or credit card statement PDF, line by line, and see the signs that the file was changed after it was made. Nothing is uploaded.
 summary: Check running balances line by line and show edit signals
 category: verify

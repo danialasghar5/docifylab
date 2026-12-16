@@ -1,6 +1,6 @@
 name: Find personal data in PDF
-title: Find personal data in a PDF before you share it | DocifyLab
-description: List emails, phone numbers, SSNs, NI and NHS numbers, card numbers, IBANs and more in a PDF, page by page, with checksums. Nothing is uploaded.
+title: "Find Personal Data in a PDF – Free PII Scanner | DocifyLab"
+description: "Scan a PDF for personal data before you share it: emails, phone numbers, SSNs, NHS numbers, card numbers and IBANs, page by page. Free, with no upload."
 lede: List the emails, phone numbers, ID numbers, card and bank details in a PDF, page by page, before you share or redact it. Nothing is uploaded.
 summary: List likely personal data in a PDF, page by page, with checksums
 category: verify

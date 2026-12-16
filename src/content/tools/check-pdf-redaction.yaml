@@ -1,6 +1,6 @@
 name: Check PDF redaction
-title: Check a redacted PDF for text under black boxes | DocifyLab
-description: Find text that is still in a redacted PDF under black boxes, highlights or unapplied redaction marks, with a downloadable report. Nothing is uploaded.
+title: "Check PDF Redaction – Find Text Under Black Bars | DocifyLab"
+description: "Check a redacted PDF for free: find text still hidden under black boxes, highlights or unapplied redaction marks, and save a report. Nothing is uploaded."
 lede: Find out whether text is still in a redacted PDF under its black boxes, before you file, disclose or publish it. Nothing is uploaded.
 summary: Find text still hidden under black boxes and redaction marks
 category: verify

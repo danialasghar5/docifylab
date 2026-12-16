@@ -1,6 +1,6 @@
 name: Cronbach's alpha calculator
-title: Cronbach's alpha calculator with item analysis | DocifyLab
-description: Paste item scores to get Cronbach's alpha, standardized alpha, alpha if item deleted and item–total correlations. Handles reverse-coded items.
+title: "Cronbach's Alpha Calculator – Free Item Analysis | DocifyLab"
+description: "Cronbach's alpha calculator: paste item scores for alpha, standardized alpha, alpha if item deleted and item–total correlations. Free, with reverse coding."
 lede: Check a questionnaire's internal consistency, see which items pull it down, and copy the result in APA style.
 summary: Cronbach's alpha, item–total correlations and alpha if item deleted
 category: methods

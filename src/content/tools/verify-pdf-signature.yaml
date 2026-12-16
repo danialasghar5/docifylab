@@ -1,6 +1,6 @@
 name: Verify PDF signature
-title: Verify a PDF digital signature in your browser | DocifyLab
-description: Check each digital signature in a PDF, whether the signed bytes are intact, who the certificate names and what changed after signing. Nothing is uploaded.
+title: "Verify PDF Signature – Free, See What Changed | DocifyLab"
+description: "Verify a PDF digital signature online for free. See if the signed bytes are intact, who the certificate names and what changed after signing. No upload."
 lede: Check whether each digital signature in a PDF is intact, who its certificate names, and whether the document was changed after signing. Nothing is uploaded.
 summary: Check PDF signatures, their certificates and changes after signing
 category: verify

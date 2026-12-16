@@ -1,6 +1,6 @@
 name: Statement to CSV
-title: Bank statement PDF to CSV, balance-checked | DocifyLab
-description: Convert a bank or credit card PDF statement to CSV for tax prep, bookkeeping or accounting imports. Every running balance is checked. Nothing is uploaded.
+title: "Bank Statement to CSV – Free, Balance-Checked | DocifyLab"
+description: "Convert a bank or credit card statement PDF to CSV for free, for bookkeeping or tax software. Every running balance is checked; the file stays local."
 lede: Turn a PDF bank or credit card statement into a CSV, with every running balance checked. Nothing is uploaded.
 summary: Convert PDF bank and card statements to CSV, with a balance check
 category: convert

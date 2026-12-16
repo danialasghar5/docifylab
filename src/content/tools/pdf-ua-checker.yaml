@@ -1,6 +1,6 @@
 name: PDF/UA checker
-title: 'PDF/UA checker: Matterhorn 1.1, no upload | DocifyLab'
-description: Check a PDF against the Matterhorn Protocol 1.1 for PDF/UA-1. Results grouped by checkpoint, with the conditions not tested listed. Nothing is uploaded.
+title: "PDF/UA Checker – Free Matterhorn 1.1 Report | DocifyLab"
+description: "Check a PDF against PDF/UA-1 with a free Matterhorn Protocol 1.1 report, grouped by checkpoint, listing the conditions not tested. Runs in your browser."
 lede: Check a PDF's tags, metadata, fonts and annotations against PDF/UA-1, grouped by Matterhorn checkpoint, in your browser. The report lists what it tested and what it did not.
 summary: PDF/UA-1 tagging checks, each tied to its Matterhorn checkpoint
 category: verify
