@@ -5,13 +5,13 @@ lede: A one-page report on what a PDF contains, before you submit or share it.
 summary: Report on pages, fonts, images, text, encryption and metadata
 category: optimize
 phase: 1
-status: planned
+status: live
 network: sealed
 accept: application/pdf,.pdf
 steps:
   - Drop your PDF into the tray, or choose it from your device.
   - Read the report — file size, page count, page sizes, text layer, fonts, images, encryption and metadata.
-  - Follow a suggested next step if one applies, such as compressing a large file or running OCR on scanned pages.
+  - Follow a suggested next step if one applies, such as compressing a large file, putting mixed page sizes on one size, or noting which scanned pages need OCR.
 sections:
   - heading: What happens to your file
     body: |-
@@ -23,6 +23,35 @@ sections:
       For the whole file: size, PDF version, page count, whether it is encrypted, the title, author, creating application and dates stored in it, the fonts it uses and whether each one is embedded, the number of images, and whether it claims to be PDF/A.
 
       For each page: its size in millimetres and points, the paper size it matches (such as A4 or Letter), its rotation, and whether it has a text layer. Pages with images but no text are marked as likely scans.
+  - heading: How each line is worked out
+    body: |-
+      Every line comes from reading the file's own structure in your browser. Nothing is guessed from the file name, and nothing is sent anywhere to be checked. These are the rules the report uses.
+    formula:
+      - 'Text layer: a page has one when at least 1 character of text can be read from it'
+      - 'Likely scan: a page with no text layer and at least 1 image drawn on it'
+      - 'Paper size: both sides within 3 pt (about 1 mm) of A3, A4, A5, B5, Letter, Legal or Tabloid, in either orientation; anything else is Custom'
+      - 'Orientation: landscape when the page is wider than it is tall as displayed, after any rotation'
+      - 'Page sizes: neighbouring pages with the same size and rotation are listed together'
+      - 'Embedded font: the font program is stored inside the file; a subset holds only the characters the document uses'
+      - 'Images: each image stored in the file is counted once, however many pages draw it'
+      - 'Large file: over 1 MB (1,048,576 bytes); the report then offers Compress PDF'
+    after: |-
+      Dates are shown in UTC. The title, author, application names and dates are copied from the document properties exactly as stored.
+  - heading: Worked example
+    body: |-
+      This test file is built by the tool's own test suite: a three-page A4 application form saved by a program calling itself Example Writer 7. Pages 1 and 3 hold typed text in Helvetica, which the program did not embed. Page 2 is a scanned ID card: one picture covering the page and no text. These are lines the report prints for it, word for word; a test inspects the file and fails if any line here differs.
+    formula:
+      - '3 pages, A4 portrait, 41 KB, PDF 1.7.'
+      - 'Text layer: Missing on page 2; it has an image and looks like a scan'
+      - 'Fonts: 1 font, not embedded: Helvetica'
+      - 'Images: 1'
+      - 'Pages 1–3: A4 portrait, 210 × 297 mm (595 × 842 pt)'
+      - 'Helvetica (Type1): not embedded'
+      - 'Made with: Example Writer 7'
+      - 'PDF written by: Example PDF Library 2.1'
+      - 'Page 2 is a picture with no text layer, so its words can’t be searched, copied or read aloud until it is run through OCR.'
+    after: |-
+      Two things follow. A portal that reads the form's text will find nothing on page 2, and a journal or print shop that requires embedded fonts would turn the file away until it is exported again with font embedding on. Both are visible here before you submit it.
   - heading: Limits
     body: |-
       The PDF/A line reports what the file says about itself; it is not a full validation against the standard. Font and image counts are read from the file's structure and can miss items in unusual or damaged files.
@@ -39,6 +68,10 @@ faq:
     a: The report shows the author, the application that created it and the dates stored in the file. These fields can be blank or edited, so treat them as hints.
   - q: Does this check if my PDF is PDF/A compliant?
     a: It shows whether the file claims to be PDF/A, and which part and level. That claim is not a full compliance check.
+  - q: What does "not embedded" mean for a font?
+    a: The file names the font but doesn't carry it, so each device draws the text with whatever font it has under that name, or a substitute. Spacing and line breaks can then shift. Exporting again with font embedding turned on stores the font inside the PDF.
+  - q: Why is my page size shown as Custom?
+    a: The page doesn't match a standard size to within about 1 mm. Scanners and phone apps often produce pages a few millimetres off A4 or Letter. Resize PDF to A4 can put every page on an exact size.
   - q: Is my PDF uploaded for inspection?
     a: No. The PDF is read in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
 related: [check-if-pdf-was-edited, compress-pdf, pdf-to-text, protect-pdf, split-pdf, verify-pdf-signature]

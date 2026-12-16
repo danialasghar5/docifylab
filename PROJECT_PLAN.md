@@ -498,8 +498,8 @@ Status 2026-12-03: PDF engine library done (`src/lib/pdf/`, 114 tests incl. real
 - [x] `/compress-pdf` (lossless qpdf pass + image recompression + size targeting)
 - [x] `/pdf-to-jpg` (+ `/pdf-to-png` landing on same island), `/jpg-to-pdf`
 - [x] `/protect-pdf`, `/unlock-pdf` (qpdf-wasm)
-- [x] `/pdf-to-text` (with OCR fallback for scanned pages)
-- [ ] `/pdf-inspector` + homepage universal drop → specimen report
+- [x] `/pdf-to-text` (scanned pages are listed). [ ] OCR fallback for scanned pages (still "coming soon" on the page)
+- [x] `/pdf-inspector` (live 2026-12-16; report, next steps, receipt) + homepage universal drop → specimen report
 - [x] Hubs `/pdf-tools`; `/about`, `/privacy`, `/terms`, `/contact`. [ ] `/how-privacy-works` (form via Worker + Turnstile, or a plain mailto)
 - [ ] Below-fold content for every tool; Search Console + Bing Webmaster verified; sitemap submitted
 - [ ] **Phase 1.5**: PWA (service worker caching tool shells + WASM; installable; airplane-mode test documented)

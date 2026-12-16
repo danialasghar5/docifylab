@@ -8,6 +8,7 @@ import type { MetadataSummary as ImageMetadata } from '../image/exif';
 import type { RegionCheck } from '../image/redact';
 import type { CheckSummary } from '../image/report';
 import type { EditReport } from '../pdf/edit-check';
+import type { SpecimenReport } from '../pdf/inspect';
 import type { RedactionReport } from '../pdf/redaction';
 import type { StatementCheck } from '../pdf/statement-check';
 import type { PresetId } from '../pii/presets';
@@ -200,5 +201,25 @@ export function statementCheckReceipt(c: StatementCheck): Record<string, unknown
     signals_worth_checking: by('check'),
     signals_common: by('common'),
     text_layer: !c.edits.noTextLayer,
+  };
+}
+
+/**
+ * PDF Inspector: structural counts only. Never the title, author, dates, font names or any text.
+ */
+export function inspectReceipt(r: SpecimenReport): Record<string, unknown> {
+  return {
+    pdf_version: r.pdfVersion,
+    encrypted: r.encrypted,
+    needs_password: r.needsPassword,
+    pages: r.pageCount,
+    pages_without_text: r.pagesWithoutText.length,
+    pages_likely_scanned: r.pages.filter((p) => p.likelyScanned).length,
+    fonts: r.fonts?.length ?? null,
+    fonts_not_embedded: r.fonts ? r.fonts.filter((f) => !f.embedded).length : null,
+    images: r.imageCount,
+    pdfa_claim: r.pdfa ? `${r.pdfa.part}${r.pdfa.conformance ?? ''}` : null,
+    form_fields: r.hasForms,
+    signature_fields: r.hasSignatures,
   };
 }

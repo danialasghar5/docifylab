@@ -63,6 +63,7 @@ export const RECEIPT_TOOLS: Record<string, string> = {
   'bank-statement-checker': 'Bank statement checker',
   'verify-pdf-signature': 'Verify PDF signature',
   'pdf-accessibility-checker': 'PDF accessibility checker',
+  'pdf-inspector': 'PDF Inspector',
 };
 
 export const toolName = (slug: string) => RECEIPT_TOOLS[slug] ?? slug;
