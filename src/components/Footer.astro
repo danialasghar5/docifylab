@@ -9,7 +9,6 @@ const columns = [
 ];
 ---
 <footer class="site-footer mt-24">
-  <div class="footer-scale" aria-hidden="true"></div>
   <div class="mx-auto max-w-[1200px] px-5 pb-10 pt-12 md:px-8">
     <div class="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
       <div class="max-w-[38ch]">
@@ -34,14 +33,5 @@ const columns = [
 </footer>
 
 <style>
-  .site-footer { background: var(--surface); }
-  /* The bench scale: a graduated edge, minor tick every 8px, major every 40px. */
-  .footer-scale {
-    height: 12px;
-    border-top: 1px solid var(--line);
-    background:
-      repeating-linear-gradient(to right, var(--ink-2) 0 1px, transparent 1px 40px) top left / 100% 10px no-repeat,
-      repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 8px) top left / 100% 5px no-repeat;
-    opacity: 0.8;
-  }
+  .site-footer { background: var(--surface); border-top: 1px solid var(--line); }
 </style>

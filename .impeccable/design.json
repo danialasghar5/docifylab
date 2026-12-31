@@ -1,0 +1,1100 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T19:21:43+00:00",
+  "title": "Design System: DocifyLab",
+  "extensions": {
+    "colorMeta": {
+      "agar": {
+        "role": "neutral",
+        "displayName": "Agar",
+        "theme": "light",
+        "purpose": "Page ground, header, catalogue bar, option fields.",
+        "canonical": "#eef0ea",
+        "oklch": "oklch(95.2% 0.008 121.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#41433f",
+          "#60625d",
+          "#81837e",
+          "#a4a6a1",
+          "#c8cac6",
+          "#eeefec"
+        ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "theme": "light",
+        "purpose": "Recessed wells, page band, footer, nav hover, disabled buttons.",
+        "canonical": "#e1e6de",
+        "oklch": "oklch(91.9% 0.012 133.4)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242622",
+          "#40433e",
+          "#5f635c",
+          "#80847d",
+          "#a3a6a1",
+          "#c7cac5",
+          "#edefec"
+        ]
+      },
+      "slide": {
+        "role": "neutral",
+        "displayName": "Slide White",
+        "theme": "light",
+        "purpose": "Every raised surface: cards, menus, results, stage plate, fields.",
+        "canonical": "#fafbf8",
+        "oklch": "oklch(98.6% 0.004 121.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#61615f",
+          "#828380",
+          "#a5a5a3",
+          "#c9c9c7",
+          "#eeefed"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "theme": "light",
+        "purpose": "Primary text, active pill fill, redaction ink, limit lines.",
+        "canonical": "#1d2321",
+        "oklch": "oklch(24.9% 0.009 173.4)",
+        "tonalRamp": [
+          "#090c0b",
+          "#222625",
+          "#3e4342",
+          "#5c6361",
+          "#7d8482",
+          "#a1a7a4",
+          "#c5cac9",
+          "#ecefee"
+        ]
+      },
+      "graphite-2": {
+        "role": "neutral",
+        "displayName": "Graphite-2",
+        "theme": "light",
+        "purpose": "Secondary text, ledes, placeholders, major ticks, measurement labels.",
+        "canonical": "#4a534f",
+        "oklch": "oklch(43.3% 0.013 167.2)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212624",
+          "#3d4441",
+          "#5b6460",
+          "#7c8581",
+          "#9fa7a4",
+          "#c4cbc8",
+          "#ebf0ed"
+        ]
+      },
+      "bench-line": {
+        "role": "neutral",
+        "displayName": "Bench Line",
+        "theme": "light",
+        "purpose": "Hairline rings, dividers, minor ticks.",
+        "canonical": "#c5cdc6",
+        "oklch": "oklch(84.0% 0.013 149.2)",
+        "tonalRamp": [
+          "#090c0a",
+          "#222623",
+          "#3e443f",
+          "#5d635e",
+          "#7e847e",
+          "#a1a7a2",
+          "#c6cbc6",
+          "#ecf0ec"
+        ]
+      },
+      "phenol": {
+        "role": "primary",
+        "displayName": "Phenol Magenta",
+        "theme": "light",
+        "purpose": "The single action colour and the operation stain.",
+        "canonical": "#b8236b",
+        "oklch": "oklch(52.5% 0.191 357.4)",
+        "tonalRamp": [
+          "#23000b",
+          "#4c0025",
+          "#780a43",
+          "#a82262",
+          "#d04a83",
+          "#ec7ba6",
+          "#ffa9ca",
+          "#ffd7ef"
+        ]
+      },
+      "on-phenol": {
+        "role": "primary",
+        "displayName": "On Phenol",
+        "theme": "light",
+        "purpose": "Text on the phenol action fill.",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "phenol-deep": {
+        "role": "primary",
+        "displayName": "Phenol Deep",
+        "theme": "light",
+        "purpose": "Action button hover.",
+        "canonical": "#9c1c5a",
+        "oklch": "oklch(46.4% 0.169 357.3)",
+        "tonalRamp": [
+          "#21000b",
+          "#480325",
+          "#731843",
+          "#a12f62",
+          "#c85383",
+          "#e581a6",
+          "#ffadca",
+          "#ffdaef"
+        ]
+      },
+      "seal-green": {
+        "role": "tertiary",
+        "displayName": "Seal Green",
+        "theme": "light",
+        "purpose": "Privacy proof: 0 bytes uploaded dot, lock seal, privacy steps, passed checks.",
+        "canonical": "#2e7d4f",
+        "oklch": "oklch(52.9% 0.106 154.6)",
+        "tonalRamp": [
+          "#001103",
+          "#012e16",
+          "#144e2e",
+          "#2a7148",
+          "#4e9468",
+          "#7cb48e",
+          "#a9d6b7",
+          "#d6f9e0"
+        ]
+      },
+      "warning-amber": {
+        "role": "tertiary",
+        "displayName": "Warning Amber",
+        "theme": "light",
+        "purpose": "Warning status.",
+        "canonical": "#8a5700",
+        "oklch": "oklch(50.2% 0.108 70.5)",
+        "tonalRamp": [
+          "#170600",
+          "#391e00",
+          "#5d3900",
+          "#845610",
+          "#a87739",
+          "#c79c6a",
+          "#e5c29b",
+          "#ffeacb"
+        ]
+      },
+      "danger-red": {
+        "role": "tertiary",
+        "displayName": "Danger Red",
+        "theme": "light",
+        "purpose": "Invalid tray, error box, remove hover.",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#240000",
+          "#4d0001",
+          "#7b1510",
+          "#ab2d23",
+          "#d35345",
+          "#ee8173",
+          "#ffaea1",
+          "#ffdbd0"
+        ]
+      },
+      "cat-organize": {
+        "role": "secondary",
+        "displayName": "Organize Ink",
+        "theme": "light",
+        "purpose": "Category ink for organize tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#8a5c06",
+        "oklch": "oklch(51.2% 0.106 74.4)",
+        "tonalRamp": [
+          "#170700",
+          "#371f00",
+          "#5b3a00",
+          "#825810",
+          "#a57939",
+          "#c49e6a",
+          "#e3c49b",
+          "#ffebcb"
+        ]
+      },
+      "cat-optimize": {
+        "role": "secondary",
+        "displayName": "Optimize Ink",
+        "theme": "light",
+        "purpose": "Category ink for optimize tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#4e6a10",
+        "oklch": "oklch(48.5% 0.116 126.3)",
+        "tonalRamp": [
+          "#060e00",
+          "#1c2b00",
+          "#364a0b",
+          "#526c1f",
+          "#728e43",
+          "#97b072",
+          "#bdd2a0",
+          "#e5f6d0"
+        ]
+      },
+      "cat-convert": {
+        "role": "secondary",
+        "displayName": "Convert Ink",
+        "theme": "light",
+        "purpose": "Category ink for convert tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#0c6b69",
+        "oklch": "oklch(47.8% 0.079 192.5)",
+        "tonalRamp": [
+          "#00100f",
+          "#002c2b",
+          "#0b4c4b",
+          "#216e6c",
+          "#48908e",
+          "#77b2af",
+          "#a5d4d1",
+          "#d4f7f5"
+        ]
+      },
+      "cat-edit": {
+        "role": "secondary",
+        "displayName": "Edit Ink",
+        "theme": "light",
+        "purpose": "Category ink for edit tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#8a4a1c",
+        "oklch": "oklch(47.9% 0.104 52.6)",
+        "tonalRamp": [
+          "#1a0500",
+          "#3c1a02",
+          "#623414",
+          "#8b5028",
+          "#b07149",
+          "#ce9776",
+          "#ecbea3",
+          "#ffe7d2"
+        ]
+      },
+      "cat-security": {
+        "role": "secondary",
+        "displayName": "Security Ink",
+        "theme": "light",
+        "purpose": "Category ink for security tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#3a3f9e",
+        "oklch": "oklch(42.2% 0.152 275.5)",
+        "tonalRamp": [
+          "#060527",
+          "#1a1d51",
+          "#32397e",
+          "#4d56af",
+          "#6c79d5",
+          "#919eee",
+          "#b8c5ff",
+          "#e1ecff"
+        ]
+      },
+      "cat-verify": {
+        "role": "secondary",
+        "displayName": "Verify Ink",
+        "theme": "light",
+        "purpose": "Category ink for verify tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#6a5a10",
+        "oklch": "oklch(47.0% 0.090 95.9)",
+        "tonalRamp": [
+          "#100b00",
+          "#2d2400",
+          "#4d410e",
+          "#6f6123",
+          "#918245",
+          "#b2a573",
+          "#d4caa1",
+          "#f6efd0"
+        ]
+      },
+      "cat-portal": {
+        "role": "secondary",
+        "displayName": "Portal Ink",
+        "theme": "light",
+        "purpose": "Category ink for portal tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#7a3e6e",
+        "oklch": "oklch(45.7% 0.105 335.2)",
+        "tonalRamp": [
+          "#170313",
+          "#371731",
+          "#5c3053",
+          "#834b77",
+          "#a66b99",
+          "#c592b9",
+          "#e5bada",
+          "#ffe3fb"
+        ]
+      },
+      "cat-research": {
+        "role": "secondary",
+        "displayName": "Research Ink",
+        "theme": "light",
+        "purpose": "Category ink for research tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#6c3d9c",
+        "oklch": "oklch(46.4% 0.151 303.9)",
+        "tonalRamp": [
+          "#120222",
+          "#2f1548",
+          "#502e73",
+          "#7349a0",
+          "#956bc5",
+          "#b592e0",
+          "#d6bbfa",
+          "#f8e4ff"
+        ]
+      },
+      "cat-methods": {
+        "role": "secondary",
+        "displayName": "Methods Ink",
+        "theme": "light",
+        "purpose": "Category ink for methods tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#2c6a46",
+        "oklch": "oklch(47.3% 0.087 155.4)",
+        "tonalRamp": [
+          "#001005",
+          "#0a2d19",
+          "#204c32",
+          "#376f4d",
+          "#59916e",
+          "#83b293",
+          "#aed4bb",
+          "#daf7e3"
+        ]
+      },
+      "cat-ai": {
+        "role": "secondary",
+        "displayName": "AI Ink",
+        "theme": "light",
+        "purpose": "Category ink for ai tools: icon tile tint, cat-dot, icon stroke.",
+        "canonical": "#1f66a8",
+        "oklch": "oklch(50.2% 0.126 250.7)",
+        "tonalRamp": [
+          "#000b22",
+          "#002648",
+          "#104473",
+          "#2564a0",
+          "#4886c5",
+          "#76a9e0",
+          "#a4cdfa",
+          "#d3f2ff"
+        ]
+      },
+      "hood": {
+        "role": "neutral",
+        "displayName": "Hood",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of agar.",
+        "canonical": "#141a18",
+        "oklch": "oklch(21.1% 0.010 173.2)",
+        "tonalRamp": [
+          "#090c0b",
+          "#222625",
+          "#3e4342",
+          "#5c6361",
+          "#7d8482",
+          "#a1a7a4",
+          "#c5cac9",
+          "#ecefee"
+        ]
+      },
+      "hood-2": {
+        "role": "neutral",
+        "displayName": "Hood-2",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of glass.",
+        "canonical": "#1e2623",
+        "oklch": "oklch(26.0% 0.013 170.6)",
+        "tonalRamp": [
+          "#090c0b",
+          "#212624",
+          "#3d4441",
+          "#5b6360",
+          "#7c8581",
+          "#9fa7a4",
+          "#c4cbc8",
+          "#ebf0ee"
+        ]
+      },
+      "hood-3": {
+        "role": "neutral",
+        "displayName": "Hood-3",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of slide.",
+        "canonical": "#2a3430",
+        "oklch": "oklch(31.4% 0.015 169.2)",
+        "tonalRamp": [
+          "#080c0b",
+          "#212724",
+          "#3c4441",
+          "#5a6460",
+          "#7b8581",
+          "#9ea7a4",
+          "#c4cbc8",
+          "#eaf0ee"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of graphite.",
+        "canonical": "#e4e9e3",
+        "oklch": "oklch(92.9% 0.010 140.5)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242623",
+          "#40433f",
+          "#5f625e",
+          "#80847f",
+          "#a3a6a2",
+          "#c7cac6",
+          "#edefec"
+        ]
+      },
+      "mist-2": {
+        "role": "neutral",
+        "displayName": "Mist-2",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of graphite-2.",
+        "canonical": "#a9b3ae",
+        "oklch": "oklch(75.7% 0.013 164.7)",
+        "tonalRamp": [
+          "#090c0a",
+          "#222624",
+          "#3d4441",
+          "#5b635f",
+          "#7c8580",
+          "#a0a7a3",
+          "#c5cbc8",
+          "#ebf0ed"
+        ]
+      },
+      "hood-line": {
+        "role": "neutral",
+        "displayName": "Hood Line",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of bench-line.",
+        "canonical": "#3a4540",
+        "oklch": "oklch(37.9% 0.017 166.3)",
+        "tonalRamp": [
+          "#080c0a",
+          "#212724",
+          "#3c4440",
+          "#59645f",
+          "#7a8580",
+          "#9ea8a3",
+          "#c3cbc8",
+          "#eaf0ed"
+        ]
+      },
+      "phenol-lit": {
+        "role": "primary",
+        "displayName": "Phenol-Lit",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of phenol.",
+        "canonical": "#f06ba6",
+        "oklch": "oklch(70.5% 0.174 354.7)",
+        "tonalRamp": [
+          "#21000d",
+          "#480128",
+          "#731646",
+          "#a22d66",
+          "#c95288",
+          "#e580aa",
+          "#ffaccd",
+          "#ffd9f1"
+        ]
+      },
+      "on-phenol-lit": {
+        "role": "primary",
+        "displayName": "On Phenol-Lit",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of on-phenol.",
+        "canonical": "#141a18",
+        "oklch": "oklch(21.1% 0.010 173.2)",
+        "tonalRamp": [
+          "#090c0b",
+          "#222625",
+          "#3e4342",
+          "#5c6361",
+          "#7d8482",
+          "#a1a7a4",
+          "#c5cac9",
+          "#ecefee"
+        ]
+      },
+      "phenol-lit-hover": {
+        "role": "primary",
+        "displayName": "Phenol-Lit Hover",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of phenol-deep.",
+        "canonical": "#f58cbb",
+        "oklch": "oklch(76.5% 0.138 352.6)",
+        "tonalRamp": [
+          "#1d000e",
+          "#410e29",
+          "#6a2547",
+          "#953e68",
+          "#bb5f89",
+          "#d889ab",
+          "#f5b3ce",
+          "#ffdef2"
+        ]
+      },
+      "seal-green-lit": {
+        "role": "tertiary",
+        "displayName": "Seal Green (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of seal-green.",
+        "canonical": "#6fcf97",
+        "oklch": "oklch(78.1% 0.123 156.5)",
+        "tonalRamp": [
+          "#001103",
+          "#002f15",
+          "#00502c",
+          "#107446",
+          "#3e9666",
+          "#72b78d",
+          "#a1d8b5",
+          "#d1fadf"
+        ]
+      },
+      "warning-amber-lit": {
+        "role": "tertiary",
+        "displayName": "Warning Amber (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of warning-amber.",
+        "canonical": "#e8b04a",
+        "oklch": "oklch(79.1% 0.134 79.5)",
+        "tonalRamp": [
+          "#180600",
+          "#391e00",
+          "#5e3900",
+          "#855700",
+          "#a9780b",
+          "#c79e56",
+          "#e6c48c",
+          "#ffebc1"
+        ]
+      },
+      "danger-red-lit": {
+        "role": "tertiary",
+        "displayName": "Danger Red (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of danger-red.",
+        "canonical": "#f28b82",
+        "oklch": "oklch(74.5% 0.127 25.8)",
+        "tonalRamp": [
+          "#1e0101",
+          "#431110",
+          "#6d2925",
+          "#99423d",
+          "#be645d",
+          "#db8d85",
+          "#f8b6af",
+          "#ffe0db"
+        ]
+      },
+      "cat-organize-lit": {
+        "role": "secondary",
+        "displayName": "Organize Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-organize.",
+        "canonical": "#e8b04a",
+        "oklch": "oklch(79.1% 0.134 79.5)",
+        "tonalRamp": [
+          "#180600",
+          "#391e00",
+          "#5e3900",
+          "#855700",
+          "#a9780b",
+          "#c79e56",
+          "#e6c48c",
+          "#ffebc1"
+        ]
+      },
+      "cat-optimize-lit": {
+        "role": "secondary",
+        "displayName": "Optimize Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-optimize.",
+        "canonical": "#a6c95a",
+        "oklch": "oklch(78.7% 0.144 124.3)",
+        "tonalRamp": [
+          "#060f00",
+          "#1c2b00",
+          "#364b00",
+          "#516d00",
+          "#718f27",
+          "#96b161",
+          "#bdd394",
+          "#e5f7c7"
+        ]
+      },
+      "cat-convert-lit": {
+        "role": "secondary",
+        "displayName": "Convert Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-convert.",
+        "canonical": "#4fc2bc",
+        "oklch": "oklch(74.7% 0.103 190.4)",
+        "tonalRamp": [
+          "#001110",
+          "#002e2c",
+          "#004f4c",
+          "#00726e",
+          "#25948f",
+          "#65b5b0",
+          "#99d7d2",
+          "#cbf9f6"
+        ]
+      },
+      "cat-edit-lit": {
+        "role": "secondary",
+        "displayName": "Edit Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-edit.",
+        "canonical": "#e39a64",
+        "oklch": "oklch(74.7% 0.112 56.5)",
+        "tonalRamp": [
+          "#1a0400",
+          "#3d1a00",
+          "#633408",
+          "#8d501c",
+          "#b17140",
+          "#cf9770",
+          "#edbe9e",
+          "#ffe7ce"
+        ]
+      },
+      "cat-security-lit": {
+        "role": "secondary",
+        "displayName": "Security Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-security.",
+        "canonical": "#9da2f0",
+        "oklch": "oklch(73.9% 0.112 280.4)",
+        "tonalRamp": [
+          "#080720",
+          "#202045",
+          "#3a3b6e",
+          "#57599b",
+          "#777bbf",
+          "#9a9fdb",
+          "#c0c5f6",
+          "#e7ebff"
+        ]
+      },
+      "cat-verify-lit": {
+        "role": "secondary",
+        "displayName": "Verify Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-verify.",
+        "canonical": "#d9c35e",
+        "oklch": "oklch(81.6% 0.124 97.2)",
+        "tonalRamp": [
+          "#120a00",
+          "#302400",
+          "#504100",
+          "#746000",
+          "#968220",
+          "#b5a55d",
+          "#d7ca91",
+          "#f9efc5"
+        ]
+      },
+      "cat-portal-lit": {
+        "role": "secondary",
+        "displayName": "Portal Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-portal.",
+        "canonical": "#e29bd2",
+        "oklch": "oklch(77.6% 0.110 335.0)",
+        "tonalRamp": [
+          "#170313",
+          "#381732",
+          "#5d2f54",
+          "#844978",
+          "#a86a9a",
+          "#c791ba",
+          "#e6b9db",
+          "#ffe3fc"
+        ]
+      },
+      "cat-research-lit": {
+        "role": "secondary",
+        "displayName": "Research Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-research.",
+        "canonical": "#be9bea",
+        "oklch": "oklch(75.0% 0.117 304.1)",
+        "tonalRamp": [
+          "#10051d",
+          "#2d1a41",
+          "#4d3468",
+          "#6f5092",
+          "#9071b7",
+          "#b197d3",
+          "#d3bef0",
+          "#f6e6ff"
+        ]
+      },
+      "cat-methods-lit": {
+        "role": "secondary",
+        "displayName": "Methods Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-methods.",
+        "canonical": "#7fcf9f",
+        "oklch": "oklch(79.0% 0.105 156.7)",
+        "tonalRamp": [
+          "#001104",
+          "#002e18",
+          "#114e30",
+          "#27714a",
+          "#4c946a",
+          "#7ab591",
+          "#a8d6b8",
+          "#d6f9e2"
+        ]
+      },
+      "cat-ai-lit": {
+        "role": "secondary",
+        "displayName": "AI Ink (Lit)",
+        "theme": "dark",
+        "purpose": "Fume-hood (dark theme) counterpart of cat-ai.",
+        "canonical": "#7db6ea",
+        "oklch": "oklch(75.7% 0.096 246.9)",
+        "tonalRamp": [
+          "#000c1c",
+          "#082740",
+          "#1d4567",
+          "#336591",
+          "#5587b5",
+          "#7faad1",
+          "#abceee",
+          "#d8f2ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Homepage headline only, two balanced lines."
+      },
+      "display-page": {
+        "displayName": "Display Page",
+        "purpose": "H1 of tool, hub, info and error pages."
+      },
+      "display-section": {
+        "displayName": "Display Section",
+        "purpose": "Homepage section titles and hub group titles."
+      },
+      "display-article": {
+        "displayName": "Display Article",
+        "purpose": "Section titles inside tool pages."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Paragraph under every H1, graphite-2, max 54ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Literata for long reading, max 62ch."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Tool card and job names."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Summaries, captions, nav and menu links."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Action button label."
+      },
+      "button-large": {
+        "displayName": "Button Large",
+        "purpose": "Choose files and other large actions."
+      },
+      "button-small": {
+        "displayName": "Button Small",
+        "purpose": "Quiet buttons and filter pills."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "DocifyLab beside the logo mark."
+      },
+      "measure": {
+        "displayName": "Measure",
+        "purpose": "Martian Mono for measured values only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "slide-shadow",
+        "value": "0 1px 0 rgba(29, 35, 33, 0.06), 0 10px 24px -14px rgba(29, 35, 33, 0.28)",
+        "dark": "0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 26px -14px rgba(0, 0, 0, 0.7)",
+        "purpose": "Resting height: cards, slides, results, steps, FAQ. Always stacked after a 0 0 0 1px var(--line) ring."
+      },
+      {
+        "name": "lift-shadow",
+        "value": "0 2px 0 rgba(29, 35, 33, 0.05), 0 22px 44px -20px rgba(29, 35, 33, 0.38)",
+        "dark": "0 2px 0 rgba(0, 0, 0, 0.3), 0 24px 46px -20px rgba(0, 0, 0, 0.8)",
+        "purpose": "Lifted height: card and job hover, menu panels, the homepage stage plate."
+      },
+      {
+        "name": "well-shadow",
+        "value": "inset 0 1px 2px rgba(29, 35, 33, 0.12), inset 0 0 0 1px rgba(29, 35, 33, 0.08)",
+        "dark": "inset 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+        "purpose": "Recessed height: glass wells, formula block, job artwork beds, compress meter."
+      },
+      {
+        "name": "hairline-ring",
+        "value": "0 0 0 1px var(--line)",
+        "purpose": "Edge of every raised surface, stacked before slide or lift shadow; inset form on quiet buttons and fields."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--action); outline-offset: 3px",
+        "purpose": "Global :focus-visible treatment."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-expo-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Card lift (220ms), menu open (180ms), result arrival (420ms), showcase page glides."
+      },
+      {
+        "name": "ease-stain",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "The phenol stain wiping across with clip-path in the showcase."
+      },
+      {
+        "name": "ease-scale-fill",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Tray scale fill rising with file size, 600ms."
+      },
+      {
+        "name": "duration-state",
+        "value": "140ms ease",
+        "purpose": "Colour, ring and background state changes on buttons, fields, links."
+      },
+      {
+        "name": "duration-scene",
+        "value": "4800ms",
+        "purpose": "One showcase scene and its tab timer underline; scene crossfade 260ms."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition durations 0.01ms; hover translates removed; showcase autoplay off",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs-max",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "soon-2col",
+        "value": "720px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "steps",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "wide",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Action Button",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "The one primary action per view, label names the result.",
+      "html": "<button class=\"ds-btn-action\">Merge PDF</button>",
+      "css": ".ds-btn-action { display: inline-flex; align-items: center; gap: 0.5rem; border: 0; border-radius: var(--radius-button, 8px); background: var(--action, #b8236b); color: var(--action-ink, #fff); font: 600 1rem/1.4 var(--font-sans, 'Schibsted Grotesk Variable', system-ui, sans-serif); padding: 0.7rem 1.15rem; cursor: pointer; transition: background-color 140ms ease; } .ds-btn-action:hover { background: var(--action-hover, #9c1c5a); } .ds-btn-action:active { transform: translateY(1px); } .ds-btn-action:focus-visible { outline: 2px solid var(--action, #b8236b); outline-offset: 3px; } .ds-btn-action:disabled { background: var(--surface, #e1e6de); color: var(--ink-2, #4a534f); box-shadow: inset 0 0 0 1px var(--line, #c5cdc6); cursor: not-allowed; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary actions, suggestions, variants and popular tools (with a cat-dot).",
+      "html": "<a href=\"#\" class=\"ds-btn-quiet\" style=\"--cat: var(--cat-organize, #8a5c06)\"><span class=\"ds-cat-dot\"></span>Merge PDF</a>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: var(--radius-button, 8px); padding: 0.55rem 0.95rem; font: 600 0.875rem/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ink, #1d2321); background: var(--raised, #fafbf8); box-shadow: inset 0 0 0 1px var(--line, #c5cdc6); text-decoration: none; transition: box-shadow 140ms ease; } .ds-btn-quiet:hover { box-shadow: inset 0 0 0 1px var(--ink-2, #4a534f); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--action, #b8236b); outline-offset: 3px; } .ds-cat-dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 2px; background: var(--cat, #4a534f); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Hero and catalogue search: slide white, hairline inset ring, phenol ring on focus.",
+      "html": "<input type=\"search\" class=\"ds-text-field\" placeholder=\"Search 30 tools\" aria-label=\"Search tools\">",
+      "css": ".ds-text-field { display: block; width: 100%; max-width: 22rem; border: 0; border-radius: var(--radius-button, 8px); background: var(--raised, #fafbf8) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a534f' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E\") no-repeat 0.85rem 50% / 1.05rem; box-shadow: inset 0 0 0 1px var(--line, #c5cdc6); padding: 0.7rem 0.9rem 0.7rem 2.5rem; font: 400 1rem/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ink, #1d2321); transition: box-shadow 140ms ease; } .ds-text-field::placeholder { color: var(--ink-2, #4a534f); opacity: 1; } .ds-text-field:hover { box-shadow: inset 0 0 0 1px var(--ink-2, #4a534f); } .ds-text-field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--action, #b8236b); }"
+    },
+    {
+      "name": "Filter Pills",
+      "kind": "chip",
+      "refersTo": "filter-pill",
+      "description": "Catalogue category filter; pressed state is solid graphite.",
+      "html": "<div class=\"ds-pills\" role=\"toolbar\" aria-label=\"Filter tools by category\"><button class=\"ds-pill\" aria-pressed=\"true\">All</button><button class=\"ds-pill\" aria-pressed=\"false\">Organize</button><button class=\"ds-pill\" aria-pressed=\"false\">Optimize</button><button class=\"ds-pill\" aria-pressed=\"false\">Research</button></div>",
+      "css": ".ds-pills { display: flex; gap: 0.25rem; } .ds-pill { border: 0; background: transparent; padding: 0.4rem 0.85rem; border-radius: var(--radius-button, 8px); font: 550 0.875rem/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ink-2, #4a534f); cursor: pointer; transition: background-color 140ms ease, color 140ms ease; } .ds-pill:hover { color: var(--ink, #1d2321); background: var(--surface, #e1e6de); } .ds-pill[aria-pressed='true'] { background: var(--ink, #1d2321); color: var(--bg, #eef0ea); } .ds-pill:focus-visible { outline: 2px solid var(--action, #b8236b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tool Card",
+      "kind": "card",
+      "refersTo": "tool-card",
+      "description": "Catalogue entry: drawn icon on a category-tinted tile, name, two-line summary; lifts on hover.",
+      "html": "<a href=\"#\" class=\"ds-tool-card\" style=\"--cat: var(--cat-organize, #8a5c06)\"><span class=\"ds-tool-tile\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3h7l5 5v13H7z\" /><path d=\"M14 3v5h5\" /></svg></span><span><span class=\"ds-tool-name\">Merge PDF</span><span class=\"ds-tool-summary\">Combine PDFs into one file, in the order you set.</span></span></a>",
+      "css": ".ds-tool-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; align-items: start; max-width: 22rem; padding: 1rem 1.1rem; border-radius: var(--radius-panel, 12px); background: var(--raised, #fafbf8); color: var(--ink, #1d2321); text-decoration: none; box-shadow: 0 0 0 1px var(--line, #c5cdc6), var(--slide-shadow, 0 1px 0 rgba(29,35,33,.06), 0 10px 24px -14px rgba(29,35,33,.28)); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease; } .ds-tool-tile { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; color: var(--cat); background: color-mix(in oklab, var(--cat) 13%, var(--raised, #fafbf8)); transition: background-color 220ms ease, color 220ms ease; } .ds-tool-name { display: block; padding-top: 0.1rem; font: 650 1rem/1.3 var(--font-sans, system-ui, sans-serif); letter-spacing: -0.01em; } .ds-tool-summary { display: block; margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-2, #4a534f); } .ds-tool-card:hover, .ds-tool-card:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in oklab, var(--cat) 45%, var(--line, #c5cdc6)), var(--lift-shadow, 0 2px 0 rgba(29,35,33,.05), 0 22px 44px -20px rgba(29,35,33,.38)); } .ds-tool-card:hover .ds-tool-tile { background: var(--cat); color: var(--raised, #fafbf8); } .ds-tool-card:focus-visible { outline: 2px solid var(--action, #b8236b); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-tool-card { transition: none; } .ds-tool-card:hover { transform: none; } }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header links: graphite-2 at rest, glass on hover, phenol underline for the current page.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" class=\"ds-nav-link\" aria-current=\"page\">Merge PDF</a><a href=\"#\" class=\"ds-nav-link\">Split PDF</a><a href=\"#\" class=\"ds-nav-link\">Compress PDF</a><button class=\"ds-nav-link\" aria-expanded=\"false\">Convert PDF<svg aria-hidden=\"true\" viewBox=\"0 0 12 12\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M3 4.5 6 7.5l3-3\" /></svg></button></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 0.125rem; padding: 0.75rem; background: var(--bg, #eef0ea); border-bottom: 1px solid var(--line, #c5cdc6); } .ds-nav-link { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.75rem; border: 0; background: transparent; border-radius: var(--radius-button, 8px); font: 500 0.875rem/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ink-2, #4a534f); text-decoration: none; white-space: nowrap; cursor: pointer; } .ds-nav-link:hover, .ds-nav-link[aria-expanded='true'] { color: var(--ink, #1d2321); background: var(--surface, #e1e6de); } .ds-nav-link[aria-current='page'] { color: var(--ink, #1d2321); text-decoration: underline 2px var(--action, #b8236b); text-underline-offset: 0.55em; } .ds-nav-link:focus-visible { outline: 2px solid var(--action, #b8236b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Specimen Tray",
+      "kind": "custom",
+      "refersTo": "well",
+      "description": "The dropzone: a glass well with a graduated MB scale that fills with the payload size.",
+      "html": "<label class=\"ds-tray\"><span class=\"ds-tray-scale\" aria-hidden=\"true\"><span class=\"ds-tray-fill\"></span><span class=\"ds-tray-mark\" style=\"top:0\">50 MB</span><span class=\"ds-tray-mark\" style=\"top:100%\">0 MB</span></span><span class=\"ds-tray-drop\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3h7l5 5v13H7z\" /><path d=\"M14 3v5h5\" /><path d=\"M12 11v6M9.5 14.5 12 17l2.5-2.5\" /></svg><span class=\"ds-tray-prompt\">Drop PDFs here</span><span>or <u>choose files</u></span><input type=\"file\" hidden></span></label>",
+      "css": ".ds-tray { display: grid; grid-template-columns: 4.5rem 1fr; min-height: 12rem; max-width: 30rem; border-radius: var(--radius-tray, 20px); background: var(--surface, #e1e6de); box-shadow: var(--well-shadow, inset 0 1px 2px rgba(29,35,33,.12), inset 0 0 0 1px rgba(29,35,33,.08)); cursor: pointer; transition: box-shadow 160ms ease, background-color 160ms ease; } .ds-tray:hover { box-shadow: inset 0 0 0 2px var(--action, #b8236b); background: color-mix(in oklab, var(--surface, #e1e6de) 70%, var(--action, #b8236b) 8%); } .ds-tray-scale { position: relative; margin: 1.25rem 0 1.25rem 1rem; border-right: 1px solid var(--line, #c5cdc6); background: repeating-linear-gradient(to top, var(--ink-2, #4a534f) 0 1px, transparent 1px 30px) right / 14px 100% no-repeat, repeating-linear-gradient(to top, var(--line, #c5cdc6) 0 1px, transparent 1px 6px) right / 7px 100% no-repeat; } .ds-tray-fill { position: absolute; right: -1px; bottom: 0; width: 5px; height: 38%; border-radius: 3px 3px 0 0; background: var(--action, #b8236b); } .ds-tray-mark { position: absolute; left: 0; transform: translateY(-50%); font: 500 0.625rem/1 var(--font-mono, 'Martian Mono Variable', ui-monospace, monospace); color: var(--ink-2, #4a534f); } .ds-tray-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 1.25rem; text-align: center; color: var(--ink-2, #4a534f); font: 400 1rem/1.5 var(--font-sans, system-ui, sans-serif); } .ds-tray-prompt { font-size: 1.25rem; font-weight: 600; color: var(--ink, #1d2321); } .ds-tray-drop u { color: var(--action, #b8236b); text-underline-offset: 0.18em; } .ds-tray:focus-within { outline: 3px solid var(--action, #b8236b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Measurement Tag",
+      "kind": "chip",
+      "refersTo": "measure-tag",
+      "description": "Mono readout capsule laid on the stage, e.g. the result of an operation.",
+      "html": "<span class=\"ds-measure-tag\">1 PDF · 12 pages</span>",
+      "css": ".ds-measure-tag { display: inline-block; padding: 0.3em 0.65em; border-radius: 999px; background: var(--raised, #fafbf8); box-shadow: 0 0 0 1px var(--line, #c5cdc6), var(--slide-shadow, 0 1px 0 rgba(29,35,33,.06), 0 10px 24px -14px rgba(29,35,33,.28)); color: var(--ink, #1d2321); font: 500 0.6875rem/1.3 var(--font-mono, 'Martian Mono Variable', ui-monospace, monospace); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Bench",
+    "overview": "DocifyLab is a laboratory bench seen from above. The ground is agar, pale and slightly green. Glass wells are pressed into it, white slides rest on it, and graphite ink does the writing. One stain, phenol magenta, marks the thing you act on and the moment an operation happens. Every surface on the site is one of those three bench materials, so a visitor who has seen one page has learned them all: a well is where a file goes or where a working is shown, a slide is a thing you can pick up, and the agar is quiet space between them.\n\nThe density is calm and practical. Pages lead with the working tool, not a pitch: the homepage opens on a wide stage plate holding two wells, the live operation showcase and the specimen tray, and every other page opens on the same glass band with breadcrumbs, a display title and a lede. Measurements are a first-class material. Graduated tick scales, mono readouts and before-and-after values appear wherever the product can prove something, because the brand promise is privacy that can be checked, not claimed.\n\nThe dark theme is the fume hood: graphite surfaces with the stain lit to phenol-lit pink. It is not an inversion of the light theme but the same bench under different light, with every role kept and the shadows deepened.",
+    "keyCharacteristics": [
+      "Three materials, one stain: agar ground, glass wells, white slides, phenol magenta for action only.",
+      "Depth by three heights: recessed (well), resting (slide), lifted (hover, menus, the stage).",
+      "Edges drawn as a 1px line-colour ring stacked under a soft offset shadow, not heavy borders.",
+      "One sans family for everything you scan, a serif only for long reading, mono only for what is measured.",
+      "Category inks identify a tool's family on tiles, dots and icons; they never carry an action.",
+      "Graduated scales and readouts as working instruments: the tray's MB scale, the error page's scale, the compress meter."
+    ],
+    "rules": [
+      {
+        "name": "The One Stain Rule",
+        "body": "Phenol is the only action colour and the only mark of an operation happening. It never fills a background wash, a decorative shape or a category; if something phenol cannot be pressed, it must be the stain or a measurement of the operation.",
+        "section": "colors"
+      },
+      {
+        "name": "The Category Ink Rule",
+        "body": "Category inks name a tool's family and nothing else: icon tiles, cat-dots, icon strokes, in-tool scale fills. They never colour a button, a heading or a block of text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tested Pair Rule",
+        "body": "Every colour token exists in both themes and is held to WCAG AA by `tests/unit/contrast.test.ts`, which parses the hex values in the stylesheet. Add a colour as a hex pair (light and `-lit`) or not at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Mono Rule",
+        "body": "Martian Mono is for things that were measured or counted: bytes, pages, counts, hashes, formulas, scale marks. It never sets a heading, a label of a section or a sentence.",
+        "section": "typography"
+      },
+      {
+        "name": "The 680 Rule",
+        "body": "Display weight is 680 at every size. Tracking tightens as size grows (-0.024em at article, -0.038em at hero); nothing goes to 800 or black.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Serif Rule",
+        "body": "Literata appears only in running prose a visitor reads top to bottom, always at 1.65 line height and no wider than 62ch. Interface text, cards and buttons stay in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bench Edge Rule",
+        "body": "Every page except the homepage starts on the same glass page band with breadcrumbs, display page title and lede. New page types inherit it rather than inventing their own header.",
+        "section": "layout"
+      },
+      {
+        "name": "The Job First Rule",
+        "body": "On a tool page the working tool comes directly after the band; explanation, methods, FAQ and related tools follow it, never precede it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Three Heights Rule",
+        "body": "A surface is recessed, resting or lifted. There is no fourth shadow; new components choose one of the three tokens.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Ring Rule",
+        "body": "Raised surfaces take their edge from a 1px bench-line ring stacked under the shadow. On card hover the ring warms toward the category ink (45% mix) or darkens to graphite-2; it never thickens into a border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build every surface from the three materials: agar ground, glass well (`--well-shadow`, 20px) or slide (`0 0 0 1px var(--line), var(--slide-shadow)`, 12px).",
+      "**Do** keep phenol for the one primary action per view, focus states and the operation stain; set text links in graphite with a graphite-2 underline (`.link-ink`); use `.btn-action` for the action and `.btn-quiet` for everything secondary.",
+      "**Do** give every catalogue tool a card with its drawn icon on a category-tinted tile (13% ink into slide white), filling solid on hover.",
+      "**Do** show proof as measurement: mono readouts, graduated scales and before-and-after values wherever the tool can measure something.",
+      "**Do** open every non-home page on the glass page band with breadcrumbs, a 680 display title and a lede.",
+      "**Do** define any new colour as a light and dark hex pair in `:root` and the dark block, so the contrast test checks it.",
+      "**Do** pause or remove motion under reduced motion; hover lifts drop their translate."
+    ],
+    "donts": [
+      "**Don't** use phenol as a background wash, a decorative accent or a category colour, and don't introduce a second action colour.",
+      "**Don't** put a coloured stripe on the side of a card, slide, well or callout; edges are the hairline ring.",
+      "**Don't** set a kicker or eyebrow above a heading (a category word, section number or status tag styled as a label); the heading and lede carry the page. Category is told by the breadcrumb, network use by the note under the workspace.",
+      "**Don't** use Martian Mono for headings, labels or sentences, or Literata for interface text.",
+      "**Don't** set display type heavier than 680 or with positive tracking.",
+      "**Don't** add a fourth shadow or a hard, unblurred offset shadow; choose slide, lift or well.",
+      "**Don't** use graduated tick patterns as decorative wallpaper; a scale always measures something (size, limit, page edge).",
+      "**Don't** place an ad slot inside a workspace or between the tray and its options."
+    ]
+  }
+}

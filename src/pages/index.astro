@@ -54,7 +54,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
           <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
           <span>0 bytes uploaded<span class="hidden sm:inline"> · 100% browser-based</span></span>
-          <a href="#privacy" class="text-action underline underline-offset-2">How it works</a>
+          <a href="#privacy" class="link-ink">How it works</a>
         </p>
       </div>
     </div>
@@ -99,7 +99,6 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
               )}
             </span>
             <span class="job-name">{t.name}</span>
-            <span class="job-summary">{t.summary}</span>
           </a>
         </li>
       ))}
@@ -107,9 +106,9 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   </section>
 
   <section id="tools" class="mx-auto max-w-[1200px] scroll-mt-4 px-5 pb-8 pt-20 md:px-8" aria-labelledby="tools-heading">
-    <div class="text-center">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
       <h2 id="tools-heading" class="display t-section">All tools</h2>
-      <p class="mt-2 text-sm text-ink-2">{liveCards.length} working now, {soonCards.length} on the way</p>
+      <p class="text-sm text-ink-2">{liveCards.length} working now, {soonCards.length} on the way</p>
     </div>
     <div class="catalogue-bar sticky top-0 z-10 -mx-5 mt-5 flex flex-col gap-3 bg-bg/95 px-5 py-3 backdrop-blur md:-mx-8 md:px-8 lg:flex-row lg:items-center lg:justify-center">
       <div class="lg:w-72 lg:shrink-0">
@@ -141,76 +140,69 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
       <p class="mt-1 max-w-[60ch] text-sm text-ink-2">Tools we are building now. They open here when they pass the same checks as the ones above.</p>
       <ul class="soon-list mt-5">
       {soonCards.map((c) => <ToolCard {...c} compact />)}
-      <li data-tool-card data-filter="workflow" data-search="workflow recipe chain automate batch" class="workflow-card">
-        <div class="slide flex h-full flex-col justify-between gap-4 p-5">
-          <div>
-            <div class="flex items-start justify-between gap-3">
-              <span class="text-base font-bold tracking-[-0.01em]">Build a workflow</span>
-              <span class="text-[0.6875rem] font-semibold text-ink-2">Coming soon</span>
-            </div>
-            <p class="mt-1.5 max-w-[46ch] text-sm text-ink-2">Chain tools into one run and share the recipe as a link. The link carries the settings, never the files.</p>
-          </div>
-          <ol class="flex flex-wrap items-center gap-2 text-sm font-medium" aria-label="Example workflow">
-            <li class="chain-step" style="--cat: var(--cat-organize)">Merge</li>
-            <li aria-hidden="true" class="text-ink-2">→</li>
-            <li class="chain-step" style="--cat: var(--cat-optimize)">Compress to <span class="font-mono text-xs">1 MB</span></li>
-            <li aria-hidden="true" class="text-ink-2">→</li>
-            <li class="chain-step" style="--cat: var(--cat-security)">Protect</li>
-          </ol>
-        </div>
-      </li>
       </ul>
+    </div>
+      <div data-tool-card data-filter="workflow" data-search="workflow recipe chain automate batch" class="workflow-card">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <div class="flex items-baseline gap-3">
+            <span class="text-base font-bold tracking-[-0.01em]">Build a workflow</span>
+            <span class="text-[0.6875rem] font-semibold text-ink-2">Coming soon</span>
+          </div>
+          <p class="mt-1.5 max-w-[46ch] text-sm text-ink-2">Chain tools into one run and share the recipe as a link. The link carries the settings, never the files.</p>
+        </div>
+        <ol class="flex flex-wrap items-center gap-2 text-sm font-medium" aria-label="Example workflow">
+          <li class="chain-step" style="--cat: var(--cat-organize)">Merge</li>
+          <li aria-hidden="true" class="text-ink-2">→</li>
+          <li class="chain-step" style="--cat: var(--cat-optimize)">Compress to <span class="font-mono text-xs">1 MB</span></li>
+          <li aria-hidden="true" class="text-ink-2">→</li>
+          <li class="chain-step" style="--cat: var(--cat-security)">Protect</li>
+        </ol>
+      </div>
     </div>
     <span id="research-lab" class="sr-only"></span>
   </section>
 
   <section id="privacy" class="mx-auto max-w-[1200px] scroll-mt-6 px-5 py-20 md:px-8">
     <h2 class="display t-section">How your files stay on your device</h2>
-    <div class="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_1fr]">
+    <div class="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <figure class="well p-5 md:p-7">
+        <svg viewBox="0 0 520 270" class="h-auto w-full" role="img" aria-labelledby="privacy-diagram-title">
+          <title id="privacy-diagram-title">Your file goes from your device into the browser workspace and back to your device. Nothing goes to DocifyLab's servers.</title>
+          <g font-family="var(--font-sans)" font-size="13" fill="var(--ink)">
+            <rect x="150" y="10" width="220" height="44" rx="8" fill="var(--raised)" stroke="var(--line)" />
+            <text x="260" y="37" text-anchor="middle" font-weight="600">DocifyLab servers</text>
+            <path d="M175 56 V96" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <text x="164" y="81" text-anchor="end">Tool code loads once</text>
+            <path d="M345 56 V98" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <circle cx="345" cy="77" r="9" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5" />
+            <path d="M338.6 83.4 L351.4 70.6" stroke="var(--danger)" stroke-width="1.5" />
+            <text x="362" y="81" fill="var(--danger)" font-weight="600">Nothing is uploaded</text>
+            <rect x="12" y="100" width="496" height="158" rx="14" fill="none" stroke="var(--ink-2)" stroke-dasharray="4 4" />
+            <text x="28" y="124" fill="var(--ink-2)">Your browser</text>
+            <rect x="48" y="150" width="130" height="62" rx="6" fill="var(--raised)" stroke="var(--line)" />
+            <text x="113" y="186" text-anchor="middle">Your file</text>
+            <rect x="290" y="142" width="180" height="78" rx="10" fill="var(--raised)" stroke="var(--action)" stroke-width="2" />
+            <text x="380" y="177" text-anchor="middle" font-weight="600">Workspace</text>
+            <text x="380" y="197" text-anchor="middle" fill="var(--ink-2)" font-size="11">processing on device</text>
+            <path d="M180 172 H286" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M286 192 H180" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <text x="260" y="245" text-anchor="middle" fill="var(--ink-2)">Your file stays on your device</text>
+          </g>
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)" /></marker></defs>
+        </svg>
+      </figure>
       <div>
-        <ol class="privacy-steps">
-          <li>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4M5 19h14" /></svg>
-            <span><strong>The tool loads once</strong>Your browser fetches DocifyLab's code, nothing else.</span>
-          </li>
-          <li>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="2" /><path d="M8 21h8M12 17v4M9.5 11l2 2 3.5-4" /></svg>
-            <span><strong>Your file stays on your device</strong>Read, processed and saved in the browser.</span>
-          </li>
-          <li>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5" /><rect x="4" y="14" width="16" height="6" rx="1.5" /><path d="M3 3l18 18" /></svg>
-            <span><strong>Nothing is uploaded</strong>Our servers have no way to receive a document.</span>
-          </li>
-        </ol>
+        <p class="lede">No upload step and no copy of your file on any server. Tools that look things up in public databases say so before they run.</p>
         <details class="privacy-more">
           <summary>Read the details</summary>
           <div class="prose-lab mt-3 text-ink">
-        <p>When you open a tool, your browser downloads the tool's code from DocifyLab once. After that, your files are read, processed and saved entirely inside your browser. There is no upload step and no copy of your file on any server.</p>
+            <p>When you open a tool, your browser downloads the tool's code from DocifyLab once. After that, your files are read, processed and saved entirely inside your browser. There is no upload step and no copy of your file on any server.</p>
         <p>The processing runs in a separate workspace whose security policy only allows it to load DocifyLab's own static files. Our hosting serves static files and has no endpoint that could receive a document.</p>
         <p>Some Research Lab tools look things up in public databases. Reference checking, for example, sends the text of each reference to Crossref and OpenAlex. Those tools say so before they run, and they never send the file itself.</p>
           </div>
         </details>
       </div>
-      <figure class="well p-6">
-        <svg viewBox="0 0 420 230" class="h-auto w-full" role="img" aria-labelledby="privacy-diagram-title">
-          <title id="privacy-diagram-title">Your file goes from your device into the browser workspace and back to your device. Nothing goes to DocifyLab's servers.</title>
-          <g font-family="var(--font-sans)" font-size="13" fill="var(--ink)">
-            <rect x="10" y="20" width="400" height="150" rx="14" fill="none" stroke="var(--ink-2)" stroke-dasharray="4 4" />
-            <text x="24" y="42" fill="var(--ink-2)">Your browser</text>
-            <rect x="40" y="70" width="110" height="64" rx="6" fill="var(--raised)" stroke="var(--line)" />
-            <text x="95" y="107" text-anchor="middle">Your file</text>
-            <rect x="250" y="62" width="140" height="80" rx="10" fill="var(--raised)" stroke="var(--action)" stroke-width="2" />
-            <text x="320" y="98" text-anchor="middle" font-weight="600">Workspace</text>
-            <text x="320" y="117" text-anchor="middle" fill="var(--ink-2)" font-size="11">processing on device</text>
-            <path d="M152 92 H246" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)" />
-            <path d="M246 114 H152" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)" />
-            <text x="200" y="208" text-anchor="middle" fill="var(--ink-2)">DocifyLab servers: never receive your file</text>
-            <path d="M200 172 V192" stroke="var(--danger)" stroke-width="1.5" />
-            <path d="M193 179 l14 8 M207 179 l-14 8" stroke="var(--danger)" stroke-width="1.5" />
-          </g>
-          <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)" /></marker></defs>
-        </svg>
-      </figure>
     </div>
   </section>
 </Base>
@@ -230,7 +222,8 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
     box-shadow: 0 0 0 1px var(--line), var(--lift-shadow);
   }
   @media (min-width: 1024px) { .stage { grid-template-columns: minmax(0, 1fr) 22rem; } }
-  .stage-show { padding: 1rem 1.25rem 1rem; border-radius: var(--radius-tray); }
+  .stage-show { padding: 0.75rem; border-radius: var(--radius-tray); }
+  @media (min-width: 640px) { .stage-show { padding: 1rem 1.25rem; } }
   .stage-drop { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem 0.5rem 0.5rem; }
   @media (min-width: 1024px) { .stage-drop { padding: 1rem 0.75rem 0.5rem 0.5rem; } }
   .stage-drop :global(specimen-tray) { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -273,8 +266,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   .job-art .dim { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
   .job-art .ok { stroke: var(--success); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .job-art .bad { stroke: var(--danger); stroke-width: 1.8; stroke-linecap: round; }
-  .job-name { margin: 0.8rem 0.4rem 0; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
-  .job-summary { margin: 0.25rem 0.4rem 0; font-size: var(--text-sm); line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .job-name { margin: 0.75rem 0.4rem 0.1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
 
   /* The index: one band per category, its tools as cards. */
   .index { display: grid; gap: 2.25rem; }
@@ -289,8 +281,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   .soon-list { display: grid; gap: 0 2.5rem; }
   @media (min-width: 720px) { .soon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1100px) { .soon-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .workflow-card { margin-top: 0.75rem; }
-  @media (min-width: 720px) { .workflow-card { grid-column: span 2; } }
+  .workflow-card { margin-top: 1.5rem; padding: 1.25rem 0 0; border-top: 1px solid var(--line); }
 
   .pill {
     padding: 0.4rem 0.85rem;
@@ -303,14 +294,8 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   .pill:hover { color: var(--ink); background: var(--surface); }
   .pill[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 
-  .privacy-steps { display: grid; gap: 0.75rem; }
-  .privacy-steps li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; padding: 1rem 1.15rem; border-radius: var(--radius-panel); background: var(--raised); box-shadow: 0 0 0 1px var(--line), var(--slide-shadow); }
-  .privacy-steps svg { box-sizing: content-box; padding: 0.55rem; border-radius: 10px; background: color-mix(in oklab, var(--success) 13%, var(--raised)); color: var(--success); }
-  .privacy-steps strong { display: block; font-weight: 650; letter-spacing: -0.01em; }
-  .privacy-steps span { font-size: var(--text-sm); color: var(--ink-2); }
-  .privacy-steps strong { color: var(--ink); font-size: var(--text-base); }
   .privacy-more { margin-top: 1rem; }
-  .privacy-more > summary { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 600; color: var(--action); }
+  .privacy-more > summary { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
   .privacy-more > summary::-webkit-details-marker { display: none; }
   .privacy-more > summary::after { content: '+'; font-weight: 500; transition: transform 160ms ease; }
   .privacy-more[open] > summary::after { transform: rotate(45deg); }
@@ -353,7 +338,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
       if (hit && f !== 'workflow') shown++;
     }
     // Live tools decide the empty message; the roadmap section hides when none of it matches.
-    const liveShown = cardEls.some((c) => !c.hidden && !c.closest('[data-soon-section]'));
+    const liveShown = cardEls.some((c) => !c.hidden && !c.closest('[data-soon-section]') && c.dataset.filter !== 'workflow');
     const soonShown = cardEls.some((c) => !c.hidden && c.closest('[data-soon-section]') && c.dataset.filter !== 'workflow');
     empty.hidden = liveShown;
     empty.textContent = soonShown

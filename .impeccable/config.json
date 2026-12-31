@@ -5,5 +5,29 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/components/SpecimenTray.astro"
+        ],
+        "createdAt": "2026-12-31T19:26:39.323Z",
+        "reason": "Claude: the tray's MB scale is a working measurement scale (fill shows file size against the limit), not decoration"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/components/ErrorPanel.astro"
+        ],
+        "createdAt": "2026-12-31T19:26:39.341Z",
+        "reason": "Claude: reuses the tray's measurement scale on the error slide; recorded in DESIGN.md as a measuring device"
+      }
+    ]
   }
 }

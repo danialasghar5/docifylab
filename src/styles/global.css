@@ -226,7 +226,10 @@
   .prose-lab ul + p, .prose-lab p + ul { margin-top: 0.9em; }
   .prose-lab li + li { margin-top: 0.4em; }
   .prose-lab li::marker { color: var(--ink-2); }
-  .prose-lab a { color: var(--action); text-decoration: underline; }
+  .prose-lab a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-2); }
+  .prose-lab a:hover, .link-ink:hover { text-decoration-color: var(--ink); }
+  /* Text links are ink: phenol is kept for the primary action and the operation stain. */
+  .link-ink { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.2em; }
   .prose-lab a:hover { text-decoration-thickness: 2px; }
   .prose-lab code { font-family: var(--font-mono); font-size: 0.85em; }
   .btn-action {

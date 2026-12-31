@@ -113,7 +113,7 @@ const currentMenu = directHit
 
 <style is:global>
   .nav-panel-hubs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--line); font-size: var(--text-sm); font-weight: 600; }
-  .nav-panel-hubs a { color: var(--action); text-decoration: underline; text-underline-offset: 0.2em; }
+  .nav-panel-hubs a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-2); text-underline-offset: 0.2em; }
   .nav-top {
     display: inline-flex;
     align-items: center;
@@ -125,7 +125,7 @@ const currentMenu = directHit
     white-space: nowrap;
   }
   .nav-top:hover, .nav-top[aria-expanded='true'] { color: var(--ink); background: var(--surface); }
-  .nav-top[aria-current='page'], .nav-top[data-current] { color: var(--ink); text-decoration: underline 2px var(--action); text-underline-offset: 0.55em; }
+  .nav-top[aria-current='page'], .nav-top[data-current] { color: var(--ink); text-decoration: underline 2px var(--ink); text-underline-offset: 0.55em; }
   .nav-caret { transition: transform 160ms ease; }
   .nav-top[aria-expanded='true'] .nav-caret { transform: rotate(180deg); }
 
@@ -171,7 +171,7 @@ const currentMenu = directHit
   }
   a.menu-link:hover, a.menu-link:focus-visible { background: var(--surface); }
   .menu-link[aria-current='page'] { background: var(--surface); font-weight: 650; }
-  .menu-link[aria-current='page'] .menu-name { text-decoration: underline 2px var(--action); text-underline-offset: 0.3em; }
+  .menu-link[aria-current='page'] .menu-name { text-decoration: underline 2px var(--ink); text-underline-offset: 0.3em; }
   .menu-link.is-off { color: var(--ink-2); cursor: default; }
   .menu-icon {
     display: grid;

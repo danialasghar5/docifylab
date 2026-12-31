@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
-import { categoryMeta, labCategories } from '../lib/categories';
+import { labCategories } from '../lib/categories';
 import { iconPath } from '../lib/icons';
 import { hubFor } from '../lib/hubs';
 import { creator, ORGANIZATION_ID, WEBSITE_ID } from '../lib/site';
@@ -121,14 +121,7 @@ if (t.faq.length) {
             <li aria-current="page" class="text-ink">{t.name}</li>
           </ol>
         </nav>
-        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span class="inline-flex items-center gap-2 font-semibold text-ink">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--cat)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(tool.id, t.category)} /></svg>
-            {categoryMeta[t.category].label}
-          </span>
-          <span class="tool-seal">{networkNote}</span>
-        </div>
-        <header class="mt-3 max-w-[62ch]">
+        <header class="mt-5 max-w-[62ch]">
           <h1 class="display t-page">{t.name}</h1>
           <p class="lede mt-3">{t.lede}</p>
         </header>
@@ -146,6 +139,7 @@ if (t.faq.length) {
             class="block w-full border-0"
             style="height: 30rem"
           />
+          <p class="tool-seal mt-3 text-xs">{networkNote}</p>
           <noscript><p class="mt-4 text-ink-2">This tool runs in your browser and needs JavaScript.</p></noscript>
         </section>
       ) : (
@@ -342,10 +336,10 @@ if (t.faq.length) {
     line-height: 1.5;
   }
   @media (min-width: 900px) {
-    .steps li:not(:nth-child(4n + 1))::before { content: ''; position: absolute; top: 1.9rem; left: -0.75rem; width: 0.75rem; border-top: 1.5px dashed color-mix(in oklab, var(--action) 45%, transparent); }
+    .steps li:not(:nth-child(4n + 1))::before { content: ''; position: absolute; top: 1.9rem; left: -0.75rem; width: 0.75rem; border-top: 1.5px dashed var(--line); }
   }
   .more { margin-top: 0.75rem; }
-  .more > summary { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 600; color: var(--action); }
+  .more > summary { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
   .more > summary::-webkit-details-marker { display: none; }
   .more > summary::after { content: '+'; font-weight: 500; transition: transform 160ms ease; }
   .more[open] > summary::after { transform: rotate(45deg); }
@@ -356,14 +350,14 @@ if (t.faq.length) {
     height: 1.75rem;
     border-radius: 50%;
     font: 600 0.75rem/1 var(--font-mono);
-    color: var(--action);
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--action) 45%, transparent);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--line);
   }
   .faq { padding: 0 1.25rem; }
   .faq details { padding: 1rem 0; }
   .faq details + details { border-top: 1px solid var(--line); }
   .faq-sign { color: var(--ink-2); font-weight: 500; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .faq details[open] .faq-sign { transform: rotate(45deg); color: var(--action); }
+  .faq details[open] .faq-sign { transform: rotate(45deg); color: var(--ink); }
   .related-link {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -380,7 +374,7 @@ if (t.faq.length) {
   .toc ul { display: grid; gap: 0.1rem; border-left: 1px solid var(--line); }
   .toc a { display: block; margin-left: -1px; padding: 0.35rem 0 0.35rem 0.9rem; border-left: 2px solid transparent; font-size: var(--text-sm); color: var(--ink-2); text-decoration: none; line-height: 1.35; }
   .toc a:hover { color: var(--ink); }
-  .toc a[aria-current] { color: var(--ink); font-weight: 600; border-left-color: var(--action); }
+  .toc a[aria-current] { color: var(--ink); font-weight: 600; border-left-color: var(--ink); }
   .formula {
     margin-top: 1.25rem;
     max-width: 62ch;

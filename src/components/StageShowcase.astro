@@ -91,6 +91,12 @@ const lines = (n: number) => Array.from({ length: n }, (_, i) => i);
     transition: color 160ms ease, background-color 160ms ease;
   }
   .sc-tab:hover { color: var(--ink); }
+  /* Phones: all five operations stay visible, sharing the row equally. */
+  @media (max-width: 639px) {
+    .sc-tabs { gap: 0; overflow: visible; }
+    .sc-tab { flex: 1 1 auto; min-width: 0; padding: 0.5rem 0.15rem 0.6rem; font-size: 0.75rem; letter-spacing: -0.01em; text-align: center; }
+    .sc-tab::after { left: 0.4rem; right: 0.4rem; }
+  }
   .sc-tab[aria-selected='true'] { color: var(--ink); background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
   /* Timer: the selected tab's underline fills while autoplay runs. */
   .sc-tab::after {
@@ -101,7 +107,7 @@ const lines = (n: number) => Array.from({ length: n }, (_, i) => i);
     bottom: 0.3rem;
     height: 2px;
     border-radius: 2px;
-    background: var(--action);
+    background: var(--ink);
     transform: scaleX(0);
     transform-origin: left;
   }
@@ -208,13 +214,14 @@ const lines = (n: number) => Array.from({ length: n }, (_, i) => i);
     62%, 100% { background: var(--ink); clip-path: inset(0 0 0 0); }
   }
   .r-tag { left: 69%; top: 40%; animation-name: tag-in; }
+  @media (max-width: 639px) { .r-tag { left: auto; right: 2%; } }
 
   .sc-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.5rem; }
   .sc-caption p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--ink-2); }
-  .sc-caption p svg { color: var(--action); }
+  .sc-caption p svg { color: var(--ink-2); }
   .sc-caption strong { color: var(--ink); font-weight: 650; }
   .sc-before { font-variant-numeric: tabular-nums; }
-  .sc-open { font-size: var(--text-sm); font-weight: 600; color: var(--action); text-decoration: underline; }
+  .sc-open { font-size: var(--text-sm); font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink-2); }
   .sc-open:hover { text-decoration-thickness: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
