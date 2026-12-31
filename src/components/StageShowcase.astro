@@ -1,0 +1,312 @@
+---
+/**
+ * The stage showcase: five operations played on the glass, each ending on a
+ * measured result. Tabs autoplay; hovering, focusing, a hidden tab, scrolling
+ * away or reduced motion pause it, and choosing a tab stops autoplay. Scenes
+ * are drawings (aria-hidden); each panel's caption says what happened.
+ */
+const scenes = [
+  { id: 'merge', label: 'Merge', href: '/merge-pdf', tool: 'Merge PDF', before: '3 PDFs', after: '1 file, 12 pages' },
+  { id: 'split', label: 'Split', href: '/split-pdf', tool: 'Split PDF', before: '12 pages', after: '4 files of 3 pages' },
+  { id: 'compress', label: 'Compress', href: '/compress-pdf', tool: 'Compress PDF', before: '4.2 MB', after: '180 KB, under a 200 KB limit' },
+  { id: 'convert', label: 'Convert', href: '/jpg-to-pdf', tool: 'JPG to PDF', before: 'photo.jpg', after: 'photo.pdf on an A4 page' },
+  { id: 'redact', label: 'Redact', href: '/redact-image', tool: 'Redact image', before: '3 personal details', after: 'hidden for good' },
+] as const;
+const lines = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+<stage-showcase class="showcase" data-playing>
+  <div class="sc-tabs" role="tablist" aria-label="See an operation">
+    {scenes.map((s, i) => (
+      <button type="button" role="tab" id={`sc-tab-${s.id}`} aria-controls={`sc-panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="sc-tab">
+        <span>{s.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="sc-stage" aria-hidden="true">
+    <!-- Merge: three files glide into one stack. -->
+    <div class="scene" data-scene="merge">
+      <div class="pg m1" style="--tint: var(--cat-convert)"><i class="pg-h"></i><i class="pg-l"></i></div>
+      <div class="pg m2" style="--tint: var(--cat-organize)"><i class="pg-h"></i><i class="pg-l"></i></div>
+      <div class="pg m3" style="--tint: var(--cat-security)"><i class="pg-h"></i><i class="pg-l"></i></div>
+      <div class="stain m-stain"></div>
+      <span class="tag m-tag measure">1 PDF · 12 pages</span>
+    </div>
+    <!-- Split: a stain marks the cuts, then the stack fans into four files. -->
+    <div class="scene" data-scene="split">
+      {[1, 2, 3, 4].map((n) => (
+        <div class={`pg s${n}`} style="--tint: var(--cat-organize)"><i class="pg-h"></i><i class="pg-l"></i><span class="pg-n measure">{`${n * 3 - 2}–${n * 3}`}</span></div>
+      ))}
+      <div class="stain s-stain"></div>
+    </div>
+    <!-- Compress: the page shrinks while the scale falls past the limit line. -->
+    <div class="scene" data-scene="compress">
+      <div class="pg c-pg" style="--tint: var(--cat-optimize)"><i class="pg-h"></i><i class="pg-l"></i><i class="pg-img"></i></div>
+      <div class="c-meter"><div class="c-fill"></div><div class="c-limit"></div></div>
+      <span class="c-read c-before measure">4.2 MB</span>
+      <span class="c-read c-after measure">180 KB</span>
+      <span class="c-limit-label measure">200 KB limit</span>
+    </div>
+    <!-- Convert: a photo travels onto an A4 page. -->
+    <div class="scene" data-scene="convert">
+      <div class="pg v-pg" style="--tint: var(--cat-convert)"><i class="v-frame"></i><i class="pg-l v-lines"></i></div>
+      <div class="v-photo">
+        <svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><rect width="120" height="90" fill="#cfe0dc" /><circle cx="88" cy="24" r="10" fill="#f2c46b" /><path d="M0 90 38 40l22 26 16-16 44 40z" fill="#4e7a62" /><path d="M0 90 26 62l18 28z" fill="#2f5a46" /></svg>
+      </div>
+      <span class="tag v-from measure">photo.jpg</span>
+      <span class="tag v-to measure">photo.pdf · A4</span>
+    </div>
+    <!-- Redact: the stain finds three details, then ink covers them. -->
+    <div class="scene" data-scene="redact">
+      <div class="pg r-pg" style="--tint: var(--cat-security)">
+        <i class="pg-h"></i>
+        {lines(9).map((i) => <i class="r-line" style={`--w: ${[86, 70, 92, 60, 84, 76, 90, 54, 80][i]}%`}></i>)}
+        <i class="r-mark" style="--t: 27%; --l: 12%; --w: 34%"></i>
+        <i class="r-mark" style="--t: 47%; --l: 40%; --w: 36%"></i>
+        <i class="r-mark" style="--t: 67%; --l: 12%; --w: 26%"></i>
+      </div>
+      <span class="tag r-tag measure">3 found · 3 hidden</span>
+    </div>
+  </div>
+
+  {scenes.map((s, i) => (
+    <div role="tabpanel" id={`sc-panel-${s.id}`} aria-labelledby={`sc-tab-${s.id}`} class="sc-caption" hidden={i !== 0}>
+      <p><span class="sc-before">{s.before}</span><svg aria-hidden="true" viewBox="0 0 20 10" width="18" height="9"><path d="M1 5h16m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg><strong>{s.after}</strong></p>
+      <a href={s.href} class="sc-open">Open {s.tool}</a>
+    </div>
+  ))}
+</stage-showcase>
+
+<style is:global>
+  .showcase { display: flex; flex-direction: column; min-width: 0; }
+  .sc-tabs { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; padding: 0.25rem; margin: -0.25rem; }
+  .sc-tab {
+    position: relative;
+    flex: none;
+    padding: 0.5rem 0.85rem 0.6rem;
+    border-radius: var(--radius-button);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+  .sc-tab:hover { color: var(--ink); }
+  .sc-tab[aria-selected='true'] { color: var(--ink); background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+  /* Timer: the selected tab's underline fills while autoplay runs. */
+  .sc-tab::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--action);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .sc-tab[aria-selected='true']::after { transform: scaleX(1); }
+  .showcase[data-playing] .sc-tab[aria-selected='true']::after { animation: sc-timer var(--sc-dur, 4800ms) linear both; }
+  .showcase[data-paused] .sc-tab::after { animation-play-state: paused !important; }
+  @keyframes sc-timer { from { transform: scaleX(0); } }
+
+  .sc-stage { position: relative; margin-top: 0.75rem; aspect-ratio: 16 / 10; container-type: inline-size; }
+  @media (min-width: 1024px) { .sc-stage { aspect-ratio: 2 / 1; } }
+  .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 260ms ease, visibility 0s 260ms; }
+  .scene.is-on { opacity: 1; visibility: visible; transition: opacity 260ms ease; }
+  .scene * { animation-fill-mode: both; animation-duration: var(--sc-dur, 4800ms); animation-play-state: paused; }
+  .scene.is-on * { animation-play-state: running; }
+
+  /* A page: white slide, coloured head band, text lines. */
+  .pg {
+    position: absolute;
+    width: 22%;
+    aspect-ratio: 3 / 4;
+    border-radius: 5px;
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--line), var(--slide-shadow);
+    overflow: hidden;
+  }
+  .pg-h { position: absolute; left: 12%; right: 12%; top: 10%; height: 9%; border-radius: 2px; background: color-mix(in oklab, var(--tint) 70%, var(--raised)); }
+  .pg-l {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 26%;
+    bottom: 12%;
+    background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--ink) 16%, transparent) 0 0.6cqw, transparent 0.6cqw 2.1cqw);
+    -webkit-mask: linear-gradient(to right, #000 0 82%, transparent 82%) top / 100% 4.2cqw, linear-gradient(#000, #000);
+  }
+  .pg-n { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: 1.15cqw; }
+  .stain { position: absolute; border-radius: 5px; background: color-mix(in oklab, var(--action) 26%, transparent); mix-blend-mode: multiply; }
+  :root[data-theme='dark'] .stain { mix-blend-mode: screen; background: color-mix(in oklab, var(--action) 34%, transparent); }
+  .tag { position: absolute; padding: 0.3em 0.65em; border-radius: 999px; background: var(--raised); box-shadow: 0 0 0 1px var(--line), var(--slide-shadow); color: var(--ink); font-size: max(0.625rem, 1.25cqw); white-space: nowrap; }
+
+  /* Merge */
+  .m1 { left: 37%; top: 22%; animation-name: m1; }
+  .m2 { left: 38.5%; top: 18.5%; animation-name: m2; }
+  .m3 { left: 40%; top: 15%; animation-name: m3; }
+  @keyframes m1 { 0%, 16% { translate: -31cqw 3cqw; rotate: -9deg; } 16% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 52%, 100% { translate: 0 0; rotate: 0deg; } }
+  @keyframes m2 { 0%, 20% { translate: -1cqw 9cqw; rotate: 6deg; } 20% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 56%, 100% { translate: 0 0; rotate: 0deg; } }
+  @keyframes m3 { 0%, 24% { translate: 31cqw 2cqw; rotate: -4deg; } 24% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 60%, 100% { translate: 0 0; rotate: 0deg; } }
+  .m-stain { left: 37%; top: 15%; width: 25%; height: 60%; animation-name: wipe-out; }
+  .m-tag { left: 50%; top: 84%; translate: -50% 0; animation-name: tag-in; }
+  @keyframes wipe-out { 0%, 56% { clip-path: inset(0 100% 0 0); } 56% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 70% { clip-path: inset(0 0 0 0); } 70% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 84%, 100% { clip-path: inset(0 0 0 100%); } }
+  @keyframes tag-in { 0%, 64% { opacity: 0; transform: translateY(0.8cqw); } 64% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 78%, 100% { opacity: 1; transform: none; } }
+
+  /* Split */
+  .s1 { left: 4%; top: 20%; animation-name: s1; }
+  .s2 { left: 27.5%; top: 20%; animation-name: s2; }
+  .s3 { left: 51%; top: 20%; animation-name: s3; }
+  .s4 { left: 74.5%; top: 20%; animation-name: s4; }
+  @keyframes s1 { 0%, 34% { translate: 35cqw 0; } 34% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 70%, 100% { translate: 0 0; } }
+  @keyframes s2 { 0%, 34% { translate: 11.5cqw -0.6cqw; } 34% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 70%, 100% { translate: 0 0; } }
+  @keyframes s3 { 0%, 34% { translate: -12cqw -1.2cqw; } 34% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 70%, 100% { translate: 0 0; } }
+  @keyframes s4 { 0%, 34% { translate: -35.5cqw -1.8cqw; } 34% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 70%, 100% { translate: 0 0; } }
+  .s-stain { left: 39%; top: 18%; width: 22.5%; height: 57%; animation-name: wipe-cut; }
+  @keyframes wipe-cut { 0%, 6% { clip-path: inset(0 0 100% 0); } 6% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 18% { clip-path: inset(0 0 0 0); } 18% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 32%, 100% { clip-path: inset(100% 0 0 0); } }
+  .scene[data-scene='split'] .pg-n { animation-name: tag-in; }
+
+  /* Compress */
+  .c-pg { left: 27%; top: 9%; width: 27%; transform-origin: 50% 60%; animation-name: c-pg; }
+  .pg-img { position: absolute; left: 12%; right: 12%; top: 58%; height: 26%; border-radius: 2px; background: color-mix(in oklab, var(--tint) 30%, var(--raised)); }
+  @keyframes c-pg { 0%, 18% { scale: 1.08; filter: none; } 18% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 62%, 100% { scale: 0.74; } }
+  .c-meter { position: absolute; left: 66%; top: 8%; width: 4.5%; height: 80%; border-radius: 6px; background: var(--bg); box-shadow: var(--well-shadow); overflow: hidden;
+    background-image: repeating-linear-gradient(to top, color-mix(in oklab, var(--ink) 30%, transparent) 0 1px, transparent 1px 10%); }
+  .c-fill { position: absolute; left: 22%; right: 22%; bottom: 0; height: 92%; border-radius: 3px 3px 0 0; background: var(--action); transform-origin: bottom; animation-name: c-fill; }
+  @keyframes c-fill { 0%, 18% { transform: scaleY(1); } 18% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 62%, 100% { transform: scaleY(0.045); } }
+  .c-limit { position: absolute; left: 0; right: 0; bottom: 5.5%; border-top: 2px dashed var(--ink); }
+  .c-read { position: absolute; left: 73%; font-size: max(0.75rem, 2cqw); font-weight: 600; color: var(--ink); }
+  .c-before { top: 9%; animation-name: c-before; }
+  .c-after { top: 9%; animation-name: c-after; }
+  .c-limit-label { position: absolute; left: 73%; top: 80%; font-size: max(0.625rem, 1.25cqw); }
+  @keyframes c-before { 0%, 30% { opacity: 1; } 44%, 100% { opacity: 0; } }
+  @keyframes c-after { 0%, 46% { opacity: 0; transform: translateY(0.6cqw); } 46% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 62%, 100% { opacity: 1; transform: none; } }
+
+  /* Convert */
+  .v-pg { left: 56%; top: 10%; width: 25%; }
+  .v-frame { position: absolute; left: 10%; right: 10%; top: 8%; height: 46%; border-radius: 3px; border: 1.5px dashed color-mix(in oklab, var(--ink) 30%, transparent); }
+  .v-lines { top: 60%; }
+  .v-photo { position: absolute; left: 58.5%; top: 14.6%; width: 20%; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--line), var(--slide-shadow); transform-origin: top left; animation-name: v-photo; }
+  .v-photo svg { display: block; width: 100%; height: 100%; }
+  @keyframes v-photo { 0%, 18% { translate: -50cqw 8cqw; scale: 1.6; rotate: -6deg; } 18% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); } 60%, 100% { translate: 0 0; scale: 1; rotate: 0deg; box-shadow: 0 0 0 0 #fff, 0 0 0 0 var(--line); } }
+  .v-from { left: 10%; top: 80%; animation-name: tag-out; }
+  .v-to { left: 68.5%; top: 86%; translate: -50% 0; animation-name: tag-in; }
+  @keyframes tag-out { 0%, 18% { opacity: 1; } 34%, 100% { opacity: 0; } }
+
+  /* Redact */
+  .r-pg { left: 34%; top: 5%; width: 30%; }
+  .r-line { position: absolute; left: 12%; height: 2.6%; width: calc(var(--w) * 0.76); border-radius: 2px; background: color-mix(in oklab, var(--ink) 16%, transparent); }
+  .r-line:nth-of-type(2) { top: 27%; } .r-line:nth-of-type(3) { top: 37%; } .r-line:nth-of-type(4) { top: 47%; } .r-line:nth-of-type(5) { top: 57%; }
+  .r-line:nth-of-type(6) { top: 67%; } .r-line:nth-of-type(7) { top: 77%; } .r-line:nth-of-type(8) { top: 87%; } .r-line:nth-of-type(9) { top: 32%; left: 50%; width: 30%; } .r-line:nth-of-type(10) { top: 72%; left: 52%; width: 28%; }
+  .r-mark { position: absolute; top: calc(var(--t) - 1.2%); left: var(--l); width: var(--w); height: 5%; border-radius: 2px; animation-name: r-mark; }
+  @keyframes r-mark {
+    0%, 12% { background: color-mix(in oklab, var(--action) 34%, transparent); clip-path: inset(0 100% 0 0); }
+    12% { animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    34% { background: color-mix(in oklab, var(--action) 34%, transparent); clip-path: inset(0 0 0 0); }
+    48% { background: color-mix(in oklab, var(--action) 34%, transparent); }
+    62%, 100% { background: var(--ink); clip-path: inset(0 0 0 0); }
+  }
+  .r-tag { left: 69%; top: 40%; animation-name: tag-in; }
+
+  .sc-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.5rem; }
+  .sc-caption p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .sc-caption p svg { color: var(--action); }
+  .sc-caption strong { color: var(--ink); font-weight: 650; }
+  .sc-before { font-variant-numeric: tabular-nums; }
+  .sc-open { font-size: var(--text-sm); font-weight: 600; color: var(--action); text-decoration: underline; }
+  .sc-open:hover { text-decoration-thickness: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene * { animation: none !important; }
+    .sc-tab::after { animation: none !important; }
+  }
+</style>
+
+<script>
+  class StageShowcase extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+      const scenes = [...this.querySelectorAll<HTMLElement>('.scene')];
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const DUR = 4800;
+      this.style.setProperty('--sc-dur', `${DUR}ms`);
+      let index = 0;
+      let timer: number | undefined;
+      let autoplay = !reduced.matches;
+      let startedAt = 0;
+      let remaining = DUR;
+      const holds = new Set<string>();
+      const running = () => autoplay && holds.size === 0;
+
+      // Arm the next advance from whatever time is left on this scene.
+      const arm = () => {
+        clearTimeout(timer);
+        this.toggleAttribute('data-playing', autoplay);
+        // Holds pause the timer line only; the scene itself always plays to its end.
+        this.toggleAttribute('data-paused', autoplay && !running());
+        if (!running()) return;
+        startedAt = performance.now() - (DUR - remaining);
+        timer = window.setTimeout(() => start(index + 1), remaining);
+      };
+      const start = (i: number, focus = false) => {
+        index = (i + tabs.length) % tabs.length;
+        tabs.forEach((t, n) => {
+          const on = n === index;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          panels[n].hidden = !on;
+          // Restart the selected tab's timer line.
+          t.style.animation = 'none';
+          void t.offsetWidth;
+          t.style.animation = '';
+        });
+        scenes.forEach((s, n) => {
+          s.classList.remove('is-on');
+          if (n === index) {
+            void s.offsetWidth; // restart the scene's keyframes
+            s.classList.add('is-on');
+          }
+        });
+        if (focus) tabs[index].focus();
+        remaining = DUR;
+        arm();
+      };
+      const hold = (why: string, on: boolean) => {
+        if (on === holds.has(why)) return;
+        if (on && running()) remaining = Math.max(300, DUR - (performance.now() - startedAt));
+        if (on) holds.add(why);
+        else holds.delete(why);
+        arm();
+      };
+      const choose = (i: number, focus = false) => {
+        autoplay = false;
+        start(i, focus);
+      };
+
+      tabs.forEach((t, n) => t.addEventListener('click', () => choose(n)));
+      this.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        const step = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
+        if (!step && k !== 'Home' && k !== 'End') return;
+        e.preventDefault();
+        choose(k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : index + step, true);
+      });
+      this.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && hold('hover', true));
+      this.addEventListener('pointerleave', () => hold('hover', false));
+      this.addEventListener('focusin', () => hold('focus', true));
+      this.addEventListener('focusout', (e) => !this.contains(e.relatedTarget as Node) && hold('focus', false));
+      document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+      new IntersectionObserver(([entry]) => hold('offscreen', !entry.isIntersecting), { threshold: 0.2 }).observe(this);
+      reduced.addEventListener('change', () => {
+        if (reduced.matches) autoplay = false;
+        arm();
+      });
+      // The page pauses the demo while a real file is in the tray.
+      this.addEventListener('showcase-hold', (e) => hold('external', (e as CustomEvent<boolean>).detail));
+      start(0);
+    }
+  }
+  customElements.define('stage-showcase', StageShowcase);
+</script>
