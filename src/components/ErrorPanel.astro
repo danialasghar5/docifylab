@@ -12,20 +12,20 @@ const popular = [
 ---
 <section class="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[1fr_1fr] lg:items-center">
   <div>
-    <p class="font-mono text-sm text-ink-2">Status {code}</p>
+    <p class="measure text-sm">Status {code}</p>
     <h1 class="display mt-3 text-[clamp(2.2rem,5vw,var(--text-4xl))]">{heading}</h1>
     <div class="mt-4 max-w-[48ch] text-lg text-ink-2"><slot /></div>
 
     <form action="/" method="get" class="mt-8 flex max-w-[28rem] gap-2" role="search">
       <label for="error-search" class="sr-only">Search tools</label>
-      <input id="error-search" name="q" type="search" placeholder="Search tools" class="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2.5 text-sm placeholder:text-ink-2 focus:border-action" />
-      <button type="submit" class="btn-action rounded-full px-5 py-2.5 text-sm">Search</button>
+      <input id="error-search" name="q" type="search" placeholder="Search tools" class="text-field field-search min-w-0 flex-1" />
+      <button type="submit" class="btn-action">Search</button>
     </form>
 
     <h2 class="mt-10 text-sm font-semibold">Popular tools</h2>
     <ul class="mt-3 flex flex-wrap gap-2">
       {popular.map(([href, name, cat]) => (
-        <li><a href={href} class="inline-flex rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink no-underline shadow-[inset_3px_0_0_var(--cat),0_0_0_1px_var(--line)] hover:shadow-[inset_3px_0_0_var(--cat),0_0_0_1px_var(--ink-2)]" style={`--cat: var(--cat-${cat})`}>{name}</a></li>
+        <li><a href={href} class="btn-quiet" style={`--cat: var(--cat-${cat})`}><span class="cat-dot" aria-hidden="true"></span>{name}</a></li>
       ))}
       <li><a href="/#tools" class="inline-flex px-2 py-1.5 text-sm font-medium text-action">All tools</a></li>
     </ul>
@@ -33,16 +33,18 @@ const popular = [
 
   <!-- An empty specimen slide on the graduated scale: nothing measured. -->
   <figure aria-hidden="true" class="mx-auto w-full max-w-[22rem]">
-    <div class="grid grid-cols-[3rem_1fr] rounded-[var(--radius-tray)] bg-surface p-5 shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_14%,transparent)]">
+    <div class="well grid grid-cols-[3rem_1fr] p-5">
       <div class="err-scale h-64"></div>
       <div class="grid place-items-center">
-        <div class="grid aspect-[3/4] w-32 place-items-center rounded-[var(--radius-slide)] bg-raised font-mono text-3xl font-semibold text-ink-2 shadow-[0_0_0_1px_var(--line)]">{code}</div>
+        <div class="err-slide grid aspect-[3/4] w-32 place-items-center rounded-[var(--radius-slide)] bg-raised font-mono text-3xl font-semibold text-ink-2">{code}</div>
       </div>
     </div>
   </figure>
 </section>
 
 <style>
+  .err-slide { box-shadow: 0 0 0 1px var(--line), var(--lift-shadow); rotate: -4deg; position: relative; }
+  .err-slide::after { content: ''; position: absolute; left: 12%; right: 12%; top: 58%; height: 10%; border-radius: 2px; background: color-mix(in oklab, var(--action) 26%, transparent); }
   .err-scale {
     border-right: 1px solid var(--line);
     background:

@@ -47,21 +47,25 @@ const jsonLd = [
 ];
 ---
 <Base title={hub.title} description={hub.description} jsonLd={jsonLd}>
+  <div class="page-band">
+    <div class="mx-auto max-w-[1200px] px-5 pb-10 pt-6 md:px-8">
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="/">Home</a></li>
+          <li aria-current="page" class="text-ink">{hub.name}</li>
+        </ol>
+      </nav>
+      <header class="mt-6 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
+        <h1 class="display max-w-[16ch] text-[clamp(2.25rem,5vw,3.5rem)]">{hub.name}</h1>
+        <div class="prose-lab text-lg text-ink-2">{hub.intro.map((p) => <p>{p}</p>)}</div>
+      </header>
+    </div>
+  </div>
   <div class="mx-auto max-w-[1200px] px-5 md:px-8">
-    <nav aria-label="Breadcrumb" class="pt-8 text-sm text-ink-2">
-      <ol class="flex flex-wrap gap-2">
-        <li><a href="/" class="text-ink-2 hover:text-ink">Home</a> <span aria-hidden="true">/</span></li>
-        <li aria-current="page" class="text-ink">{hub.name}</li>
-      </ol>
-    </nav>
-    <header class="mt-6">
-      <h1 class="display max-w-[20ch] text-[clamp(2.2rem,5vw,var(--text-4xl))]">{hub.name}</h1>
-      <div class="prose-lab mt-4 text-lg text-ink-2">{hub.intro.map((p) => <p>{p}</p>)}</div>
-    </header>
 
     {groups.map((g) => (
       <section class="hub-group mt-14" aria-labelledby={`g-${g.category}`} style={`--cat: var(--cat-${g.category})`}>
-        <h2 id={`g-${g.category}`} class="display text-2xl">{g.heading}</h2>
+        <h2 id={`g-${g.category}`} class="hub-title display text-2xl"><span class="cat-dot" aria-hidden="true"></span>{g.heading}<span class="measure">{g.live.length}</span></h2>
         <p class="mt-1 max-w-[60ch] text-ink-2">{g.blurb}</p>
         {g.live.length > 0 && (
           <ul class="mt-5 grid gap-x-8 gap-y-1 md:grid-cols-2">
@@ -94,19 +98,15 @@ const jsonLd = [
     grid-template-columns: auto 1fr;
     gap: 0.85rem;
     align-items: start;
-    padding: 0.75rem 0.5rem;
+    padding: 0.8rem 0.75rem;
+    margin: 0 -0.75rem;
     border-radius: var(--radius-button);
     text-decoration: none;
-    border-top: 1px solid var(--line);
+    transition: background-color 140ms ease, box-shadow 140ms ease;
   }
-  .hub-link:hover, .hub-link:focus-visible { background: var(--surface); }
-  .hub-icon {
-    display: grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 8px;
-    color: var(--cat);
-    background: color-mix(in oklab, var(--cat) 13%, var(--raised));
-  }
+  .hub-link:hover, .hub-link:focus-visible { background: var(--raised); box-shadow: 0 0 0 1px var(--line), var(--slide-shadow); }
+  .hub-icon { display: grid; place-items: center; width: 1.25rem; height: 1.4rem; color: var(--cat); }
+  .hub-title { display: flex; align-items: center; gap: 0.6rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); }
+  .hub-title .cat-dot { width: 0.7rem; height: 0.7rem; }
+  .hub-title .measure { margin-left: auto; font-size: 0.75rem; letter-spacing: 0; }
 </style>

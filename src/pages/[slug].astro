@@ -3,7 +3,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import SpecimenTray from '../components/SpecimenTray.astro';
-import { labCategories } from '../lib/categories';
+import { categoryMeta, labCategories } from '../lib/categories';
+import { iconPath } from '../lib/icons';
 import { hubFor } from '../lib/hubs';
 import { creator, ORGANIZATION_ID, WEBSITE_ID } from '../lib/site';
 import { islandOf, workspaceSrc } from '../lib/workspace/preset';
@@ -28,6 +29,14 @@ const related = t.related
   .map((s) => all.find((x) => x.id === s))
   .filter((x): x is CollectionEntry<'tools'> => !!x);
 const paragraphs = (body: string) => body.trim().split(/\n\s*\n/);
+// Anchors for the "On this page" rail.
+const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const toc = [
+  { id: 'how', label: `How to use ${t.name}` },
+  ...t.sections.map((s) => ({ id: anchor(s.heading), label: s.heading })),
+  ...(t.faq.length ? [{ id: 'faq', label: 'Questions' }] : []),
+  ...(related.length ? [{ id: 'related', label: 'Related tools' }] : []),
+];
 
 // A tool has a working workspace when src/tools/<slug>.astro exists. Landing pages name another
 // tool's workspace with `workspace:` and fill its options with `preset:`.
@@ -102,20 +111,31 @@ if (t.faq.length) {
 }
 ---
 <Base title={t.title} description={t.description} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-[1200px] px-5 md:px-8" style={`--cat: var(--cat-${t.category})`}>
-    <nav aria-label="Breadcrumb" class="pt-8 text-sm text-ink-2">
-      <ol class="flex flex-wrap gap-2">
-        <li><a href="/" class="text-ink-2 hover:text-ink">Home</a> <span aria-hidden="true">/</span></li>
-        <li><a href={hub.href} class="text-ink-2 hover:text-ink">{hub.name}</a> <span aria-hidden="true">/</span></li>
-        <li aria-current="page" class="text-ink">{t.name}</li>
-      </ol>
-    </nav>
+  <div style={`--cat: var(--cat-${t.category})`}>
+    <div class="page-band">
+      <div class="mx-auto max-w-[1200px] px-5 pb-9 pt-6 md:px-8">
+        <nav aria-label="Breadcrumb">
+          <ol class="crumbs">
+            <li><a href="/">Home</a></li>
+            <li><a href={hub.href}>{hub.name}</a></li>
+            <li aria-current="page" class="text-ink">{t.name}</li>
+          </ol>
+        </nav>
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span class="inline-flex items-center gap-2 font-semibold text-ink">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--cat)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(tool.id, t.category)} /></svg>
+            {categoryMeta[t.category].label}
+          </span>
+          <span class="tool-seal">{networkNote}</span>
+        </div>
+        <header class="mt-3 max-w-[62ch]">
+          <h1 class="display text-[clamp(2.25rem,5vw,3.5rem)]">{t.name}</h1>
+          <p class="mt-3 text-lg text-ink-2">{t.lede}</p>
+        </header>
+      </div>
+    </div>
 
-    <header class="mt-6 max-w-[60ch]">
-      <h1 class="display text-[clamp(2.2rem,5vw,var(--text-4xl))]">{t.name}</h1>
-      <p class="mt-3 text-lg text-ink-2">{t.lede}</p>
-    </header>
-
+    <div class="mx-auto max-w-[1200px] px-5 md:px-8">
     {
       hasWorkspace ? (
         <section class="mt-8" aria-label="Workspace">
@@ -124,19 +144,19 @@ if (t.faq.length) {
             title={`${t.name} workspace`}
             data-workspace
             class="block w-full border-0"
-            style="height: 34rem"
+            style="height: 30rem"
           />
           <noscript><p class="mt-4 text-ink-2">This tool runs in your browser and needs JavaScript.</p></noscript>
         </section>
       ) : (
-        <section class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]" aria-label="Workspace">
+        <section class="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_20rem]" aria-label="Workspace">
           {t.network === 'no-files' ? (
-            <div class="rounded-[var(--radius-tray)] bg-surface p-8 text-ink-2">The calculator for this page is being built.</div>
+            <div class="well p-8 text-ink-2">The calculator for this page is being built.</div>
           ) : (
             <SpecimenTray accept={t.accept} kind={t.accept?.includes('pdf') ? 'PDFs' : 'files'} />
           )}
-          <aside class="rounded-[var(--radius-panel)] bg-raised p-5 shadow-[0_0_0_1px_var(--line)]">
-            <h2 class="text-base font-semibold">Options</h2>
+          <aside class="slide p-5">
+            <h2 class="text-base font-[650]">Options</h2>
             <p class="mt-2 text-sm text-ink-2">This tool is being built. You can try the tray now; processing arrives soon.</p>
             <button type="button" class="btn-action mt-5 w-full justify-center" disabled>{t.name}</button>
             <p class="mt-4 text-xs text-ink-2">{networkNote}</p>
@@ -147,26 +167,26 @@ if (t.faq.length) {
 
     {
       variantsLabel && (variants.length > 0 || onVariant) && (
-        <nav aria-labelledby="variants" class="mt-6">
+        <nav aria-labelledby="variants" class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 id="variants" class="text-sm font-semibold text-ink-2">{variantsLabel}</h2>
-          <ul class="mt-2 flex flex-wrap gap-2">
+          <ul class="flex flex-wrap gap-2">
             {[...(onVariant ? [{ id: base!.id, data: { name: base!.data.variants?.baseLabel ?? base!.data.name } }] : []), ...variants].map((v) => (
-              <li><a href={`/${v.id}`} class="inline-block rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink no-underline shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--ink-2)]">{v.data.name}</a></li>
+              <li><a href={`/${v.id}`} class="btn-quiet">{v.data.name}</a></li>
             ))}
           </ul>
         </nav>
       )
     }
 
-    <div class="mt-20 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+    <div class="mt-20 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
     <div class="grid min-w-0 gap-16">
-      <section aria-labelledby="how">
-        <h2 id="how" class="display text-xl">How to use {t.name}</h2>
-        <ol class="mt-6 grid max-w-[68ch] gap-4">
+      <section aria-labelledby="how" class="scroll-mt-6">
+        <h2 id="how" class="display text-2xl">How to use {t.name}</h2>
+        <ol class="steps slide mt-6 max-w-[70ch]">
           {
             t.steps.map((s, i) => (
-              <li class="grid grid-cols-[2rem_1fr] gap-3">
-                <span class="font-mono text-sm text-ink-2" aria-hidden="true">{i + 1}.</span>
+              <li>
+                <span class="step-n" aria-hidden="true">{i + 1}</span>
                 <span>{s}</span>
               </li>
             ))
@@ -178,8 +198,8 @@ if (t.faq.length) {
 
       {
         t.sections.map((s) => (
-          <section>
-            <h2 class="display text-xl">{s.heading}</h2>
+          <section id={anchor(s.heading)} class="scroll-mt-6">
+            <h2 class="display text-2xl">{s.heading}</h2>
             <div class="prose-lab mt-4">{paragraphs(s.body).map((p) => <p>{p}</p>)}</div>
             {s.formula && <div class="formula" role="group" aria-label={`${s.heading}: formula`}>{s.formula.map((l) => <p>{l}</p>)}</div>}
             {s.after && <div class="prose-lab mt-4">{paragraphs(s.after).map((p) => <p>{p}</p>)}</div>}
@@ -189,14 +209,14 @@ if (t.faq.length) {
 
       {
         t.faq.length > 0 && (
-          <section aria-labelledby="faq">
-            <h2 id="faq" class="display text-xl">Questions</h2>
-            <div class="mt-6 max-w-[72ch] divide-y divide-line border-y border-line">
+          <section aria-labelledby="faq" class="scroll-mt-6">
+            <h2 id="faq" class="display text-2xl">Questions</h2>
+            <div class="faq slide mt-6 max-w-[72ch]">
               {t.faq.map((f) => (
-                <details class="group py-4">
-                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                <details class="group">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
                     {f.q}
-                    <span aria-hidden="true" class="text-ink-2 transition-transform group-open:rotate-45">+</span>
+                    <span aria-hidden="true" class="faq-sign">+</span>
                   </summary>
                   <p class="prose-lab mt-3 text-ink-2">{f.a}</p>
                 </details>
@@ -208,14 +228,17 @@ if (t.faq.length) {
 
       {
         related.length > 0 && (
-          <section aria-labelledby="related">
-            <h2 id="related" class="display text-xl">Related tools</h2>
-            <ul class="mt-6 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+          <section aria-labelledby="related" class="scroll-mt-6">
+            <h2 id="related" class="display text-2xl">Related tools</h2>
+            <ul class="mt-5 grid gap-x-10 sm:grid-cols-2">
               {related.map((r) => (
                 <li style={`--cat: var(--cat-${r.data.category})`}>
-                  <a href={`/${r.id}`} class="related-link block rounded-[var(--radius-button)] px-3 py-2.5 no-underline">
-                    <span class="flex items-center gap-2 font-medium text-ink"><span class="h-2 w-2 shrink-0 rounded-full bg-[var(--cat)]" aria-hidden="true"></span>{r.data.name}</span>
-                    <span class="block text-sm text-ink-2">{r.data.summary}</span>
+                  <a href={`/${r.id}`} class="related-link">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--cat)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(r.id, r.data.category)} /></svg>
+                    <span>
+                      <span class="block font-semibold text-ink">{r.data.name}</span>
+                      <span class="block text-sm text-ink-2">{r.data.summary}</span>
+                    </span>
                   </a>
                 </li>
               ))}
@@ -224,14 +247,21 @@ if (t.faq.length) {
         )
       }
     </div>
-    <div class="hidden lg:block">
-      <div class="grid h-full content-start gap-10">
+    <aside class="hidden lg:block" aria-label="On this page">
+      <div class="rail">
+        <nav class="toc" aria-label="On this page">
+          <p class="text-sm font-[650] text-ink">On this page</p>
+          <ul class="mt-3">
+            {toc.map((x) => <li><a href={`#${x.id}`}>{x.label}</a></li>)}
+          </ul>
+        </nav>
         <AdSlot name="tool-rail-top" shape="rect" />
         <AdSlot name="tool-rail-sticky" shape="tall" />
       </div>
-    </div>
+    </aside>
     </div>
     <AdSlot name="tool-after-related" shape="banner" class="mt-16" />
+    </div>
   </div>
 </Base>
 
@@ -247,16 +277,78 @@ if (t.faq.length) {
     frame?.contentWindow?.postMessage({ type: 'theme', theme: document.documentElement.dataset.theme }, location.origin);
   frame?.addEventListener('load', sendTheme);
   new MutationObserver(sendTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+  // "On this page": mark the section being read. Some ids sit on the h2, so watch its section.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const visible = new Set<Element>();
+  const sectionOf = (a: HTMLAnchorElement) => {
+    const el = document.getElementById(a.hash.slice(1));
+    return el?.tagName === 'H2' ? el.parentElement : el;
+  };
+  const watched = links.map(sectionOf);
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+      const first = watched.findIndex((el) => el && visible.has(el));
+      links.forEach((a, i) => (i === first ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    },
+    { rootMargin: '-15% 0px -60% 0px' },
+  );
+  for (const el of watched) if (el) io.observe(el);
 </script>
 
 <style>
-  .related-link { box-shadow: inset 0 0 0 1px var(--line); }
+  .tool-seal { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--ink-2); }
+  .tool-seal::before {
+    content: '';
+    width: 0.95rem;
+    height: 0.95rem;
+    background: var(--success);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v9H6z'/%3E%3Cpath d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v9H6z'/%3E%3Cpath d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .steps { padding: 0.5rem 1.25rem; }
+  .steps li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; padding: 0.9rem 0; }
+  .steps li + li { border-top: 1px solid var(--line); }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    font: 600 0.75rem/1 var(--font-mono);
+    color: var(--action);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--action) 45%, transparent);
+  }
+  .faq { padding: 0 1.25rem; }
+  .faq details { padding: 1rem 0; }
+  .faq details + details { border-top: 1px solid var(--line); }
+  .faq-sign { color: var(--ink-2); font-weight: 500; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .faq details[open] .faq-sign { transform: rotate(45deg); color: var(--action); }
+  .related-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+    margin: 0 -0.75rem;
+    border-radius: var(--radius-button);
+    text-decoration: none;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+  }
+  .related-link svg { margin-top: 0.15rem; }
+  .related-link:hover, .related-link:focus-visible { background: var(--raised); box-shadow: 0 0 0 1px var(--line), var(--slide-shadow); }
+  .rail { position: sticky; top: 1.5rem; display: grid; gap: 2rem; }
+  .toc ul { display: grid; gap: 0.1rem; border-left: 1px solid var(--line); }
+  .toc a { display: block; margin-left: -1px; padding: 0.35rem 0 0.35rem 0.9rem; border-left: 2px solid transparent; font-size: var(--text-sm); color: var(--ink-2); text-decoration: none; line-height: 1.35; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current] { color: var(--ink); font-weight: 600; border-left-color: var(--action); }
   .formula {
     margin-top: 1.25rem;
     max-width: 62ch;
     padding: 1rem 1.25rem;
     border-radius: var(--radius-button);
     background: var(--surface);
+    box-shadow: var(--well-shadow);
     font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: 1.7;
@@ -264,5 +356,4 @@ if (t.faq.length) {
     font-variant-numeric: tabular-nums;
   }
   .formula p { white-space: pre-wrap; text-wrap: initial; }
-  .related-link:hover, .related-link:focus-visible { background: var(--surface); }
 </style>

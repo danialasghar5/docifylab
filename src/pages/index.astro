@@ -61,7 +61,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
         <label for="home-tray-input" class="btn-action btn-lg w-full justify-center">Choose files</label>
         <form class="hero-search" action="/" method="get" role="search">
           <label for="hero-q" class="sr-only">Search tools</label>
-          <input id="hero-q" name="q" type="search" class="field field-search" placeholder={`Or search ${liveCards.length} tools`} autocomplete="off" />
+          <input id="hero-q" name="q" type="search" class="text-field field-search" placeholder={`Or search ${liveCards.length} tools`} autocomplete="off" />
         </form>
       </div>
     </div>
@@ -110,7 +110,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
     <div class="catalogue-bar sticky top-0 z-10 -mx-5 mt-4 flex flex-col gap-3 bg-bg/95 px-5 py-3 backdrop-blur md:-mx-8 md:px-8 lg:flex-row lg:items-center">
       <div class="lg:w-80 lg:shrink-0">
         <label for="tool-filter" class="sr-only">Search tools</label>
-        <input id="tool-filter" type="search" placeholder="Search tools" autocomplete="off" class="field field-search" />
+        <input id="tool-filter" type="search" placeholder="Search tools" autocomplete="off" class="text-field field-search" />
       </div>
       <div role="toolbar" aria-label="Filter tools by category" class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
         {shownFilters.map(([key, label]) => (
