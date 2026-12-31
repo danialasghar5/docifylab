@@ -19,7 +19,7 @@ import CalcShell from '../components/CalcShell.astro';
       aria-describedby="f-data-help f-data-info f-data-error"
       placeholder={'Q1\tQ2\tQ3\tQ4\n4\t5\t2\t4\n3\t4\t3\t3'}
     ></textarea>
-    <p class="help" id="f-data-help">One row per respondent and one column per item. Copy straight from a spreadsheet: tabs, commas, semicolons and spaces all work, and a first row of item names is found automatically. Blank cells and NA count as missing.</p>
+    <p class="help" id="f-data-help">One row per respondent, one column per item. Paste from a spreadsheet; a header row is found automatically. Blank and NA count as missing.</p>
     <p class="mt-1 text-xs font-medium" id="f-data-info" data-parse-info aria-live="polite"></p>
     <p class="field-error" id="f-data-error" hidden></p>
   </div>

@@ -56,8 +56,8 @@ const jsonLd = [
         </ol>
       </nav>
       <header class="mt-6 grid gap-x-12 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
-        <h1 class="display max-w-[16ch] text-[clamp(2.25rem,5vw,3.5rem)]">{hub.name}</h1>
-        <div class="prose-lab text-lg text-ink-2">{hub.intro.map((p) => <p>{p}</p>)}</div>
+        <h1 class="display t-page max-w-[16ch]">{hub.name}</h1>
+        <div class="prose-lab lede">{hub.intro.map((p) => <p>{p}</p>)}</div>
       </header>
     </div>
   </div>
@@ -65,7 +65,7 @@ const jsonLd = [
 
     {groups.map((g) => (
       <section class="hub-group mt-14" aria-labelledby={`g-${g.category}`} style={`--cat: var(--cat-${g.category})`}>
-        <h2 id={`g-${g.category}`} class="hub-title display text-2xl"><span class="cat-dot" aria-hidden="true"></span>{g.heading}<span class="measure">{g.live.length}</span></h2>
+        <h2 id={`g-${g.category}`} class="hub-title display t-section"><span class="cat-dot" aria-hidden="true"></span>{g.heading}<span class="measure">{g.live.length}</span></h2>
         <p class="mt-1 max-w-[60ch] text-ink-2">{g.blurb}</p>
         {g.live.length > 0 && (
           <ul class="mt-5 grid gap-x-8 gap-y-1 md:grid-cols-2">

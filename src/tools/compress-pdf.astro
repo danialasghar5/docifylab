@@ -8,7 +8,7 @@ import ToolShell from '../components/ToolShell.astro';
     <label class="choice"><input type="radio" name="level" value="recommended" checked /> Recommended</label>
     <label class="choice"><input type="radio" name="level" value="strong" /> Strong</label>
     <label class="choice"><input type="radio" name="level" value="lossless" /> Lossless</label>
-    <span class="help">Recommended resizes photos to 150 DPI. Strong goes further, so photos lose more detail. Lossless changes nothing you can see, but often saves less. Text stays sharp in all three.</span>
+    <span class="help">Recommended sets photos to 150 DPI. Strong saves more, with softer photos. Lossless keeps everything. Text stays sharp in all three.</span>
   </fieldset>
   <fieldset>
     <legend>Target size</legend>
@@ -26,7 +26,7 @@ import ToolShell from '../components/ToolShell.astro';
     <input type="checkbox" name="rasterize" aria-describedby="rasterize-help" />
     Turn pages into images (for scans)
   </label>
-  <span class="help" id="rasterize-help">Text is no longer selectable. With a target, this is only used if nothing else reaches it. Not used with Lossless.</span>
+  <span class="help" id="rasterize-help">Text stops being selectable. With a target, used only as a last resort. Not with Lossless.</span>
 </ToolShell>
 <ToolResultStyles />
 

@@ -4,8 +4,8 @@ import { categoryMeta } from '../lib/categories';
 import { iconPath } from '../lib/icons';
 
 /**
- * One catalogue entry, drawn as an index row: the tool's drawn icon in its
- * category ink, name, one-line summary. Rows carry the filter data the
+ * One catalogue entry: a card with the tool's drawn icon on a tile in its
+ * category ink, name and short summary (compact: a quiet roadmap row). Rows carry the filter data the
  * homepage search reads (data-tool-card, data-filter, data-search).
  */
 interface Props {
@@ -34,8 +34,8 @@ const Tag = linked ? 'a' : 'div';
   data-search={[name, summary, categoryMeta[category].label, ...aliases].join(' ').toLowerCase()}
   style={`--cat: var(--cat-${category})`}
 >
-  <Tag href={linked ? `/${slug}` : undefined} class:list={['tool-row', { 'is-link': linked, 'is-soon': compact }]} aria-disabled={linked ? undefined : 'true'}>
-    <svg class="tool-row-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(slug, category)} /></svg>
+  <Tag href={linked ? `/${slug}` : undefined} class:list={['tool-row', { 'is-link': linked, 'is-soon': compact, 'is-card': !compact }]} aria-disabled={linked ? undefined : 'true'}>
+    <span class="tool-row-tile" aria-hidden="true"><svg class="tool-row-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(slug, category)} /></svg></span>
     <span class="tool-row-text">
       <span class="tool-row-name">{name}{badge && <span class:list={['tool-row-badge', { 'is-new': badge === 'New', 'sr-only': compact }]}>{badge}</span>}</span>
       <span class="tool-row-summary">{summary}</span>
@@ -71,6 +71,34 @@ const Tag = linked ? 'a' : 'div';
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  /* Card: the default catalogue entry. */
+  .tool-row.is-card {
+    height: 100%;
+    margin: 0;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-panel);
+    background: var(--raised);
+    box-shadow: 0 0 0 1px var(--line), var(--slide-shadow);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  }
+  .tool-row-tile { display: grid; place-items: center; }
+  .is-card .tool-row-tile {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--cat) 13%, var(--raised));
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+  .is-card .tool-row-icon { margin: 0; }
+  .tool-row.is-card.is-link:hover,
+  .tool-row.is-card.is-link:focus-visible { transform: translateY(-2px); background: var(--raised); box-shadow: 0 0 0 1px color-mix(in oklab, var(--cat) 45%, var(--line)), var(--lift-shadow); }
+  .is-card.is-link:hover .tool-row-tile { background: var(--cat); }
+  .is-card.is-link:hover .tool-row-icon { color: var(--raised); }
+  .is-card .tool-row-name { padding-top: 0.1rem; }
+  .tool-row.is-card.is-link:hover .tool-row-name { text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { .tool-row.is-card { transition: none; } .tool-row.is-card.is-link:hover { transform: none; } }
+
   .tool-row-badge { font-size: 0.6875rem; font-weight: 650; color: var(--ink-2); }
   .tool-row-badge.is-new { color: var(--action); }
   .tool-row.is-soon { cursor: default; }

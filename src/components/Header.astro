@@ -35,6 +35,16 @@ const menus = [
   { id: 'research', label: 'Research Lab', columns: [{ title: 'References and manuscripts', tools: references }, { title: 'Research calculators', tools: calculators }], wide: false, hubs: [['/research-lab', 'All Research Lab tools']] },
   { id: 'all', label: 'All tools', columns: all.map((g) => ({ title: g.title, tools: g.tools })), wide: true, hubs: [['/pdf-tools', 'Document tools'], ['/research-lab', 'Research Lab'], ['/portal-tools', 'Portal & ID tools']] },
 ];
+
+// Built pages are files (merge-pdf.html), so normalise before comparing.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const hasTool = (m: (typeof menus)[number]) => m.columns.some((c) => c.tools.some((t) => `/${t.slug}` === path));
+const directHit = direct.some((t) => `/${t.slug}` === path);
+// A tool marks the most specific menu it appears in; a hub page marks its own menu (Research Lab) or All tools.
+const currentMenu = directHit
+  ? undefined
+  : (menus.find((m) => m.id !== 'all' && hasTool(m)) ??
+     (path === '/research-lab' ? menus[1] : menus.find((m) => m.id === 'all' && (hasTool(m) || m.hubs.some(([h]) => h === path)))))?.id;
 ---
 <header class="site-header relative z-30 border-b border-line bg-bg">
   <div class="mx-auto flex h-[4.25rem] max-w-[1200px] items-center gap-4 px-5 md:px-8">
@@ -47,11 +57,11 @@ const menus = [
     <nav aria-label="Main" class="ml-4 hidden flex-1 items-center lg:flex">
       <ul class="flex items-center gap-0.5 text-sm font-medium">
         {direct.map((t) => (
-          <li><a href={`/${t.slug}`} class="nav-top" aria-current={Astro.url.pathname === `/${t.slug}` ? 'page' : undefined}>{t.name}</a></li>
+          <li><a href={`/${t.slug}`} class="nav-top" aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.name}</a></li>
         ))}
         {menus.map((m) => (
           <li class:list={['nav-item', { 'is-wide': m.wide }]} data-menu>
-            <button type="button" class="nav-top" aria-expanded="false" aria-controls={`menu-${m.id}`}>
+            <button type="button" class="nav-top" aria-expanded="false" aria-controls={`menu-${m.id}`} data-current={currentMenu === m.id ? '' : undefined}>
               {m.label}
               <svg aria-hidden="true" class="nav-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3" /></svg>
             </button>
@@ -60,7 +70,7 @@ const menus = [
                 {m.columns.map((c) => (
                   <div>
                     <p class="nav-col-title">{c.title}</p>
-                    <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} />)}</ul>
+                    <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} current={path === `/${t.slug}`} />)}</ul>
                   </div>
                 ))}
               </div>
@@ -83,16 +93,16 @@ const menus = [
 
   <nav id="mobile-nav" aria-label="Main" class="mobile-nav lg:hidden" hidden>
     <ul class="flex flex-col gap-0.5 px-5 pt-2">
-      {direct.map((t) => <MenuLink tool={t} />)}
+      {direct.map((t) => <MenuLink tool={t} current={path === `/${t.slug}`} />)}
     </ul>
     <div class="mt-2 border-t border-line px-5 pb-6">
       {[menus[0], menus[1], ...all.map((g) => ({ id: g.title, label: g.title, columns: [{ title: g.title, tools: g.tools }] }))].map((m) => (
-        <details class="mobile-group">
+        <details class="mobile-group" open={m.columns.some((c) => c.tools.some((t) => `/${t.slug}` === path)) || undefined}>
           <summary>{m.label}</summary>
           {m.columns.map((c) => (
             <div class="pb-3">
               {m.columns.length > 1 && <p class="nav-col-title mt-1">{c.title}</p>}
-              <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} />)}</ul>
+              <ul class="flex flex-col gap-0.5">{c.tools.map((t) => <MenuLink tool={t} label={labels[t.slug]} current={path === `/${t.slug}`} />)}</ul>
             </div>
           ))}
         </details>
@@ -115,7 +125,7 @@ const menus = [
     white-space: nowrap;
   }
   .nav-top:hover, .nav-top[aria-expanded='true'] { color: var(--ink); background: var(--surface); }
-  .nav-top[aria-current='page'] { color: var(--ink); text-decoration: underline 2px var(--action); text-underline-offset: 0.55em; }
+  .nav-top[aria-current='page'], .nav-top[data-current] { color: var(--ink); text-decoration: underline 2px var(--action); text-underline-offset: 0.55em; }
   .nav-caret { transition: transform 160ms ease; }
   .nav-top[aria-expanded='true'] .nav-caret { transform: rotate(180deg); }
 
@@ -160,6 +170,8 @@ const menus = [
     text-decoration: none;
   }
   a.menu-link:hover, a.menu-link:focus-visible { background: var(--surface); }
+  .menu-link[aria-current='page'] { background: var(--surface); font-weight: 650; }
+  .menu-link[aria-current='page'] .menu-name { text-decoration: underline 2px var(--action); text-underline-offset: 0.3em; }
   .menu-link.is-off { color: var(--ink-2); cursor: default; }
   .menu-icon {
     display: grid;

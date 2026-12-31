@@ -28,7 +28,7 @@ const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro
     </div>
     <section data-result class="result mt-4" aria-live="polite" hidden></section>
   </div>
-  <aside class="options-card slide h-fit p-5">
+  <aside class="options-card slide p-5">
     <h2 class="text-base font-[650]">Options</h2>
     <form data-options class="options mt-3 grid gap-4">
       <slot />
@@ -40,10 +40,13 @@ const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro
 </div>
 
 <style is:global>
-  /* The tray keeps its own height; the options card stays in view beside it instead of stretching it. */
+  /* Tray and options card share one height: the row is as tall as the options,
+     the empty tray grows to meet it, and the card stays in view when results push the column down. */
   @media (min-width: 64rem) {
-    [data-tool-shell] { align-items: start; }
-    [data-tool-shell] > .options-card { position: sticky; top: 0.5rem; }
+    [data-tool-shell] > .tool-main { display: flex; flex-direction: column; }
+    [data-tool-shell] > .tool-main > specimen-tray { flex: 1 0 auto; display: flex; flex-direction: column; }
+    [data-tool-shell] > .tool-main > specimen-tray > .tray-well { flex: 1; }
+    [data-tool-shell] > .options-card { align-self: start; position: sticky; top: 0.5rem; }
   }
   .options-seal { display: flex; gap: 0.5rem; align-items: flex-start; }
   .options-seal::before {
@@ -57,7 +60,7 @@ const { runLabel, accept, kind, multiple = true, capacityMb = 50, hint } = Astro
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v9H6z'/%3E%3Cpath d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .options label.field { display: grid; gap: 0.35rem; font-size: var(--text-sm); font-weight: 500; }
-  .options .help { font-size: var(--text-xs); font-weight: 400; color: var(--ink-2); }
+  .options .help { font-size: var(--text-xs); font-weight: 400; line-height: 1.45; color: var(--ink-2); }
   .options input[type='text'], .options input[type='password'], .options input[type='number'], .options select {
     width: 100%;
     padding: 0.5rem 0.7rem;

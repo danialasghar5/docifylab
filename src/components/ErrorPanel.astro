@@ -13,8 +13,8 @@ const popular = [
 <section class="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[1fr_1fr] lg:items-center">
   <div>
     <p class="measure text-sm">Status {code}</p>
-    <h1 class="display mt-3 text-[clamp(2.2rem,5vw,var(--text-4xl))]">{heading}</h1>
-    <div class="mt-4 max-w-[48ch] text-lg text-ink-2"><slot /></div>
+    <h1 class="display t-page mt-3">{heading}</h1>
+    <div class="lede mt-4 max-w-[48ch]"><slot /></div>
 
     <form action="/" method="get" class="mt-8 flex max-w-[28rem] gap-2" role="search">
       <label for="error-search" class="sr-only">Search tools</label>

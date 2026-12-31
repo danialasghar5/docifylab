@@ -7,7 +7,7 @@ import ToolShell from '../components/ToolShell.astro';
     <legend>Output</legend>
     <label class="choice"><input type="radio" name="mode" value="combined" checked /> One combined PDF</label>
     <label class="choice"><input type="radio" name="mode" value="separate" /> One PDF per file</label>
-    <span class="help">Combined puts everything in one file, in tray order. Choose one per file when the portal has a separate upload for each document; each file then gets the whole limit.</span>
+    <span class="help">Combined makes one file in tray order. One per file suits portals with a separate upload for each document.</span>
   </fieldset>
   <label class="field" data-show-when="mode=combined">
     File name
@@ -22,7 +22,7 @@ import ToolShell from '../components/ToolShell.astro';
     <label class="choice"><input type="radio" name="limit" value="5000" /> 5 MB</label>
     <label class="choice"><input type="radio" name="limit" value="custom" /> Another limit</label>
     <label class="choice"><input type="radio" name="limit" value="none" /> No limit</label>
-    <span class="help">Use the limit the portal states. Files are kept a little under it whether the portal counts 1 KB as 1,000 or 1,024 bytes.</span>
+    <span class="help">Use the portal's stated limit. Files land safely under it either way it counts a KB.</span>
   </fieldset>
   <label class="field" data-show-when="limit=custom">
     Limit in KB
@@ -33,13 +33,13 @@ import ToolShell from '../components/ToolShell.astro';
     <label class="choice"><input type="radio" name="pageSize" value="a4" checked /> A4</label>
     <label class="choice"><input type="radio" name="pageSize" value="letter" /> US Letter</label>
     <label class="choice"><input type="radio" name="pageSize" value="keep" /> Keep each page’s size</label>
-    <span class="help">Photos and odd-sized scans are fitted onto the page, centred, without cropping. Pages already that size are left as they are.</span>
+    <span class="help">Odd-sized pages are fitted and centred, never cropped. Pages already that size stay as they are.</span>
   </fieldset>
   <label class="choice">
     <input type="checkbox" name="rasterize" aria-describedby="pkg-raster-help" />
     Allow turning pages into images to reach the limit
   </label>
-  <span class="help" id="pkg-raster-help">Only used when nothing else gets under the limit. Text on those pages can no longer be selected or searched.</span>
+  <span class="help" id="pkg-raster-help">Last resort only. Text on those pages can no longer be selected or searched.</span>
 </ToolShell>
 <ToolResultStyles />
 

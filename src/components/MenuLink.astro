@@ -6,12 +6,14 @@ interface Props {
   tool: CatalogTool;
   /** Override the visible name (e.g. "Extract references"). */
   label?: string;
+  /** This link is the page being viewed. */
+  current?: boolean;
 }
-const { tool, label } = Astro.props;
+const { tool, label, current = false } = Astro.props;
 const Tag = tool.linked ? 'a' : 'span';
 ---
 <li style={`--cat: var(--cat-${tool.category})`}>
-  <Tag href={tool.linked ? `/${tool.slug}` : undefined} class:list={['menu-link', { 'is-off': !tool.linked }]} aria-disabled={tool.linked ? undefined : 'true'}>
+  <Tag href={tool.linked ? `/${tool.slug}` : undefined} class:list={['menu-link', { 'is-off': !tool.linked }]} aria-disabled={tool.linked ? undefined : 'true'} aria-current={current && tool.linked ? 'page' : undefined}>
     <span class="menu-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={iconPath(tool.slug, tool.category)} /></svg>
     </span>

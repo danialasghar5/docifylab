@@ -6,7 +6,7 @@ import ToolShell from '../components/ToolShell.astro';
   <section slot="main" data-editor class="ri-editor" hidden aria-labelledby="ri-h">
     <div class="ri-head">
       <h2 id="ri-h" class="ri-title">Mark the areas to hide <span data-count class="ri-count"></span></h2>
-      <p id="ri-keys" class="ri-help">Drag on the picture to draw a box; drag a box to move it, or a corner to resize it. With the keyboard, use Add region, then on a selected box the arrow keys move it, Shift with the arrow keys resizes it, Alt moves or resizes by a single pixel, and Delete removes it.</p>
+      <p id="ri-keys" class="ri-help">Drag to draw a box; drag a box or its corner to move or resize it. Keyboard: Add region, then arrows move, Shift+arrows resize, Delete removes.</p>
     </div>
     <div class="ri-tools" role="toolbar" aria-label="Regions and zoom">
       <button type="button" data-add class="btn-quiet">Add region</button>
@@ -37,7 +37,7 @@ import ToolShell from '../components/ToolShell.astro';
       <option value="#FFFFFF">White</option>
       <option value="custom">Other solid colour…</option>
     </select>
-    <span class="help">The regions are replaced with this colour. Blur and pixelation aren't offered: they can often be reversed or guessed.</span>
+    <span class="help">Regions are filled with this colour. No blur or pixelation: those can be reversed.</span>
   </label>
   <label class="field" data-show-when="fill=custom">
     Custom colour

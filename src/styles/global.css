@@ -128,12 +128,19 @@
 }
 
 @layer components {
+  /* Type roles. One family, three heading steps and a lede: large enough to lead,
+     light enough (680, not black) to read as refined rather than shouted. */
   .display {
-    font-weight: 750;
+    font-weight: 680;
     letter-spacing: -0.03em;
-    line-height: 1.02;
+    line-height: 1.06;
     text-wrap: balance;
   }
+  .t-hero { font-size: clamp(2.5rem, 1.55rem + 3.3vw, 4.25rem); line-height: 1.02; letter-spacing: -0.038em; }
+  .t-page { font-size: clamp(2.125rem, 1.6rem + 1.9vw, 3rem); letter-spacing: -0.034em; }
+  .t-section { font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem); letter-spacing: -0.028em; line-height: 1.12; }
+  .t-article { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); letter-spacing: -0.024em; line-height: 1.15; }
+  .lede { font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--ink-2); max-width: 54ch; }
   /* Page title band: every non-home page opens on the same bench edge. */
   .page-band { border-bottom: 1px solid var(--line); background: var(--surface); }
   .crumbs { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: var(--text-sm); color: var(--ink-2); }

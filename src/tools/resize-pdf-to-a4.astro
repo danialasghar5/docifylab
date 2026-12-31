@@ -12,7 +12,7 @@ import ToolShell from '../components/ToolShell.astro';
     <legend>Fit</legend>
     <label class="choice"><input type="radio" name="fit" value="fit" checked /> Fit the whole page</label>
     <label class="choice"><input type="radio" name="fit" value="fill" /> Fill the page, crop the edges</label>
-    <span class="help">Fit scales each page up or down until it fits, and centres it; nothing is cut off. Fill covers the whole page and trims what sticks out.</span>
+    <span class="help">Fit scales each page to fit, centred, nothing cut off. Fill covers the page and trims the overflow.</span>
   </fieldset>
   <fieldset>
     <legend>Orientation</legend>
@@ -26,7 +26,7 @@ import ToolShell from '../components/ToolShell.astro';
     <label class="choice"><input type="radio" name="margin" value="0" checked /> None</label>
     <label class="choice"><input type="radio" name="margin" value="5" /> 5 mm</label>
     <label class="choice"><input type="radio" name="margin" value="10" /> 10 mm</label>
-    <span class="help">White space around each resized page. Pages already the chosen size are left exactly as they are.</span>
+    <span class="help">White space around each resized page.</span>
   </fieldset>
 </ToolShell>
 <ToolResultStyles />
