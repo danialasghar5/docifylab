@@ -68,12 +68,12 @@ export function setupSavedSettings(form: HTMLFormElement, tool = workspaceTool()
   if (savableFields(formFields(form)).length === 0) return;
   const id = `ss-${++uid}`;
 
-  const box = make('div', 'saved-settings');
+  // A disclosure: most visits never touch saved settings, so they stay folded under the options.
+  const box = make('details', 'saved-settings');
   box.dataset.savedSettings = '';
-  box.setAttribute('role', 'group');
-  box.setAttribute('aria-labelledby', `${id}-h`);
-  const h = make('p', 'ss-title', 'Saved settings');
+  const h = make('summary', 'ss-title', 'Saved settings');
   h.id = `${id}-h`;
+  const body = make('div', 'ss-body');
 
   const pickLabel = make('label', 'field');
   pickLabel.append('Use saved settings');
@@ -112,7 +112,8 @@ export function setupSavedSettings(form: HTMLFormElement, tool = workspaceTool()
 
   const pickRow = make('div', 'ss-row');
   pickRow.append(pickLabel, del);
-  box.append(h, pickRow, nameRow, help, status);
+  body.append(pickRow, nameRow, help, status);
+  box.append(h, body);
   form.append(box);
 
   const say = (text: string) => {
