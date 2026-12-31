@@ -1,0 +1,68 @@
+name: Portal document packager
+title: "Combine Documents for Upload Under a Size Limit | DocifyLab"
+description: "Combine PDFs, scans and phone photos into one PDF or one per document, on A4 or Letter, under the portal's size limit. Free, and nothing is uploaded."
+lede: Turn a pile of PDFs, scans and phone photos into the files an application portal accepts, on one page size and under its upload limit. Nothing is uploaded.
+summary: Combine PDFs and photos for an application, on one page size, under a limit
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+steps:
+  - Drop your PDFs, scans and photos into the tray, or choose them from your device. Drag them into the order the portal or checklist asks for.
+  - Choose one combined PDF, or one PDF per file if the portal has a separate upload for each document.
+  - Pick the upload limit the portal states, for example 2 MB, or enter your own in KB.
+  - Pick A4 or US Letter, or keep each page's own size. Allow pages to become images if scans won't otherwise fit.
+  - Select Package documents, read which files are under the limit, then download them one by one or as a ZIP.
+sections:
+  - heading: What happens to your documents
+    body: |-
+      Your files are read, combined and compressed by code running in this browser tab. They are not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so passports, transcripts and bank statements stay on your device.
+  - heading: Who it is for
+    body: |-
+      Anyone uploading supporting documents to a portal with rules: visa and immigration applications, university admissions, scholarship and job applications, licensing boards, court e-filing and benefit claims. The documents arrive from everywhere, a phone photo of a passport, a scanned certificate, a downloaded bank statement, and the portal wants PDFs, often on one page size, under a stated size.
+  - heading: What it does, in order
+    body: |-
+      Each photo becomes a one-page PDF, fitted onto the chosen page size and centred, without cropping. PDFs are used as they are.
+
+      With One combined PDF, everything is joined in tray order into a single file. With One PDF per file, each input becomes its own PDF, named after the original.
+
+      Every page that isn't already the chosen size is scaled to fit it and centred; pages already that size are left untouched. Then each file that is over the limit is compressed: first without visible change, then by recompressing images at gradually lower quality and resolution, keeping the gentlest setting that fits. If you allow it, turning pages into images is the last resort. Files already under the limit are not compressed at all.
+  - heading: How the limit is counted
+    body: |-
+      Portals quote limits in KB and MB, but some count 1 KB as 1,000 bytes and others as 1,024. This tool aims under the decimal figure, so a file it says is under 200 KB is at most 200,000 bytes: under the limit by either count.
+    formula:
+      - 'limit in bytes = limit in KB × 1,000'
+      - '200 KB → 200,000 bytes  (≤ 204,800, the 1,024-byte reading)'
+      - '2 MB   → 2,000,000 bytes (≤ 2,097,152)'
+    after: |-
+      With One PDF per file, the limit applies to each file. That is how most portals with separate upload slots work, and it is why switching from combined to per-file is often the easiest way to fit.
+  - heading: Worked example
+    body: |-
+      Three documents for a 1 MB-per-upload portal: a 3.1 MB phone photo of a passport page, a 2-page scanned transcript of 1.8 MB and a 240 KB bank statement PDF on US Letter, with A4 chosen.
+
+      One PDF per file: the photo becomes an A4 page and is compressed under 1,000,000 bytes; the transcript is compressed the same way; the statement is put on A4 and, already under the limit, is left uncompressed. Three files, each under 1 MB.
+
+      One combined PDF of the same three would have to fit 4 pages in 1 MB, so the photos and scans are compressed harder. If it still doesn't fit, the result says by how much and suggests per-file output or allowing pages to become images.
+  - heading: Limits
+    body: |-
+      Password-protected PDFs need to be unlocked first with Unlock PDF; the result names the file that is locked. HEIC photos from iPhones aren't read: share them as JPEG or change the camera format to Most Compatible.
+
+      Compression can't shrink text and vector pages much; a long typed document may simply be too big for a very small limit. Very small limits (under about 100 KB a page) leave scans hard to read, so open every file before you upload it.
+
+      Fillable form fields and digital signatures in a PDF may not survive being combined or compressed. If a document must keep its signature, upload it on its own and unchanged.
+faq:
+  - q: How do I combine documents into one PDF under 2 MB?
+    a: Add them in order, choose One combined PDF and 2 MB, and select Package documents. The result shows the final size; if it is still over, choose One PDF per file or allow pages to become images.
+  - q: Can I mix photos and PDFs?
+    a: Yes. JPG, PNG and WebP photos are each turned into a page on the chosen page size, then joined with the PDFs in the order shown in the tray.
+  - q: Does it make every page A4?
+    a: With A4 chosen, pages of other sizes are scaled to fit A4 and centred, without cropping. Pages already A4 are left exactly as they were. Choose Keep each page’s size to change nothing.
+  - q: What if a portal says 500 KB per document?
+    a: Choose One PDF per file and 500 KB. Each document is then made into its own PDF and fitted under 500,000 bytes on its own.
+  - q: Are my documents uploaded?
+    a: No. They are processed in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+related: [compress-pdf-to-1mb, compress-pdf-to-200kb, resize-pdf-to-a4, merge-pdf, jpg-to-pdf, id-photo-sheet]
+aliases: [combine documents, application documents, visa documents, upload limit, merge and compress, document package, supporting documents]

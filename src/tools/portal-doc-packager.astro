@@ -1,0 +1,191 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+---
+<ToolShell runLabel="Package documents" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" kind="PDFs and photos" hint="Add the PDFs, scans and photos for your application, in the order you want them.">
+  <fieldset>
+    <legend>Output</legend>
+    <label class="choice"><input type="radio" name="mode" value="combined" checked /> One combined PDF</label>
+    <label class="choice"><input type="radio" name="mode" value="separate" /> One PDF per file</label>
+    <span class="help">Combined puts everything in one file, in tray order. Choose one per file when the portal has a separate upload for each document; each file then gets the whole limit.</span>
+  </fieldset>
+  <label class="field" data-show-when="mode=combined">
+    File name
+    <input type="text" name="name" placeholder="documents" maxlength="80" autocomplete="off" />
+  </label>
+  <fieldset>
+    <legend>Upload limit{' '}<span class="help">(per file)</span></legend>
+    <label class="choice"><input type="radio" name="limit" value="200" /> 200 KB</label>
+    <label class="choice"><input type="radio" name="limit" value="500" /> 500 KB</label>
+    <label class="choice"><input type="radio" name="limit" value="1000" checked /> 1 MB</label>
+    <label class="choice"><input type="radio" name="limit" value="2000" /> 2 MB</label>
+    <label class="choice"><input type="radio" name="limit" value="5000" /> 5 MB</label>
+    <label class="choice"><input type="radio" name="limit" value="custom" /> Another limit</label>
+    <label class="choice"><input type="radio" name="limit" value="none" /> No limit</label>
+    <span class="help">Use the limit the portal states. Files are kept a little under it whether the portal counts 1 KB as 1,000 or 1,024 bytes.</span>
+  </fieldset>
+  <label class="field" data-show-when="limit=custom">
+    Limit in KB
+    <input type="number" name="customKb" min="20" step="1" placeholder="300" inputmode="decimal" />
+  </label>
+  <fieldset>
+    <legend>Page size</legend>
+    <label class="choice"><input type="radio" name="pageSize" value="a4" checked /> A4</label>
+    <label class="choice"><input type="radio" name="pageSize" value="letter" /> US Letter</label>
+    <label class="choice"><input type="radio" name="pageSize" value="keep" /> Keep each page’s size</label>
+    <span class="help">Photos and odd-sized scans are fitted onto the page, centred, without cropping. Pages already that size are left as they are.</span>
+  </fieldset>
+  <label class="choice">
+    <input type="checkbox" name="rasterize" aria-describedby="pkg-raster-help" />
+    Allow turning pages into images to reach the limit
+  </label>
+  <span class="help" id="pkg-raster-help">Only used when nothing else gets under the limit. Text on those pages can no longer be selected or searched.</span>
+</ToolShell>
+<ToolResultStyles />
+
+<script>
+  import { EngineError, fileBytes } from '../lib/workspace/pdf-client';
+  import { inputKind, type OutputRow, packageOptionsFrom, planOutputs, sizeText, summarise } from '../lib/workspace/packager';
+  import { applyPreset } from '../lib/workspace/preset';
+  import { describeError, setupTool, ToolInputError } from '../lib/workspace/tool';
+  import { bindReveal, callPlain, note, optionsForm, tray } from '../lib/workspace/ui';
+
+  const form = optionsForm();
+  bindReveal(form);
+  const showLimit = () => {
+    try {
+      tray().setTarget(packageOptionsFrom(new FormData(form)).limitBytes);
+    } catch {
+      tray().setTarget(null); // Custom limit not filled in yet.
+    }
+  };
+  form.addEventListener('input', showLimit);
+  form.addEventListener('change', showLimit);
+  applyPreset(form, location.search);
+  showLimit();
+
+  /** Errors name the file they came from, so a 9-file package says which one failed. */
+  async function forFile<T>(name: string, work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (err) {
+      if (err instanceof EngineError || err instanceof ToolInputError) throw new ToolInputError(`${name}: ${describeError(err)}`);
+      throw err;
+    }
+  }
+
+  function cell(row: HTMLTableRowElement, text: string, num = false, header = false) {
+    const c = document.createElement(header ? 'th' : 'td');
+    if (header) c.scope = 'row';
+    if (num) c.className = 'num';
+    c.textContent = text;
+    row.append(c);
+  }
+
+  setupTool({
+    async run(files, { progress, options }) {
+      const o = packageOptionsFrom(options);
+      const plan = planOutputs(files.map((f) => f.name), o);
+      // Steps: one per input (to PDF), then per output: combine, page size, size limit.
+      const total = files.length + plan.length * 3;
+      let step = 0;
+      const tick = (label: string) => progress(step++, total, label);
+
+      // 1. Every input as a PDF, images fitted to the chosen page size.
+      const pdfs: Uint8Array[] = [];
+      for (const f of files) {
+        tick(`Reading ${f.name}`);
+        pdfs.push(
+          await forFile(f.name, async () => {
+            const bytes = await fileBytes(f);
+            const kind = inputKind(bytes, f.name);
+            if (kind === 'pdf') return bytes;
+            if (kind === 'image')
+              return callPlain('imagesToPdf', [[{ bytes, name: f.name }], { pageSize: o.pageSize === 'keep' ? 'fit' : o.pageSize, orientation: 'auto', marginMm: 0 }]);
+            throw new ToolInputError('This isn’t a PDF, JPG, PNG or WebP file this tool can read.');
+          }),
+        );
+      }
+
+      // 2. Each output: combine, put on one page size, fit under the limit.
+      const rows: OutputRow[] = [];
+      const out = [];
+      for (const p of plan) {
+        const label = plan.length > 1 ? `${p.name}: ` : '';
+        const who = p.inputs.length === 1 ? files[p.inputs[0]!]!.name : p.name;
+        tick(`${label}Combining`);
+        let bytes =
+          p.inputs.length === 1
+            ? pdfs[p.inputs[0]!]!
+            : await forFile(who, () => callPlain('merge', [p.inputs.map((i) => ({ bytes: pdfs[i]!, name: files[i]!.name }))]));
+        const before = p.inputs.reduce((s, i) => s + files[i]!.size, 0);
+
+        tick(`${label}Setting the page size`);
+        let pages: number;
+        if (o.pageSize === 'keep') pages = await forFile(who, () => callPlain('pageCount', [bytes]));
+        else {
+          const r = await forFile(who, () => callPlain('resize', [bytes, { size: o.pageSize as 'a4' | 'letter', fit: 'fit', marginMm: 0, orientation: 'auto' }]));
+          bytes = r.bytes;
+          pages = r.pageCount;
+        }
+
+        tick(`${label}Fitting under the limit`);
+        let met: boolean | null = null;
+        let rasterized = false;
+        if (o.limitBytes !== null) {
+          if (bytes.byteLength <= o.limitBytes) met = true;
+          else {
+            const base = step - 1;
+            const r = await forFile(who, () =>
+              callPlain('compress', [bytes, { targetBytes: o.limitBytes!, rasterize: o.allowRasterize }], (done, t, l) =>
+                progress(base + (t > 0 ? done / t : 0), total, `${label}${l ?? 'Compressing'}`),
+              ),
+            );
+            bytes = r.bytes;
+            met = 'met' in r ? r.met : r.size <= o.limitBytes;
+            rasterized = r.mode === 'rasterized';
+          }
+        }
+        rows.push({ name: p.name, pages, before, size: bytes.byteLength, met, rasterized });
+        out.push({ name: p.name, bytes, type: 'application/pdf' });
+      }
+      progress(total, total, 'Done');
+
+      const s = summarise(rows, o);
+      const extra = document.createElement('div');
+      const table = document.createElement('table');
+      table.className = 'result-sizes';
+      table.createCaption().textContent = o.limitBytes === null ? 'Files' : 'Files against the limit';
+      const head = table.createTHead().insertRow();
+      for (const h of ['File', 'Pages', 'Size', o.limitBytes === null ? '' : 'Under the limit'].filter(Boolean)) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = h;
+        head.append(th);
+      }
+      const body = table.createTBody();
+      for (const r of rows) {
+        const row = body.insertRow();
+        cell(row, r.name, false, true);
+        cell(row, String(r.pages), true);
+        cell(row, sizeText(r.size), true);
+        if (r.met !== null) cell(row, r.met ? 'Yes' : 'No, over');
+      }
+      extra.append(table);
+      for (const a of s.advice) {
+        const n = note(a);
+        if (s.tone === 'warn') n.dataset.tone = 'warn';
+        extra.append(n);
+      }
+      extra.append(note('Open each file before you upload it and check every page is there and readable.'));
+
+      return {
+        title: s.title,
+        detail: s.detail,
+        files: out,
+        zipName: 'documents.zip',
+        extra,
+      };
+    },
+  });
+</script>
