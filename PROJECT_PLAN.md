@@ -1,7 +1,7 @@
 # DocifyLab — Master Project Plan
 
 Domain: `https://docifylab.org` · Stack: Astro + Tailwind v4 + TS islands on Cloudflare Pages/Workers
-Status 2026-12-11: Launches 1, 1.5, 2 (authenticity and accessibility tools) and 2.5 live on docifylab.org; Launch 2 Measure pillar and manuscript checker next · Plan date: 2026-12-03
+Status 2026-12-31: Launches 1, 2 (authenticity and accessibility tools) and 2.5 live on docifylab.org. Launch 1.5 partly live: `/id-photo-sheet` (+ `/passport-photo-2x2`, `/passport-photo-35x45`) built on `phase-0-foundation`, not yet deployed; still to build: `/portal-doc-packager`, `/compress-image-to-<size>`, `/resize-signature`, `/id-card-front-back-pdf`. Then Launch 2 Measure pillar and manuscript checker · Plan date: 2026-12-03
 
 ---
 
@@ -704,6 +704,8 @@ Programmatic rule (Helpful Content risk): a variant page exists only if its pres
 | **Launch 3** | AI Research Lab (`/paper-insights`, `/literature-matrix`, **`/transcribe-interview`** with browser-local Whisper, §11.9), optional accounts for sync and Pro (§11.10), PWA file handling | Monetise the returning users the first three waves created. |
 
 Metrics added to §9 per wave: ≥ 50% of organic clicks from Tier-1 countries by end of Launch 2; statement-to-CSV and floor-plan RPM tracked separately to validate the CPC thesis; Portal pillar ≥ 30% of organic clicks by Launch 1.5 + 8 weeks; regional landing pages indexed within 12 weeks of Launch 2b.
+
+**Launch 1.5 progress (2026-12-31).** Live in code: `/pdf-table-to-csv`, `/statement-to-csv`, `/compress-pdf-to-<size>`, `/resize-pdf-to-a4` (+ Letter), `/id-photo-sheet` with landings `/passport-photo-2x2` (US) and `/passport-photo-35x45` (UK; Schengen and Australia selectable). ID photo sheet: presets cite their official page and a checked-on date (`src/lib/image/id-photo.ts`); framing against chin line + crown band; outputs a 600 DPI photo JPG (DPI stamped in JFIF), a 4 × 6 in 300 DPI print JPG (6 × 2×2 in, 6 × 35×45 mm, 4 × 50×70 mm) and an A4/Letter PDF at true size with crop marks; picture never altered (no background removal). Remaining, in row order: `/portal-doc-packager`, `/compress-image-to-<size>`, `/resize-signature`, `/id-card-front-back-pdf`.
 
 ### 11.8 Sources (fetched 2026-12-03)
 

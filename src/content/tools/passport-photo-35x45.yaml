@@ -1,0 +1,46 @@
+name: 35 × 45 mm passport photo
+title: "35x45 mm Passport Photo Maker – UK, Schengen | DocifyLab"
+description: "Make 35 × 45 mm passport and visa photos for the UK, Schengen countries and Australia. Get six on a 4 × 6 print or twenty on A4. Nothing is uploaded."
+lede: Passport and visa photos at exactly 35 × 45 mm, framed against the official face-height guide for the UK, Schengen visas or Australia. Nothing is uploaded.
+summary: UK, Schengen and Australian photos, 35 × 45 mm, on a 4 × 6 print or A4
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+workspace: id-photo-sheet
+preset:
+  spec: uk
+steps:
+  - Take a photo against a plain cream, light grey or white wall, facing the camera, in even light. Drop it into the tray. UK passport, 35 × 45 mm, is already selected; choose Schengen or Australia instead if that is what you are applying for.
+  - Move and zoom the picture until the chin sits on the red line and the top of the head falls inside the green band.
+  - Select Make photos.
+  - Order the 4 × 6 print (10 × 15 cm) from a photo shop or kiosk, or print the A4 sheet at 100% and cut along the crop marks.
+sections:
+  - heading: What happens to your photo
+    body: |-
+      Your photo is opened, framed and saved by code running in this browser tab. It is not uploaded to DocifyLab or anyone else. The work happens inside a sealed frame that cannot contact any other site.
+  - heading: Which 35 × 45 mm rules
+    body: |-
+      The size is the same, but the face height differs. UK passport: 29 to 34 mm from chin to crown, against a plain cream or light grey background. Schengen and most EU visas: usually 32 to 36 mm, though each country and visa centre sets its own rules. Australia passport: 32 to 36 mm.
+
+      Pick the one you are applying for and the green band changes to match. The link under the size goes to the official page, with the date it was last checked.
+  - heading: Six photos on a 4 × 6 print, twenty on A4
+    body: |-
+      A 4 × 6 inch (10 × 15 cm) print fits 2 photos across (70 mm of 101.6) and 3 down (135 mm of 152.4), centred, so you get six. Order it with borders and auto-cropping turned off.
+
+      For a home printer, the A4 sheet holds 20 photos, 4 across and 5 down, 4 mm apart with crop marks. Print at 100% ("Actual size") and measure one photo: it should be 35 mm wide and 45 mm tall.
+  - heading: Limits
+    body: |-
+      The photo is not changed: no retouching, background removal or colour edits, which passport offices reject. The tool can't judge your expression, glasses, shadows or lighting. UK online passport applications take a digital photo instead of a print; the single photo file is 827 × 1,063 pixels, but check the current requirements. The Australian Passport Office recommends a professional photographer, though every photo is judged against the same guidelines.
+faq:
+  - q: How big is a 35 × 45 mm photo in pixels?
+    a: This tool saves the single photo at 600 pixels per inch, 827 × 1,063 pixels. At 300 pixels per inch it would be 413 × 531.
+  - q: How many 35 × 45 mm photos fit on a 4 × 6 print?
+    a: Six, two across and three down.
+  - q: Is a Schengen visa photo the same as a UK passport photo?
+    a: Same size, 35 × 45 mm, but most Schengen countries ask for a larger face, 32 to 36 mm against the UK's 29 to 34 mm. Choose the right one so the guide matches.
+  - q: Is my photo uploaded?
+    a: No. It is processed in your browser, in a frame that cannot contact any other site.
+related: [id-photo-sheet, passport-photo-2x2, resize-pdf-to-a4, compress-pdf-to-500kb]
+aliases: [35x45 photo, uk passport photo, schengen visa photo, australian passport photo, eu visa photo]

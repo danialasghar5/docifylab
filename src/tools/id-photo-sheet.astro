@@ -1,0 +1,180 @@
+---
+import ToolResultStyles from '../components/ToolResultStyles.astro';
+import ToolShell from '../components/ToolShell.astro';
+import { PHOTO_SPECS } from '../lib/image/id-photo';
+const first = PHOTO_SPECS[0]!;
+---
+<ToolShell runLabel="Make photos" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" kind="photos" multiple={false} hint="Add a JPG, PNG or WebP portrait photo.">
+  <section slot="main" data-crop class="idp-editor mt-4" hidden aria-labelledby="idp-h">
+    <h2 id="idp-h" class="idp-title">Frame the photo</h2>
+    <p id="idp-keys" class="idp-help">
+      Move the picture until the chin sits on the red line and the top of the head (not the hair) falls inside the green band. Drag the picture, or click it and use the arrow keys (Shift for bigger steps). Zoom with the slider, the mouse wheel, or the + and − keys.
+    </p>
+    <div class="idp-stage">
+      <canvas data-crop-canvas class="idp-canvas" tabindex="0" role="img" aria-describedby="idp-keys" aria-label="Photo framing preview with head-size guides"></canvas>
+      <ul class="idp-legend">
+        <li><span class="idp-swatch idp-band" aria-hidden="true"></span>Top of the head goes in this band</li>
+        <li><span class="idp-swatch idp-chin" aria-hidden="true"></span>Chin goes on this line</li>
+        <li><span class="idp-swatch idp-mid" aria-hidden="true"></span>Centre of the face</li>
+      </ul>
+    </div>
+    <div class="idp-zoom">
+      <label for="idp-zoom">Zoom</label>
+      <input id="idp-zoom" data-crop-zoom type="range" min="1" max="8" step="0.01" value="1" />
+      <span data-crop-zoom-label class="idp-zoom-label">1.0×</span>
+      <button type="button" data-crop-reset class="btn-quiet">Reset</button>
+    </div>
+    <p data-crop-quality class="idp-quality" role="status" aria-live="polite"></p>
+  </section>
+
+  <label class="field">
+    Photo size
+    <select name="spec" data-spec>
+      {PHOTO_SPECS.map((s) => <option value={s.id}>{s.label}</option>)}
+    </select>
+    <span class="help" data-spec-note>{first.note}</span>
+    <span class="help">Source: <a data-spec-source href={first.source.url} target="_blank" rel="noopener noreferrer">{first.source.name}</a>, checked <span data-spec-checked>{first.source.checked}</span>.</span>
+  </label>
+  <fieldset>
+    <legend>Paper for printing at home</legend>
+    <label class="choice"><input type="radio" name="paper" value="auto" checked /> Match the country (Letter for US and Canada)</label>
+    <label class="choice"><input type="radio" name="paper" value="a4" /> A4</label>
+    <label class="choice"><input type="radio" name="paper" value="letter" /> US Letter</label>
+    <span class="help">You also get a 4 × 6 in print to order from a photo kiosk or store, and the single photo as a file.</span>
+  </fieldset>
+</ToolShell>
+<ToolResultStyles />
+
+<style is:global>
+  .idp-editor { padding: 1.25rem; border-radius: var(--radius-panel); background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+  .idp-editor[hidden] { display: none; }
+  .idp-title { font-size: var(--text-lg); font-weight: 650; }
+  .idp-help { margin-top: 0.35rem; max-width: 62ch; font-size: var(--text-sm); color: var(--ink-2); }
+  .idp-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.5rem; margin-top: 1rem; }
+  .idp-canvas { display: block; max-width: 100%; border-radius: 3px; background: var(--bg); box-shadow: 0 0 0 1px var(--line); cursor: grab; touch-action: none; }
+  .idp-canvas:active { cursor: grabbing; }
+  .idp-canvas:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .idp-legend { display: grid; gap: 0.5rem; font-size: var(--text-sm); }
+  .idp-legend li { display: flex; align-items: center; gap: 0.5rem; }
+  .idp-swatch { flex: none; width: 1.5rem; height: 0.75rem; border-radius: 2px; }
+  .idp-band { background: rgba(0, 120, 90, 0.25); box-shadow: inset 0 0 0 1px rgb(0 110 80); }
+  .idp-chin { height: 2px; background: rgb(200 40 40); }
+  .idp-mid { height: 0; border-top: 2px dotted var(--ink-2); }
+  .idp-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; font-size: var(--text-sm); }
+  .idp-zoom input { flex: 1 1 10rem; max-width: 16rem; accent-color: var(--action); }
+  .idp-zoom-label { min-width: 3ch; font: 500 0.75rem/1 var(--font-mono); color: var(--ink-2); }
+  .idp-quality { margin-top: 0.75rem; font-size: var(--text-sm); color: var(--ink-2); }
+  .idp-quality[data-tone='warn'] { color: var(--danger); }
+  .options a { color: var(--action); text-decoration: underline; text-underline-offset: 0.15em; }
+</style>
+
+<script>
+  import { SHEETS, sourceDpi, specById } from '../lib/image/id-photo';
+  import { applyPreset } from '../lib/workspace/preset';
+  import { loadImage, type LoadedImage } from '../lib/workspace/redact-image';
+  import { CropEditor, makePhotos, PRINT_DPI } from '../lib/workspace/id-photo';
+  import { rename, setupTool, ToolInputError } from '../lib/workspace/tool';
+  import { note, optionsForm, tray } from '../lib/workspace/ui';
+
+  const form = optionsForm();
+  // Landing pages (/passport-photo-2x2, /passport-photo-35x45) pass spec=<id> in the query string.
+  applyPreset(form, location.search);
+
+  const select = form.querySelector<HTMLSelectElement>('[data-spec]')!;
+  const quality = document.querySelector<HTMLElement>('[data-crop-quality]')!;
+  const result = document.querySelector<HTMLElement>('[data-tool-shell] [data-result]')!;
+  const spec = () => specById(select.value);
+
+  const editor = new CropEditor(document.querySelector<HTMLElement>('[data-crop]')!, () => {
+    result.hidden = true;
+    if (!editor?.loaded) return;
+    const dpi = Math.round(sourceDpi(editor.rect(), spec()));
+    const low = dpi < PRINT_DPI;
+    quality.dataset.tone = low ? 'warn' : '';
+    quality.textContent = low
+      ? `At this zoom the photo has about ${dpi} pixels per inch of print, under the ${PRINT_DPI} a print needs. It may look soft: zoom out, or use a sharper, larger photo.`
+      : `About ${dpi} pixels per inch of print at this zoom, enough for a sharp ${PRINT_DPI} DPI print.`;
+  });
+
+  const syncSpec = () => {
+    const s = spec();
+    form.querySelector('[data-spec-note]')!.textContent = s.note;
+    const a = form.querySelector<HTMLAnchorElement>('[data-spec-source]')!;
+    a.href = s.source.url;
+    a.textContent = s.source.name;
+    form.querySelector('[data-spec-checked]')!.textContent = s.source.checked;
+    editor.setSpec(s);
+  };
+  select.addEventListener('change', syncSpec);
+  syncSpec();
+
+  let loading: Promise<LoadedImage | null> = Promise.resolve(null);
+  let token = 0;
+  tray().addEventListener('tray-change', () => {
+    const mine = ++token;
+    const file = tray().files[0];
+    if (!file) {
+      editor.hide();
+      loading = Promise.resolve(null);
+      return;
+    }
+    loading = loadImage(file).then(
+      (img) => {
+        if (mine === token) editor.show(img.source, img.size, spec());
+        return img;
+      },
+      (err) => {
+        if (mine === token) {
+          editor.hide();
+          (tray() as unknown as { fail(m: string, d?: unknown): void }).fail(err instanceof ToolInputError ? err.message : 'This photo couldn’t be opened.', err);
+        }
+        return null;
+      },
+    );
+  });
+
+  const sizeTag = (id: string) => {
+    const s = specById(id);
+    return s.id === 'us' ? '2x2in' : `${s.widthMm}x${s.heightMm}mm`;
+  };
+
+  setupTool({
+    async run([file], { progress, options }) {
+      const img = await loading;
+      if (!img) throw new ToolInputError('This photo couldn’t be opened. Try another file.');
+      const s = spec();
+      const choice = String(options.get('paper') ?? 'auto');
+      const paper = choice === 'a4' ? SHEETS.a4 : choice === 'letter' ? SHEETS.letter : s.id === 'us' || s.id === 'ca' ? SHEETS.letter : SHEETS.a4;
+      const rect = editor.rect();
+      const out = await makePhotos(img.source, rect, s, paper, progress);
+      const base = rename(file!.name, '');
+      const tag = sizeTag(s.id);
+      const dpi = Math.round(sourceDpi(rect, s));
+
+      const extra = document.createElement('div');
+      extra.append(
+        note(`The 4 × 6 print holds ${out.printCount} photos. Order it as a 4 × 6 in (10 × 15 cm) print with borders and cropping turned off, or it may be resized.`),
+        note(`The ${paper.label} sheet holds ${out.sheetCount} photos with crop marks. Print it at 100% ("Actual size"), not "Fit to page", then measure one photo: it should be ${s.id === 'us' ? '2 × 2 in (51 × 51 mm)' : `${s.widthMm} × ${s.heightMm} mm`}.`),
+        note('Nothing in the picture is changed: no retouching, background or colour edits. Officials reject altered photos, so start from a photo that already has a plain, light background and even light.'),
+      );
+      if (dpi < PRINT_DPI) {
+        const warn = note(`The source has about ${dpi} pixels per inch of print at this zoom, so prints may look soft.`);
+        warn.dataset.tone = 'warn';
+        extra.prepend(warn);
+      }
+
+      return {
+        title: `${s.label}: photo and print sheets`,
+        detail: `Photo ${s.id === 'us' ? '2 × 2 in' : `${s.widthMm} × ${s.heightMm} mm`} · head ${s.headMinMm.toFixed(0)}–${s.headMaxMm.toFixed(0)} mm · ${out.printCount} on 4 × 6 · ${out.sheetCount} on ${paper.label}`,
+        files: [
+          { name: `${base}-${tag}-photo.jpg`, bytes: out.photo, type: 'image/jpeg' },
+          { name: `${base}-${tag}-4x6-print.jpg`, bytes: out.print4x6, type: 'image/jpeg' },
+          { name: `${base}-${tag}-${paper.id}-sheet.pdf`, bytes: out.sheetPdf, type: 'application/pdf' },
+        ],
+        zipName: `${base}-${tag}-photos.zip`,
+        extra,
+      };
+    },
+  });
+
+</script>

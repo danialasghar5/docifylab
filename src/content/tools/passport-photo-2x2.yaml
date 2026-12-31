@@ -1,0 +1,46 @@
+name: 2 × 2 passport photo
+title: "2x2 Passport Photo Maker – US Passport & Visa | DocifyLab"
+description: "Make a 2 × 2 inch US passport or visa photo: frame it to the 1–1⅜ in head guide, then get six on a 4 × 6 print or twelve on Letter. Nothing is uploaded."
+lede: A US passport or visa photo at exactly 2 × 2 inches, framed against the State Department's head-size guide. Nothing is uploaded.
+summary: US passport and visa photos, 2 × 2 in, on a 4 × 6 print or Letter sheet
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+workspace: id-photo-sheet
+preset:
+  spec: us
+steps:
+  - Take a colour photo against a plain white or off-white wall, facing the camera, in even light. Drop it into the tray. US passport and visa, 2 × 2 in, is already selected.
+  - Move and zoom the picture until the chin sits on the red line and the top of the head falls inside the green band, which spans 1 to 1⅜ in.
+  - Select Make photos.
+  - Order the 4 × 6 print from a pharmacy or photo kiosk, or print the Letter sheet at 100% and cut along the crop marks.
+sections:
+  - heading: What happens to your photo
+    body: |-
+      Your photo is opened, framed and saved by code running in this browser tab. It is not uploaded to DocifyLab or anyone else. The work happens inside a sealed frame that cannot contact any other site.
+  - heading: The US photo rules this follows
+    body: |-
+      The US Department of State asks for a colour photo 2 × 2 inches (51 × 51 mm), with the head 1 to 1⅜ inches (25 to 35 mm) from the bottom of the chin to the top of the head, taken in the last 6 months, against a plain white or off-white background. The same size is used for US visas.
+
+      The guides put the chin 36 mm from the top edge, which leaves room for hair and places the eyes between 1⅛ and 1⅜ inches above the bottom edge for a typical head. The link under the size goes to the State Department's photo page, with the date it was last checked.
+  - heading: Six photos on one 4 × 6 print
+    body: |-
+      A 4 × 6 inch print is exactly 2 photos across and 3 down, so one print gives six 2 × 2 photos with nothing wasted. Order it as a 4 × 6 print with borders and auto-cropping turned off; most US pharmacy kiosks and online print services charge well under a dollar for one.
+
+      For a home printer, the Letter sheet holds 12 photos, 4 mm apart with crop marks. Print at 100% ("Actual size") and measure one photo: it should be 2 inches each way.
+  - heading: Limits
+    body: |-
+      The photo is not changed: no retouching, background removal or colour edits, which the State Department does not allow. The tool can't judge your expression, glasses (not allowed in US passport photos since 2016), shadows or lighting. Online passport renewal takes a digital photo with its own limits; the single photo file is 1,200 × 1,200 pixels, but check the current requirements first.
+faq:
+  - q: How big is a US passport photo in pixels?
+    a: The print is 2 × 2 inches. This tool saves the single photo at 600 pixels per inch, 1,200 × 1,200 pixels, and the 4 × 6 print at 300 pixels per inch.
+  - q: How many 2 × 2 photos fit on a 4 × 6 print?
+    a: Six, two across and three down, with the photos touching and thin lines to cut along.
+  - q: How big should the head be in a 2 × 2 photo?
+    a: Between 1 and 1⅜ inches (25 to 35 mm) from the bottom of the chin to the top of the head. The green band on the preview shows that range.
+  - q: Is my photo uploaded?
+    a: No. It is processed in your browser, in a frame that cannot contact any other site.
+related: [id-photo-sheet, passport-photo-35x45, resize-pdf-to-letter, compress-pdf-to-1mb]
+aliases: [2x2 photo, us passport photo, us visa photo, 2 inch photo, 51x51]

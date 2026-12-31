@@ -1,0 +1,78 @@
+name: ID photo sheet
+title: "Passport Photo Maker – 4×6 Print & A4 Sheet | DocifyLab"
+description: "Make passport and visa photos at the exact size: US 2×2 in, UK, Schengen, Canada, Australia. Get a 4×6 print and a sheet to print. Nothing is uploaded."
+lede: Frame your photo against the official head-size guides, then get the photo file, a 4 × 6 print for a kiosk and a sheet for your own printer. Nothing is uploaded.
+summary: Passport and visa photos at the exact size, on a 4 × 6 print or a sheet
+category: portal
+phase: 2
+status: live
+network: sealed
+accept: image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp
+steps:
+  - Take a photo against a plain white or light wall, facing the camera, in even light. Drop it into the tray, or choose it from your device or camera roll.
+  - Choose the photo size, for example US passport and visa (2 × 2 in) or UK passport (35 × 45 mm). The official requirements and their source are shown under the list.
+  - Move and zoom the picture until the chin sits on the red line and the top of the head falls inside the green band. Drag it, or click it and use the arrow keys.
+  - Choose the paper for home printing, or leave it on Match the country, and select Make photos.
+  - Download the 4 × 6 print to order from a photo kiosk, the sheet to print at home at 100%, or the single photo file.
+sections:
+  - heading: What happens to your photo
+    body: |-
+      Your photo is opened, framed and saved by code running in this browser tab. It is not uploaded to DocifyLab or anyone else.
+
+      The work happens inside a sealed frame whose security policy only allows it to load DocifyLab's own static files. It cannot contact any other site, and DocifyLab's hosting has nowhere to receive files, so your photo stays on your device.
+  - heading: What you get
+    body: |-
+      A single photo as a JPG at 600 pixels per inch of print, with that resolution written into the file so print dialogs size it correctly. A US 2 × 2 in photo is 1,200 × 1,200 pixels; a 35 × 45 mm photo is 827 × 1,063 pixels.
+
+      A 4 × 6 in print as a JPG at 300 pixels per inch (1,200 × 1,800 pixels), the size every photo kiosk, pharmacy and online print service sells. The photos touch, with a thin grey line on each edge to cut along.
+
+      A sheet for your own printer as a PDF on A4 or US Letter, with each photo at its true size, 4 mm apart, and crop marks outside every corner.
+  - heading: The sizes and head guides
+    body: |-
+      Every size lists the official page it comes from and the date it was last checked. Head height is measured from the bottom of the chin to the top of the head (the crown), not to the top of the hair.
+
+      US passport and visa: 2 × 2 in (51 × 51 mm), head 1 to 1⅜ in (25 to 35 mm). UK passport: 35 × 45 mm, face 29 to 34 mm. Schengen and most EU visas: 35 × 45 mm, face 32 to 36 mm, though each country sets its own rules. Canada passport: 50 × 70 mm, face 31 to 36 mm. Australia passport: 35 × 45 mm, face 32 to 36 mm.
+
+      The green band on the preview runs from the largest to the smallest allowed head; the red line is where the chin goes. Where the chin line sits is a layout choice, made to leave room for hair above the head and, for the US size, to put the eyes between 1⅛ and 1⅜ in above the bottom edge.
+    formula:
+      - 'pixels = size in mm ÷ 25.4 × pixels per inch'
+      - 'crown band, from the top = chin line − largest head … chin line − smallest head'
+      - 'photos across = ⌊(sheet width − 2 × margin + gap) ÷ (photo width + gap)⌋'
+      - 'photos down   = ⌊(sheet height − 2 × margin + gap) ÷ (photo height + gap)⌋'
+    after: |-
+      On the 4 × 6 print the gap and margin are 0 and the grid is centred. On the A4 and Letter sheets the margin is 10 mm and the gap 4 mm, which leaves room for the crop marks.
+  - heading: Worked examples
+    body: |-
+      US 2 × 2 in on a 4 × 6 print: (101.6 + 0) ÷ 50.8 = 2 across and 152.4 ÷ 50.8 = 3 down, so 6 photos filling the print exactly. On US Letter: (215.9 − 20 + 4) ÷ 54.8 = 3.6, so 3 across, and (279.4 − 20 + 4) ÷ 54.8 = 4.8, so 4 down: 12 photos.
+
+      UK 35 × 45 mm on a 4 × 6 print: 2 across (70 mm) and 3 down (135 mm), centred with 15.8 mm left and right and 8.7 mm top and bottom: 6 photos. On A4: (210 − 20 + 4) ÷ 39 = 4.97, so 4 across, and (297 − 20 + 4) ÷ 49 = 5.7, so 5 down: 20 photos.
+
+      Canada 50 × 70 mm on a 4 × 6 print: 2 across and 2 down, 4 photos. On US Letter: 3 across and 3 down, 9 photos.
+  - heading: Sharpness
+    body: |-
+      The photos are made from your original picture, not from the preview. The editor tells you how many of its pixels fall on each inch of the print at the current zoom. Under 300 the print may look soft, so zoom out or use a larger photo; a phone camera photo taken from about 1.5 m away is usually well over 300.
+  - heading: Limits
+    body: |-
+      This tool sizes and lays out your photo. It does not check your expression, glasses, shadows or background, and it does not change the picture: no retouching, background removal or colour edits. Passport offices reject photos that have been altered, so start from a photo that already meets the rules.
+
+      Online applications often take a digital photo with their own pixel limits instead of a print; the single photo file is 600 pixels per inch, which is larger than most minimums, but check the form. The Australian Passport Office recommends a professional photographer and advises against online photo services and apps, though every photo, wherever it is taken, is judged against the same guidelines.
+
+      Requirements change. Check the official page linked under the size before you print, especially for visas, where each country and visa centre sets its own rules.
+faq:
+  - q: How do I print passport photos at the right size?
+    a: Print the sheet PDF at 100% or "Actual size", never "Fit to page", then measure one photo with a ruler. For a kiosk or online print service, order the 4 × 6 JPG as a 4 × 6 in (10 × 15 cm) print with borders and auto-cropping turned off.
+  - q: How many passport photos fit on a 4 × 6 print?
+    a: Six US 2 × 2 in photos, six 35 × 45 mm photos (UK, Schengen, Australia), or four Canadian 50 × 70 mm photos.
+  - q: What does chin to crown mean?
+    a: The height of your head from the bottom of your chin to the top of your head, ignoring hair that sticks up. Line your chin up with the red guide and the top of your head with the green band.
+  - q: Does it remove the background?
+    a: No. It doesn't change the picture at all, because passport offices reject edited photos. Take the photo against a plain white or light wall.
+  - q: Is my photo uploaded?
+    a: No. The photo is read and laid out in your browser, in a frame that can only load DocifyLab's own files and cannot contact any other site.
+  - q: Can I use the photo for an online application?
+    a: Often, yes. The single photo file is 600 pixels per inch at the printed size, for example 1,200 × 1,200 pixels for 2 × 2 in. Online forms set their own pixel and file-size limits, so check them first.
+related: [passport-photo-2x2, passport-photo-35x45, compress-pdf-to-200kb, resize-pdf-to-a4, redact-image]
+variants:
+  label: Photo sizes
+  pages: [passport-photo-2x2, passport-photo-35x45]
+aliases: [passport photo, visa photo, 2x2 photo, 35x45, photo booth, id photo, 4x6 print, passport photo maker]

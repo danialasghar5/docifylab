@@ -49,14 +49,14 @@ export const hubs: Hub[] = [
   {
     slug: 'portal-tools',
     name: 'Portal & ID tools',
-    title: 'PDF Upload Size & Page Size Tools – Free | DocifyLab',
+    title: 'Upload Size, Page Size & Passport Photo Tools | DocifyLab',
     description:
-      'Free tools to get a PDF under a portal\'s upload limit and onto the page size it expects, for job, university, visa and court e-filing. Nothing is uploaded.',
+      'Free tools to get a PDF under an upload limit, onto the page size a portal expects, and passport photos to the exact size. Nothing is uploaded.',
     intro: [
       'Application portals reject files for small, specific reasons: a PDF over 200 KB, a scan on a different page size from the rest, a photo the wrong dimensions. These tools fix one rule at a time and tell you whether the result meets it.',
       'Everything runs on your device, which matters when the documents are passports, transcripts and bank statements.',
     ],
-    groups: [{ category: 'portal', heading: 'Size limits and page sizes', blurb: 'Hit a stated upload limit or page size.' }],
+    groups: [{ category: 'portal', heading: 'Size limits, page sizes and photos', blurb: 'Hit a stated upload limit, page size or photo size.' }],
   },
 ];
 
