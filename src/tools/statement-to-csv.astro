@@ -50,7 +50,7 @@ import ToolShell from '../components/ToolShell.astro';
 <ToolResultStyles />
 
 <style is:global>
-  .stmt-summary { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--stmt-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .stmt-summary { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1.5px var(--stmt-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
   .stmt-summary[data-tone='ok'] { --stmt-tone: var(--success); }
   .stmt-summary[data-tone='warn'] { --stmt-tone: var(--danger); }
   .stmt-summary[data-tone='none'] { --stmt-tone: var(--warning); }
@@ -68,7 +68,7 @@ import ToolShell from '../components/ToolShell.astro';
   .stmt-table td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
   .stmt-table th.num { text-align: right; }
   .stmt-table tr[data-flagged] td { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-  .stmt-table tr[data-flagged] td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
+  .stmt-table tr[data-flagged] td:first-child { font-weight: 600; color: var(--danger); }
   .stmt-table .stmt-flag { color: var(--danger); font-weight: 650; }
 </style>
 

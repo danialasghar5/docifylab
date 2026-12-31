@@ -18,7 +18,7 @@ import ToolShell from '../components/ToolShell.astro';
 <ToolResultStyles />
 
 <style is:global>
-  .ac-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--ac-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .ac-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1.5px var(--ac-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
   .ac-verdict[data-tone='failed'] { --ac-tone: var(--danger); }
   .ac-verdict[data-tone='review'] { --ac-tone: var(--warning); }
   .ac-headline { font-weight: 650; }
@@ -30,8 +30,8 @@ import ToolShell from '../components/ToolShell.astro';
   .ac-group > summary:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
   .ac-list { margin-top: 0.5rem; display: grid; gap: 0.6rem; }
   .ac-item { padding: 0.7rem 0.85rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1px var(--line); background: var(--bg); }
-  .ac-item[data-result='failed'] { box-shadow: inset 4px 0 0 var(--danger), inset 0 0 0 1px var(--line); }
-  .ac-item[data-result='review'] { box-shadow: inset 4px 0 0 var(--warning), inset 0 0 0 1px var(--line); }
+  .ac-item[data-result='failed'] { box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .ac-item[data-result='review'] { box-shadow: inset 0 0 0 1.5px var(--warning); }
   .ac-title { font-size: var(--text-sm); font-weight: 600; }
   .ac-meta { margin-top: 0.15rem; font: 500 0.75rem/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
   .ac-detail { margin-top: 0.35rem; font-size: var(--text-sm); }

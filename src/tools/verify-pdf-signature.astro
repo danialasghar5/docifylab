@@ -12,7 +12,7 @@ import ToolShell from '../components/ToolShell.astro';
 <ToolResultStyles />
 
 <style is:global>
-  .vs-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .vs-verdict { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1.5px var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
   .vs-verdict[data-tone='intact'] { --vs-tone: var(--success); }
   .vs-verdict[data-tone='broken'] { --vs-tone: var(--danger); }
   .vs-verdict[data-tone='unverified'] { --vs-tone: var(--warning); }
@@ -23,7 +23,7 @@ import ToolShell from '../components/ToolShell.astro';
   .vs-trust { color: var(--ink); }
   .vs-muted { color: var(--ink-2); }
   .vs-cards { margin-top: 1rem; display: grid; gap: 0.9rem; }
-  .vs-card { padding: 0.85rem 1rem; border-radius: var(--radius-button); box-shadow: inset 4px 0 0 var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
+  .vs-card { padding: 0.85rem 1rem; border-radius: var(--radius-button); box-shadow: inset 0 0 0 1.5px var(--vs-tone, var(--line)), 0 0 0 1px var(--line); background: var(--bg); }
   .vs-card[data-status='intact'] { --vs-tone: var(--success); }
   .vs-card[data-status='broken'] { --vs-tone: var(--danger); }
   .vs-card[data-status='unverified'] { --vs-tone: var(--warning); }
@@ -33,7 +33,7 @@ import ToolShell from '../components/ToolShell.astro';
   .vs-facts dt { color: var(--ink-2); }
   .vs-facts dd { overflow-wrap: anywhere; }
   .vs-lines { margin-top: 0.6rem; display: grid; gap: 0.3rem; font-size: var(--text-sm); }
-  .vs-lines li[data-flag] { padding-left: 0.6rem; box-shadow: inset 3px 0 0 var(--danger); }
+  .vs-lines li[data-flag] { padding: 0.15rem 0.5rem; border-radius: 4px; background: color-mix(in srgb, var(--danger) 10%, transparent); }
   .vs-more { margin-top: 0.7rem; font-size: var(--text-sm); }
   .vs-more summary { cursor: pointer; font-weight: 600; }
   .vs-more summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
