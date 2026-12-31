@@ -49,7 +49,7 @@ colors:
 typography:
   display-hero:
     fontFamily: "Schibsted Grotesk Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 1.55rem + 3.3vw, 4.25rem)"
+    fontSize: "clamp(2.375rem, 1.55rem + 3.3vw, 4.25rem)"
     fontWeight: 680
     lineHeight: 1.02
     letterSpacing: "-0.038em"
@@ -276,7 +276,7 @@ A cool, low-chroma lab palette with one saturated stain and ten muted category i
 **Character:** A sturdy, newsy grotesk carries headings and the interface at a firm but unshouted 680, tightened with negative tracking. Literata takes over only where a visitor settles in to read, and Martian Mono appears only where something has been measured.
 
 ### Hierarchy
-- **Display Hero** (680, clamp 2.5rem to 4.25rem, line height 1.02, -0.038em): the homepage headline only, balanced across two lines, max 16ch (19ch from 1024px).
+- **Display Hero** (680, clamp 2.375rem to 4.25rem, line height 1.02, -0.038em): the homepage headline only, balanced across two lines on desktop and broken by phrase on phones ("document accepted" held together, the size scaling with the screen so it always fits), max 16ch (19ch from 1024px).
 - **Display Page** (680, clamp 2.125rem to 3rem, 1.06, -0.034em): the H1 of every tool, hub, info and error page.
 - **Display Section** (680, clamp 1.625rem to 2.125rem, 1.12, -0.028em): homepage section titles and hub group titles.
 - **Display Article** (680, clamp 1.375rem to 1.75rem, 1.15, -0.024em): section titles inside tool pages (how to use, method sections, questions, related tools).

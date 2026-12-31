@@ -43,7 +43,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   <section class="hero mx-auto max-w-[1200px] px-5 pt-8 md:px-8 md:pt-11">
     <div class="hero-head">
       <div>
-        <h1 class="display t-hero hero-title">Get your document accepted the first time.</h1>
+        <h1 class="display t-hero hero-title">Get your <span class="keep">document accepted</span> the first time.</h1>
         <p class="lede mt-4">PDF and research tools that run in your browser, and check their own results. Drop a file to see what you can do, or pick a tool below.</p>
       </div>
       <div class="hero-side">
@@ -209,6 +209,12 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
 
 <style>
   .hero-title { max-width: 16ch; }
+  /* Phrase-level break on phones ("Get your / document accepted / the first time."), never a lone word. */
+  @media (max-width: 767px) {
+    /* Sized so the longest phrase fits the column: 9.2em is "document accepted" at 680. */
+    .hero-title { font-size: min(2.375rem, calc((100vw - 2.5rem) / 9.2)); }
+    .hero-title .keep { white-space: nowrap; }
+  }
   @media (min-width: 1024px) { .hero-title { max-width: 19ch; } }
 
   /* The stage: one white plate holding two glass wells, the demo and your file. */
