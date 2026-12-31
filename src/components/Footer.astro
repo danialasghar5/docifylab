@@ -2,27 +2,46 @@
 import Logo from './Logo.astro';
 import { creator } from '../lib/site';
 const year = new Date().getFullYear();
+const columns = [
+  { title: 'Tools', links: [['/pdf-tools', 'Document tools'], ['/research-lab', 'Research Lab'], ['/portal-tools', 'Portal & ID tools']] },
+  { title: 'Your files', links: [['/#privacy', 'How privacy works'], ['/saved', 'Saved on this device']] },
+  { title: 'DocifyLab', links: [['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/contact', 'Contact']] },
+];
 ---
-<footer class="mt-24 border-t border-line">
-  <div class="mx-auto grid max-w-[1200px] gap-8 px-5 py-12 text-sm text-ink-2 md:grid-cols-[1fr_auto] md:px-8">
-    <div class="max-w-[46ch]">
-      <div class="mb-3 flex items-center gap-2 text-ink"><Logo /><span class="font-bold">DocifyLab</span></div>
-      <p>Document tools that run on your device. Files are read and written in your browser and are never uploaded to our servers.</p>
+<footer class="site-footer mt-24">
+  <div class="footer-scale" aria-hidden="true"></div>
+  <div class="mx-auto max-w-[1200px] px-5 pb-10 pt-12 md:px-8">
+    <div class="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
+      <div class="max-w-[38ch]">
+        <a href="/" class="inline-flex items-center gap-2.5 text-ink no-underline" aria-label="DocifyLab home"><Logo /><span class="text-lg font-[750] tracking-[-0.025em]">DocifyLab</span></a>
+        <p class="mt-3 text-sm text-ink-2">Document tools that run on your device. Files are read and written in your browser and are never uploaded to our servers.</p>
+        <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink"><span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>0 bytes uploaded</p>
+      </div>
+      {columns.map((c) => (
+        <nav aria-label={c.title}>
+          <p class="text-sm font-[650] text-ink">{c.title}</p>
+          <ul class="mt-3 flex flex-col gap-2 text-sm">
+            {c.links.map(([href, label]) => <li><a href={href} class="text-ink-2 no-underline hover:text-ink hover:underline">{label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
     </div>
-    <nav aria-label="Footer" class="flex flex-col gap-2 md:items-end">
-      <a href="/pdf-tools" class="text-ink-2 hover:text-ink">Document tools</a>
-      <a href="/research-lab" class="text-ink-2 hover:text-ink">Research Lab</a>
-      <a href="/portal-tools" class="text-ink-2 hover:text-ink">Portal &amp; ID tools</a>
-      <a href="/#privacy" class="text-ink-2 hover:text-ink">How privacy works</a>
-      <a href="/saved" class="text-ink-2 hover:text-ink">Saved on this device</a>
-      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 md:justify-end">
-        <li><a href="/about" class="text-ink-2 hover:text-ink">About</a></li>
-        <li><a href="/privacy" class="text-ink-2 hover:text-ink">Privacy</a></li>
-        <li><a href="/terms" class="text-ink-2 hover:text-ink">Terms</a></li>
-        <li><a href="/contact" class="text-ink-2 hover:text-ink">Contact</a></li>
-      </ul>
-      <span class="mt-2">© {year} DocifyLab - <a href={creator.url} target="_blank" rel="noopener" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">{creator.name}</a></span>
-      <span class="text-xs md:text-right">Citation styles from the <a href="https://citationstyles.org/" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">Citation Style Language</a> project, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">CC BY-SA 3.0</a></span>
-    </nav>
+    <div class="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-sm text-ink-2 md:flex-row md:items-center md:justify-between">
+      <span>© {year} DocifyLab - <a href={creator.url} target="_blank" rel="noopener" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">{creator.name}</a></span>
+      <span class="text-xs">Citation styles from the <a href="https://citationstyles.org/" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">Citation Style Language</a> project, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license" class="text-ink-2 underline decoration-line underline-offset-[0.2em] hover:text-ink">CC BY-SA 3.0</a></span>
+    </div>
   </div>
 </footer>
+
+<style>
+  .site-footer { background: var(--surface); }
+  /* The bench scale: a graduated edge, minor tick every 8px, major every 40px. */
+  .footer-scale {
+    height: 12px;
+    border-top: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(to right, var(--ink-2) 0 1px, transparent 1px 40px) top left / 100% 10px no-repeat,
+      repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 8px) top left / 100% 5px no-repeat;
+    opacity: 0.8;
+  }
+</style>
