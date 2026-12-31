@@ -52,6 +52,7 @@ const paths = {
   signCheck: 'M3 15c2 0 3-6 5-6s0 6 2.5 6S13 12 15 12 M3 19h11 M15 17l2.5 2.5L22 15',
   portrait: 'M6 3h12v18H6z M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M8 18a4 4 0 0 1 8 0',
   package: 'M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8',
+  bib: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6 M9 11h4',
   resizePage: 'M6 3h12v18H6z M9 9l6 6 M9 9h3 M9 9v3 M15 15h-3 M15 15v-3',
 } as const;
 
@@ -102,7 +103,7 @@ const bySlug: Record<string, IconName> = {
   'sign-pdf': 'sign',
   'compare-pdf': 'compare',
   'check-references': 'check',
-  'pdf-to-bibtex': 'braces',
+  'pdf-to-bibtex': 'bib',
   'extract-references-from-pdf': 'braces',
   'reference-converter': 'swap',
   'manuscript-checker': 'docCheck',
