@@ -222,6 +222,7 @@ const featured = featuredSlugs.map((s) => liveCards.find((c) => c.slug === s)).f
   /* The stage: one white plate holding two glass wells, the demo and your file. */
   .stage {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     padding: 0.75rem;
     border-radius: calc(var(--radius-tray) + 4px);
